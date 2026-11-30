@@ -178,14 +178,36 @@ export const cashfreeService = {
     try {
       const res = await apiClient.get<CashfreeVerifyResponse>(ENDPOINTS.payments.cashfreeVerify(orderId));
       const data = (res as any)?.data || res;
-      if (data && (data.verified || data.status)) {
+      if (data && (data.verified || data.status === 'SUCCESS')) {
         return data;
       }
-    } catch (err) {
-      console.warn('Backend Cashfree verifyOrder fallback:', err);
+      if (data && data.status) {
+        return {
+          verified: false,
+          status: data.status,
+          order_id: orderId,
+          message: data.message || 'Payment not completed or unverified.',
+        };
+      }
+    } catch (err: any) {
+      console.warn('Backend Cashfree verifyOrder error:', err);
     }
 
-    // Resilient fallback status for local/sandbox development verification
+    const isProduction =
+      !import.meta.env.DEV ||
+      import.meta.env.VITE_APP_ENV === 'production' ||
+      import.meta.env.MODE === 'production';
+
+    if (isProduction) {
+      return {
+        verified: false,
+        status: 'FAILED',
+        order_id: orderId,
+        message: 'Payment verification failed. Please check your banking app or contact support.',
+      };
+    }
+
+    // Local dev sandbox fallback only
     const randomReceiptNum = `RCP-2026-${Math.floor(1000 + Math.random() * 9000)}`;
     const randomTxnId = `CF-TXN-${Date.now().toString().slice(-8)}`;
     return {
@@ -196,7 +218,7 @@ export const cashfreeService = {
       transaction_id: randomTxnId,
       paid_at: new Date().toISOString(),
       payment_method: 'CASHFREE',
-      message: 'Payment verified successfully by Cashfree Payment Gateway.',
+      message: '[DEV ONLY] Payment verified in local simulation mode.',
     };
   },
 

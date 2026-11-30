@@ -110,48 +110,50 @@ export const MemberRenewalPage: React.FC = () => {
 
   return (
     <div className="space-y-8 font-sans pb-16">
-      {/* Dev Mode State Toggler */}
-      <div className="bg-slate-100 border border-slate-200 p-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-1.5 text-slate-600 font-medium">
-          <Clock className="w-3.5 h-3.5 text-slate-500" />
-          <span>Interactive Expiry Simulation:</span>
+      {/* Dev Mode State Toggler (Visible only in development) */}
+      {import.meta.env.DEV && (
+        <div className="bg-slate-100 border border-slate-200 p-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-1.5 text-slate-600 font-medium">
+            <Clock className="w-3.5 h-3.5 text-slate-500" />
+            <span>Interactive Expiry Simulation:</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setDevMemberState('active')}
+              className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer transition-colors ${
+                member.status === 'ACTIVE'
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-300'
+              }`}
+            >
+              Active (56 Days Left)
+            </button>
+            <button
+              type="button"
+              onClick={() => setDevMemberState('expiring')}
+              className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer transition-colors ${
+                member.status === 'EXPIRING_SOON'
+                  ? 'bg-amber-600 text-white'
+                  : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-300'
+              }`}
+            >
+              Expiring Soon (18 Days Left)
+            </button>
+            <button
+              type="button"
+              onClick={() => setDevMemberState('expired')}
+              className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer transition-colors ${
+                member.status === 'EXPIRED'
+                  ? 'bg-rose-600 text-white'
+                  : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-300'
+              }`}
+            >
+              Expired (-36 Days Overdue)
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setDevMemberState('active')}
-            className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer transition-colors ${
-              member.status === 'ACTIVE'
-                ? 'bg-emerald-600 text-white'
-                : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-300'
-            }`}
-          >
-            Active (56 Days Left)
-          </button>
-          <button
-            type="button"
-            onClick={() => setDevMemberState('expiring')}
-            className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer transition-colors ${
-              member.status === 'EXPIRING_SOON'
-                ? 'bg-amber-600 text-white'
-                : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-300'
-            }`}
-          >
-            Expiring Soon (18 Days Left)
-          </button>
-          <button
-            type="button"
-            onClick={() => setDevMemberState('expired')}
-            className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer transition-colors ${
-              member.status === 'EXPIRED'
-                ? 'bg-rose-600 text-white'
-                : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-300'
-            }`}
-          >
-            Expired (-36 Days Overdue)
-          </button>
-        </div>
-      </div>
+      )}
 
       {/* Hero: Current Validity Status Banner */}
       <div
