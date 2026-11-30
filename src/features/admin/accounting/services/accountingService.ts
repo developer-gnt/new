@@ -653,10 +653,17 @@ export const accountingService = {
 
         // Ensure Membership receipts correctly display Membership Income (#4001) instead of Donation Income
         const currentVoucherNum = entry.entry_number || '';
-        if (streamTag === 'MEMBERSHIP_FEE' || refType.includes('MEMBERSHIP') || currentVoucherNum.startsWith('REC-')) {
-          if (accountCode === '4001' && accountName.toLowerCase().includes('donation')) {
+        if (accountCode === '4001' || streamTag === 'MEMBERSHIP_FEE' || refType.includes('MEMBERSHIP') || currentVoucherNum.startsWith('REC-')) {
+          if (accountCode === '4001' || accountName.toLowerCase().includes('donation') || accountName === 'General Society Income') {
             accountName = 'Membership Income';
+            accountCode = '4001';
           }
+        } else if (accountCode === '4002') {
+          accountName = 'Renewal Income';
+        } else if (accountCode === '4003') {
+          accountName = 'Donation Income';
+        } else if (accountCode === '4004') {
+          accountName = 'Other Income';
         }
 
         // Asset Disbursing / Receiving Account
@@ -830,12 +837,23 @@ export const accountingService = {
           }
 
           const nominalLine = isExpense ? expenseLine : incomeLine;
-          const accountName =
-            nominalLine?.account?.account_name ||
-            (isExpense ? 'Office & Administration' : 'Donation Income');
-          const accountCode =
+          let accountCode =
             nominalLine?.account?.account_code || (isExpense ? '5002' : '4003');
-          const accountId = nominalLine?.account?.id || (isExpense ? '5002' : '4003');
+          let accountName = nominalLine?.account?.account_name;
+          if (!accountName) {
+            if (accountCode === '4001') accountName = 'Membership Income';
+            else if (accountCode === '4002') accountName = 'Renewal Income';
+            else if (accountCode === '4003') accountName = 'Donation Income';
+            else if (accountCode === '4004') accountName = 'Other Income';
+            else accountName = isExpense ? 'Office & Administration' : 'General Income';
+          } else if (accountCode === '4001') {
+            accountName = 'Membership Income';
+          } else if (accountCode === '4002') {
+            accountName = 'Renewal Income';
+          } else if (accountCode === '4003') {
+            accountName = 'Donation Income';
+          }
+          const accountId = nominalLine?.account?.id || accountCode;
           const disbursingAsset = assetLine?.account?.account_name || 'Bank Account';
 
           const matchedExpense = refId ? expensesById.get(refId) : null;
@@ -963,8 +981,8 @@ export const accountingService = {
             (rec.category || '').toLowerCase().includes('membership') ||
             (rec.notes || '').toLowerCase().includes('membership') ||
             (rec.received_from || '').toLowerCase().includes('member');
-          const defaultAccName = isMembershipRec ? 'Membership Income' : (rec.category || 'General Income');
           const defaultAccCode = isMembershipRec ? '4001' : (rec.income_account?.account_code || '4003');
+          const defaultAccName = defaultAccCode === '4001' ? 'Membership Income' : defaultAccCode === '4002' ? 'Renewal Income' : defaultAccCode === '4003' ? 'Donation Income' : (rec.income_account?.account_name || rec.category || 'General Income');
 
           consolidatedList.push({
             id: `ltx-rec-${rec.id || Date.now()}`,

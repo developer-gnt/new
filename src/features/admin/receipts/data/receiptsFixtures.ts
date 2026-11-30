@@ -6,62 +6,37 @@ import type {
 
 export const STANDARD_INCOME_ACCOUNTS: IncomeAccountInfo[] = [
   {
-    id: 'acc-inc-4000',
-    account_code: '4000',
-    account_name: 'Donation Income',
-  },
-  {
-    id: 'acc-inc-4001',
+    id: '00000000-0000-4000-8000-000000000753',
     account_code: '4001',
     account_name: 'Membership Income',
   },
   {
-    id: 'acc-inc-4002',
+    id: '00000000-0000-4000-8000-000000000754',
     account_code: '4002',
-    account_name: 'Grants & Humanitarian Subsidies',
+    account_name: 'Renewal Income',
   },
   {
-    id: 'acc-inc-4003',
+    id: '00000000-0000-4000-8000-000000000755',
     account_code: '4003',
-    account_name: 'Conclave & Event Registration Income',
+    account_name: 'Donation Income',
   },
   {
-    id: 'acc-inc-4004',
+    id: '00000000-0000-4000-8000-000000000756',
     account_code: '4004',
-    account_name: 'General Welfare Contributions',
-  },
-  {
-    id: 'acc-inc-4005',
-    account_code: '4005',
-    account_name: 'Other Incidental Income',
+    account_name: 'Other Income',
   },
 ];
 
 export const STANDARD_RECEIVED_IN_ACCOUNTS: ReceivedInAccountInfo[] = [
   {
-    id: 'acc-ast-1001',
+    id: '00000000-0000-4000-8000-000000000751',
     account_code: '1001',
-    account_name: 'HDFC Bank - General Main A/c (4928)',
+    account_name: 'Bank',
   },
   {
-    id: 'acc-ast-1002',
+    id: '00000000-0000-4000-8000-000000000752',
     account_code: '1002',
-    account_name: 'State Bank of India - Humanitarian Aid A/c (1102)',
-  },
-  {
-    id: 'acc-ast-1003',
-    account_code: '1003',
-    account_name: 'ICICI Bank - Operations & Field A/c (8821)',
-  },
-  {
-    id: 'acc-ast-1010',
-    account_code: '1010',
-    account_name: 'Cash in Hand - Delhi Central Office',
-  },
-  {
-    id: 'acc-ast-1020',
-    account_code: '1020',
-    account_name: 'Cashfree Gateway Clearing Pool',
+    account_name: 'Cash',
   },
 ];
 

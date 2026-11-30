@@ -146,8 +146,17 @@ export function determineIncomeSource(voucher: ReceiptEntryItem): IncomeSourceIn
   const ref = (voucher.reference_number || '').toLowerCase();
   const rec = (voucher.received_from || '').toLowerCase();
 
-  // 1. Explicit Website indicators:
+  // 1. Explicit Website indicators (Public Website Portal: hrsjm.org):
   if (
+    ref.startsWith('hrsjm_mem_reg') ||
+    ref.startsWith('hrsjm_mem') ||
+    ref.startsWith('hrsjm_don') ||
+    ref.startsWith('hrsjm_') ||
+    desc.includes('hrsjm_mem_reg') ||
+    desc.includes('hrsjm_don') ||
+    desc.includes('hrsjm-ngo-website') ||
+    desc.includes('submitted_via: hrsjm-ngo-website') ||
+    desc.includes('website portal') ||
     desc.includes('source: website') ||
     desc.includes('[website') ||
     desc.includes('via website') ||
@@ -160,12 +169,13 @@ export function determineIncomeSource(voucher: ReceiptEntryItem): IncomeSourceIn
     desc.includes('kind citizen') ||
     desc.includes('kind supporter') ||
     rec.includes('kind supporter') ||
-    rec.includes('kind citizen')
+    rec.includes('kind citizen') ||
+    desc.includes('hrsjm.org')
   ) {
     return {
       key: 'WEBSITE',
-      label: 'Website',
-      badgeText: '🌐 Website',
+      label: 'Website Portal',
+      badgeText: 'Website Portal',
       badgeBg: '#ECFDF5',
       badgeColor: '#047857',
       badgeBorder: '#A7F3D0',
@@ -190,19 +200,19 @@ export function determineIncomeSource(voucher: ReceiptEntryItem): IncomeSourceIn
   ) {
     return {
       key: 'WEB_APP',
-      label: 'Web App',
-      badgeText: '💻 Web App',
+      label: 'Web Application',
+      badgeText: 'Web Application',
       badgeBg: '#EFF6FF',
       badgeColor: '#1D4ED8',
       badgeBorder: '#BFDBFE',
     };
   }
 
-  // 3. Application indicators:
+  // 3. Application indicators (Mobile App):
   return {
     key: 'APPLICATION',
-    label: 'Application',
-    badgeText: '📱 Application',
+    label: 'Mobile Application',
+    badgeText: 'Mobile Application',
     badgeBg: '#FFF7ED',
     badgeColor: '#C2410C',
     badgeBorder: '#FED7AA',
@@ -398,6 +408,9 @@ export function classifyReceipt(voucher: ReceiptEntryItem): ClassifiedReceipt {
   // 2. Detect Membership Renewal
   const isRenewal =
     refType === 'RENEWAL_PAYMENT' ||
+    accountName === 'Renewal Income' ||
+    voucher.income_account?.account_code === '4002' ||
+    desc.toLowerCase().includes('membership renewal') ||
     desc.toLowerCase().includes('renewal') ||
     desc.toLowerCase().includes('renew') ||
     voucher.received_from.toLowerCase().includes('renewal') ||
