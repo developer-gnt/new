@@ -28,226 +28,226 @@ export const GeneralSettingsTab: React.FC<GeneralSettingsTabProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} style={styles.container}>
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6 w-full min-w-0">
       {/* Legal & Registration Block */}
-      <div style={styles.card}>
-        <div style={styles.cardHeader}>
-          <div style={styles.iconWrap}>
-            <Award size={18} color="#06294D" />
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-4 sm:p-6 shadow-xs w-full min-w-0 overflow-hidden box-border">
+        <div className="flex items-start sm:items-center gap-3 pb-3 sm:pb-4 border-b border-slate-100 mb-4 sm:mb-5 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-[#EEF2F6] flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 text-[#06294D]">
+            <Award size={18} />
           </div>
-          <div>
-            <h3 style={styles.cardTitle}>Legal Trust Identity & Statutory Registrations</h3>
-            <p style={styles.cardSubtitle}>
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-bold text-[#011F39] truncate">
+              Legal Trust Identity & Statutory Registrations
+            </h3>
+            <p className="text-xs text-slate-500 break-words mt-0.5">
               Registered trust credentials under Indian Trust Act 1882 and Income Tax Department.
             </p>
           </div>
         </div>
 
-        <div style={styles.grid2}>
-          <div style={styles.formGroup}>
-            <label style={styles.label}>Official Trust Name (English)</label>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 w-full min-w-0">
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-xs font-semibold text-slate-700">Official Trust Name (English)</label>
             <input
               type="text"
               value={formData.trustName}
               onChange={(e) => setFormData({ ...formData, trustName: e.target.value })}
-              style={styles.input}
+              className="w-full min-w-0 px-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border"
             />
           </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.label}>Official Trust Title (Hindi)</label>
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-xs font-semibold text-slate-700">Official Trust Title (Hindi)</label>
             <input
               type="text"
               value={formData.hindiName}
               onChange={(e) => setFormData({ ...formData, hindiName: e.target.value })}
-              style={styles.input}
+              className="w-full min-w-0 px-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border"
             />
           </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.label}>Registration Number</label>
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-xs font-semibold text-slate-700">Registration Number</label>
             <input
               type="text"
               value={formData.registrationNumber}
               onChange={(e) => setFormData({ ...formData, registrationNumber: e.target.value })}
-              style={styles.input}
+              className="w-full min-w-0 px-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border"
             />
           </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.label}>80G Income Tax URN</label>
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-xs font-semibold text-slate-700">80G Income Tax URN</label>
             <input
               type="text"
               value={formData.urn80G}
               onChange={(e) => setFormData({ ...formData, urn80G: e.target.value })}
-              style={styles.input}
+              className="w-full min-w-0 px-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border"
             />
           </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.label}>Permanent Account Number (PAN)</label>
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-xs font-semibold text-slate-700">Permanent Account Number (PAN)</label>
             <input
               type="text"
               value={formData.panNumber}
               onChange={(e) => setFormData({ ...formData, panNumber: e.target.value })}
-              style={styles.input}
+              className="w-full min-w-0 px-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border"
             />
           </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.label}>Establishment Year</label>
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-xs font-semibold text-slate-700">Establishment Year</label>
             <input
               type="text"
               value={formData.foundedYear}
               onChange={(e) => setFormData({ ...formData, foundedYear: e.target.value })}
-              style={styles.input}
+              className="w-full min-w-0 px-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border"
             />
           </div>
         </div>
       </div>
 
       {/* Secretariat Contact & Address Block */}
-      <div style={styles.card}>
-        <div style={styles.cardHeader}>
-          <div style={styles.iconWrap}>
-            <Building2 size={18} color="#06294D" />
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-4 sm:p-6 shadow-xs w-full min-w-0 overflow-hidden box-border">
+        <div className="flex items-start sm:items-center gap-3 pb-3 sm:pb-4 border-b border-slate-100 mb-4 sm:mb-5 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-[#EEF2F6] flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 text-[#06294D]">
+            <Building2 size={18} />
           </div>
-          <div>
-            <h3 style={styles.cardTitle}>Central Secretariat & Official Communication</h3>
-            <p style={styles.cardSubtitle}>
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-bold text-[#011F39] truncate">
+              Central Secretariat & Official Communication
+            </h3>
+            <p className="text-xs text-slate-500 break-words mt-0.5">
               Headquarters location, grievance desk helpline and digital contact channels.
             </p>
           </div>
         </div>
 
-        <div style={styles.grid2}>
-          <div style={{ ...styles.formGroup, gridColumn: 'span 2' }}>
-            <label style={styles.label}>Secretariat Street Address</label>
-            <div style={styles.inputIconWrap}>
-              <MapPin size={16} color="#94A3B8" style={styles.icon} />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 w-full min-w-0">
+          <div className="flex flex-col gap-1.5 min-w-0 md:col-span-2">
+            <label className="text-xs font-semibold text-slate-700">Secretariat Street Address</label>
+            <div className="relative flex items-center w-full min-w-0">
+              <MapPin size={16} className="absolute left-3 text-slate-400 pointer-events-none shrink-0" />
               <input
                 type="text"
                 value={formData.secretariatAddress}
                 onChange={(e) => setFormData({ ...formData, secretariatAddress: e.target.value })}
-                style={styles.inputWithIcon}
+                className="w-full min-w-0 pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border"
               />
             </div>
           </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.label}>City</label>
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-xs font-semibold text-slate-700">City</label>
             <input
               type="text"
               value={formData.city}
               onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-              style={styles.input}
+              className="w-full min-w-0 px-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border"
             />
           </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.label}>State / UT</label>
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-xs font-semibold text-slate-700">State / UT</label>
             <input
               type="text"
               value={formData.state}
               onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-              style={styles.input}
+              className="w-full min-w-0 px-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border"
             />
           </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.label}>Postal Pincode</label>
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-xs font-semibold text-slate-700">Postal Pincode</label>
             <input
               type="text"
               value={formData.pincode}
               onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
-              style={styles.input}
+              className="w-full min-w-0 px-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border"
             />
           </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.label}>National Helpline Phone</label>
-            <div style={styles.inputIconWrap}>
-              <Phone size={16} color="#94A3B8" style={styles.icon} />
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-xs font-semibold text-slate-700">National Helpline Phone</label>
+            <div className="relative flex items-center w-full min-w-0">
+              <Phone size={16} className="absolute left-3 text-slate-400 pointer-events-none shrink-0" />
               <input
                 type="text"
                 value={formData.helplinePhone}
                 onChange={(e) => setFormData({ ...formData, helplinePhone: e.target.value })}
-                style={styles.inputWithIcon}
+                className="w-full min-w-0 pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border"
               />
             </div>
           </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.label}>Official Contact Email</label>
-            <div style={styles.inputIconWrap}>
-              <Mail size={16} color="#94A3B8" style={styles.icon} />
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-xs font-semibold text-slate-700">Official Contact Email</label>
+            <div className="relative flex items-center w-full min-w-0">
+              <Mail size={16} className="absolute left-3 text-slate-400 pointer-events-none shrink-0" />
               <input
                 type="email"
                 value={formData.officialEmail}
                 onChange={(e) => setFormData({ ...formData, officialEmail: e.target.value })}
-                style={styles.inputWithIcon}
+                className="w-full min-w-0 pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border"
               />
             </div>
           </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.label}>Legal Grievance Desk Email</label>
-            <div style={styles.inputIconWrap}>
-              <Mail size={16} color="#94A3B8" style={styles.icon} />
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-xs font-semibold text-slate-700">Legal Grievance Desk Email</label>
+            <div className="relative flex items-center w-full min-w-0">
+              <Mail size={16} className="absolute left-3 text-slate-400 pointer-events-none shrink-0" />
               <input
                 type="email"
                 value={formData.grievanceEmail}
                 onChange={(e) => setFormData({ ...formData, grievanceEmail: e.target.value })}
-                style={styles.inputWithIcon}
+                className="w-full min-w-0 pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border"
               />
             </div>
           </div>
 
-          <div style={{ ...styles.formGroup, gridColumn: 'span 2' }}>
-            <label style={styles.label}>Official Web Portal</label>
-            <div style={styles.inputIconWrap}>
-              <Globe size={16} color="#94A3B8" style={styles.icon} />
+          <div className="flex flex-col gap-1.5 min-w-0 md:col-span-2">
+            <label className="text-xs font-semibold text-slate-700">Official Web Portal</label>
+            <div className="relative flex items-center w-full min-w-0">
+              <Globe size={16} className="absolute left-3 text-slate-400 pointer-events-none shrink-0" />
               <input
                 type="text"
                 value={formData.websiteUrl}
                 onChange={(e) => setFormData({ ...formData, websiteUrl: e.target.value })}
-                style={styles.inputWithIcon}
+                className="w-full min-w-0 pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border"
               />
             </div>
           </div>
 
-          <div style={{ ...styles.formGroup, gridColumn: 'span 2' }}>
-            <label style={styles.label}>Mission & Core Purpose Statement</label>
+          <div className="flex flex-col gap-1.5 min-w-0 md:col-span-2">
+            <label className="text-xs font-semibold text-slate-700">Mission & Core Purpose Statement</label>
             <textarea
               rows={3}
               value={formData.missionStatement}
               onChange={(e) => setFormData({ ...formData, missionStatement: e.target.value })}
-              style={styles.textarea}
+              className="w-full min-w-0 p-3 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors box-border resize-y font-sans"
             />
           </div>
         </div>
       </div>
 
       {/* Save Action Footer */}
-      <div style={styles.footerRow}>
+      <div className="flex flex-col sm:flex-row items-center justify-between sm:justify-end gap-3 pt-1 w-full min-w-0">
         {savedSuccess && (
-          <div style={styles.successNotice}>
-            <Check size={14} color="#059669" />
+          <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-emerald-600 font-semibold">
+            <Check size={14} className="text-emerald-600" />
             <span>Organization profile saved successfully.</span>
           </div>
         )}
         <button
           type="submit"
           disabled={isSaving}
-          style={{
-            ...styles.saveBtn,
-            opacity: isSaving ? 0.75 : 1,
-            cursor: isSaving ? 'not-allowed' : 'pointer',
-          }}
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#011F39] hover:bg-[#022c50] text-[#FAD465] text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed w-full sm:w-auto"
         >
           {isSaving ? (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              <Loader2 size={14} className="animate-spin" />
+            <span className="inline-flex items-center gap-2">
+              <Loader2 size={14} className="animate-spin text-[#FAD465]" />
               <span>Saving to Database...</span>
             </span>
           ) : (
@@ -257,126 +257,4 @@ export const GeneralSettingsTab: React.FC<GeneralSettingsTabProps> = ({
       </div>
     </form>
   );
-};
-
-const styles: Record<string, React.CSSProperties> = {
-  container: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '20px',
-  },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '14px',
-    border: '1px solid #E2E8F0',
-    padding: '24px',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
-  },
-  cardHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    paddingBottom: '16px',
-    borderBottom: '1px solid #F1F5F9',
-    marginBottom: '20px',
-  },
-  iconWrap: {
-    width: '36px',
-    height: '36px',
-    borderRadius: '8px',
-    backgroundColor: '#EEF2F6',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardTitle: {
-    fontSize: '16px',
-    fontWeight: 700,
-    color: '#011F39',
-    margin: 0,
-  },
-  cardSubtitle: {
-    fontSize: '12px',
-    color: '#64748B',
-    margin: '3px 0 0 0',
-  },
-  grid2: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-    gap: '18px 24px',
-  },
-  formGroup: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-  },
-  label: {
-    fontSize: '12px',
-    fontWeight: 600,
-    color: '#334155',
-  },
-  input: {
-    padding: '10px 12px',
-    borderRadius: '8px',
-    border: '1px solid #CBD5E1',
-    fontSize: '13.5px',
-    color: '#0F172A',
-    outline: 'none',
-  },
-  inputIconWrap: {
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'center',
-  },
-  icon: {
-    position: 'absolute',
-    left: '12px',
-    pointerEvents: 'none',
-  },
-  inputWithIcon: {
-    width: '100%',
-    padding: '10px 12px 10px 38px',
-    borderRadius: '8px',
-    border: '1px solid #CBD5E1',
-    fontSize: '13.5px',
-    color: '#0F172A',
-    outline: 'none',
-    boxSizing: 'border-box',
-  },
-  textarea: {
-    padding: '10px 12px',
-    borderRadius: '8px',
-    border: '1px solid #CBD5E1',
-    fontSize: '13.5px',
-    color: '#0F172A',
-    outline: 'none',
-    fontFamily: 'inherit',
-    resize: 'vertical',
-  },
-  footerRow: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: '16px',
-    marginTop: '6px',
-  },
-  successNotice: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '6px',
-    fontSize: '13px',
-    color: '#059669',
-    fontWeight: 600,
-  },
-  saveBtn: {
-    padding: '10px 24px',
-    borderRadius: '8px',
-    backgroundColor: '#06294D',
-    color: '#FFFFFF',
-    border: 'none',
-    fontSize: '13px',
-    fontWeight: 700,
-    cursor: 'pointer',
-    boxShadow: '0 2px 6px rgba(6, 41, 77, 0.25)',
-  },
 };

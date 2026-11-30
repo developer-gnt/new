@@ -55,129 +55,137 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div style={styles.container}>
+    <div className="w-full max-w-7xl mx-auto min-w-0 box-border overflow-x-hidden space-y-5 sm:space-y-6 pb-12">
       {/* Toast Alert Banner */}
       {savedMessage && (
-        <div style={styles.toastBanner}>
-          <div style={styles.toastContent}>
-            <CheckCircle2 size={16} color="#059669" />
-            <span>{savedMessage}</span>
+        <div className="flex items-center justify-between gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl shadow-xs w-full min-w-0">
+          <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold min-w-0">
+            <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+            <span className="truncate">{savedMessage}</span>
           </div>
-          <button type="button" onClick={dismissSavedMessage} style={styles.toastDismiss}>
+          <button
+            type="button"
+            onClick={dismissSavedMessage}
+            className="text-emerald-700 hover:text-emerald-900 font-bold p-1 cursor-pointer shrink-0"
+          >
             ✕
           </button>
         </div>
       )}
 
       {/* Header & Breadcrumb */}
-      <div style={styles.header}>
-        <div style={styles.breadcrumb}>
-          <span style={styles.breadcrumbLink} onClick={() => navigate('/admin/dashboard')}>
+      <div className="space-y-2 w-full min-w-0">
+        <div className="flex items-center gap-1.5 text-xs text-slate-500 flex-wrap min-w-0 mb-1">
+          <span
+            onClick={() => navigate('/admin/dashboard')}
+            className="hover:text-[#011F39] font-medium transition-colors cursor-pointer"
+          >
             Dashboard
           </span>
-          <ChevronRight size={13} color="#94A3B8" />
-          <span style={styles.breadcrumbActive}>Settings & Preferences</span>
+          <ChevronRight size={13} className="text-slate-400 shrink-0" />
+          <span className="text-slate-900 font-semibold truncate">Settings & Preferences</span>
         </div>
 
-        <div style={styles.headerRow}>
-          <div>
-            <h1 style={styles.title}>Settings & Preferences</h1>
-            <p style={styles.subtitle}>
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 w-full min-w-0">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold font-serif text-[#011F39] truncate">
+              Settings & Preferences
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1 break-words">
               Configure statutory organization credentials, notification dispatches, security policies, and cluster maintenance.
             </p>
           </div>
 
-          <div style={styles.headerActions}>
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0 self-start sm:self-auto">
             {isLoading && (
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#64748B' }}>
-                <Loader2 size={14} className="animate-spin" />
+              <div className="inline-flex items-center gap-1.5 text-xs text-slate-500 shrink-0">
+                <Loader2 size={14} className="animate-spin text-[#011F39]" />
                 <span>Syncing DB...</span>
               </div>
             )}
             <button
               type="button"
               onClick={() => settingsService.exportBackup()}
-              style={styles.secondaryBtn}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
               title="Export all configurations as JSON"
             >
-              <Download size={14} color="#06294D" />
+              <Download size={14} className="text-[#011F39]" />
               <span>Export Backup</span>
             </button>
 
             <button
               type="button"
               onClick={resetToDefaults}
-              style={styles.resetBtn}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
               title="Reset all settings to default values"
             >
-              <RotateCcw size={14} color="#64748B" />
+              <RotateCcw size={14} className="text-slate-500" />
               <span>Defaults</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Main Tab Navigation Bar */}
-      <div style={styles.tabsWrap}>
+      {/* Main Tab Navigation Bar (Scrollable on mobile) */}
+      <div
+        className="flex items-center gap-2 overflow-x-auto no-scrollbar w-full min-w-0 touch-pan-x pb-1"
+        style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
+      >
         <button
           type="button"
           onClick={() => setActiveTab('GENERAL')}
-          style={{
-            ...styles.tabBtn,
-            backgroundColor: activeTab === 'GENERAL' ? '#06294D' : '#FFFFFF',
-            color: activeTab === 'GENERAL' ? '#FFFFFF' : '#475569',
-            borderColor: activeTab === 'GENERAL' ? '#06294D' : '#CBD5E1',
-          }}
+          className={`inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+            activeTab === 'GENERAL'
+              ? 'bg-[#011F39] text-[#FAD465] border-[#011F39] shadow-xs font-bold'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+          }`}
         >
-          <Building2 size={15} color={activeTab === 'GENERAL' ? '#FAD465' : '#64748B'} />
+          <Building2 size={15} className={activeTab === 'GENERAL' ? 'text-[#FAD465]' : 'text-slate-500'} />
           <span>Organization & Legal</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('NOTIFICATIONS')}
-          style={{
-            ...styles.tabBtn,
-            backgroundColor: activeTab === 'NOTIFICATIONS' ? '#06294D' : '#FFFFFF',
-            color: activeTab === 'NOTIFICATIONS' ? '#FFFFFF' : '#475569',
-            borderColor: activeTab === 'NOTIFICATIONS' ? '#06294D' : '#CBD5E1',
-          }}
+          className={`inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+            activeTab === 'NOTIFICATIONS'
+              ? 'bg-[#011F39] text-[#FAD465] border-[#011F39] shadow-xs font-bold'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+          }`}
         >
-          <Bell size={15} color={activeTab === 'NOTIFICATIONS' ? '#FAD465' : '#64748B'} />
+          <Bell size={15} className={activeTab === 'NOTIFICATIONS' ? 'text-[#FAD465]' : 'text-slate-500'} />
           <span>Notifications & Dispatch</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('SECURITY')}
-          style={{
-            ...styles.tabBtn,
-            backgroundColor: activeTab === 'SECURITY' ? '#06294D' : '#FFFFFF',
-            color: activeTab === 'SECURITY' ? '#FFFFFF' : '#475569',
-            borderColor: activeTab === 'SECURITY' ? '#06294D' : '#CBD5E1',
-          }}
+          className={`inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+            activeTab === 'SECURITY'
+              ? 'bg-[#011F39] text-[#FAD465] border-[#011F39] shadow-xs font-bold'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+          }`}
         >
-          <ShieldCheck size={15} color={activeTab === 'SECURITY' ? '#FAD465' : '#64748B'} />
+          <ShieldCheck size={15} className={activeTab === 'SECURITY' ? 'text-[#FAD465]' : 'text-slate-500'} />
           <span>Security & Authentication</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('SYSTEM')}
-          style={{
-            ...styles.tabBtn,
-            backgroundColor: activeTab === 'SYSTEM' ? '#06294D' : '#FFFFFF',
-            color: activeTab === 'SYSTEM' ? '#FFFFFF' : '#475569',
-            borderColor: activeTab === 'SYSTEM' ? '#06294D' : '#CBD5E1',
-          }}
+          className={`inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+            activeTab === 'SYSTEM'
+              ? 'bg-[#011F39] text-[#FAD465] border-[#011F39] shadow-xs font-bold'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+          }`}
         >
-          <Wrench size={15} color={activeTab === 'SYSTEM' ? '#FAD465' : '#64748B'} />
+          <Wrench size={15} className={activeTab === 'SYSTEM' ? 'text-[#FAD465]' : 'text-slate-500'} />
           <span>System & Maintenance</span>
         </button>
       </div>
 
       {/* Active Tab Content */}
-      <div style={styles.tabContent}>
+      <div className="w-full min-w-0">
         {activeTab === 'GENERAL' && (
           <GeneralSettingsTab
             organization={settings.organization}
@@ -227,129 +235,3 @@ export const SettingsPage: React.FC = () => {
   );
 };
 
-const styles: Record<string, React.CSSProperties> = {
-  container: {
-    padding: '0 0 40px',
-    maxWidth: '1440px',
-    margin: '0 auto',
-    boxSizing: 'border-box',
-  },
-  toastBanner: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#ECFDF5',
-    border: '1px solid #A7F3D0',
-    color: '#065F46',
-    padding: '12px 18px',
-    borderRadius: '10px',
-    marginBottom: '20px',
-    boxShadow: '0 2px 6px rgba(5, 150, 105, 0.1)',
-  },
-  toastContent: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    fontSize: '13.5px',
-    fontWeight: 600,
-  },
-  toastDismiss: {
-    background: 'none',
-    border: 'none',
-    color: '#065F46',
-    cursor: 'pointer',
-    fontSize: '14px',
-    padding: '2px 6px',
-  },
-  header: {
-    marginBottom: '24px',
-  },
-  breadcrumb: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '6px',
-    fontSize: '12.5px',
-    color: '#64748B',
-    marginBottom: '10px',
-  },
-  breadcrumbLink: {
-    cursor: 'pointer',
-    color: '#06294D',
-    fontWeight: 500,
-  },
-  breadcrumbActive: {
-    color: '#0F172A',
-    fontWeight: 600,
-  },
-  headerRow: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: '16px',
-  },
-  title: {
-    fontSize: '26px',
-    fontWeight: 800,
-    color: '#011F39',
-    margin: 0,
-    letterSpacing: '-0.5px',
-  },
-  subtitle: {
-    fontSize: '13.5px',
-    color: '#64748B',
-    margin: '4px 0 0 0',
-  },
-  headerActions: {
-    display: 'flex',
-    gap: '10px',
-  },
-  secondaryBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '9px 16px',
-    borderRadius: '8px',
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #CBD5E1',
-    color: '#06294D',
-    fontSize: '13px',
-    fontWeight: 600,
-    cursor: 'pointer',
-  },
-  resetBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '6px',
-    padding: '9px 14px',
-    borderRadius: '8px',
-    backgroundColor: '#F8FAFC',
-    border: '1px solid #CBD5E1',
-    color: '#64748B',
-    fontSize: '13px',
-    fontWeight: 600,
-    cursor: 'pointer',
-  },
-  tabsWrap: {
-    display: 'flex',
-    gap: '12px',
-    flexWrap: 'wrap',
-    marginBottom: '24px',
-  },
-  tabBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '9px 18px',
-    borderRadius: '8px',
-    border: '1px solid',
-    fontSize: '13.5px',
-    fontWeight: 600,
-    cursor: 'pointer',
-    transition: 'all 0.15s ease-in-out',
-  },
-  tabContent: {
-    display: 'flex',
-    flexDirection: 'column',
-  },
-};
