@@ -53,7 +53,7 @@ export const NewsStatsCards: React.FC<NewsStatsCardsProps> = ({
   ];
 
   return (
-    <div style={styles.grid}>
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 w-full min-w-0">
       {cards.map((c) => {
         const Icon = c.icon;
         const isActive = selectedStatus === c.key;
@@ -86,9 +86,11 @@ export const NewsStatsCards: React.FC<NewsStatsCardsProps> = ({
 const styles: Record<string, React.CSSProperties> = {
   grid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))',
     gap: '16px',
     marginBottom: '24px',
+    width: '100%',
+    minWidth: 0,
   },
   card: {
     backgroundColor: '#FFFFFF',

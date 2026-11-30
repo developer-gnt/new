@@ -28,14 +28,10 @@ export const ApplicationsStatusTabs: React.FC<ApplicationsStatusTabsProps> = ({
 
   return (
     <div
+      className="flex items-center gap-2 overflow-x-auto pb-2 mb-3 no-scrollbar touch-pan-x w-full min-w-0"
       style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-        overflowX: 'auto',
-        paddingBottom: '8px',
-        marginBottom: '16px',
-        scrollbarWidth: 'thin',
+        WebkitOverflowScrolling: 'touch',
+        scrollbarWidth: 'none',
       }}
     >
       {tabs.map(tab => {
@@ -45,6 +41,7 @@ export const ApplicationsStatusTabs: React.FC<ApplicationsStatusTabsProps> = ({
             key={tab.key}
             type="button"
             onClick={() => onSelectTab(tab.key)}
+            className="shrink-0"
             style={{
               padding: '8px 16px',
               borderRadius: '20px',

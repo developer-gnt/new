@@ -77,7 +77,7 @@ export const SupportStatsCards: React.FC<SupportStatsCardsProps> = ({
   ];
 
   return (
-    <div className="support-stats-grid" style={styles.grid}>
+    <div className="support-stats-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 mb-5 w-full min-w-0">
       {cards.map((c) => {
         const Icon = c.icon;
         const isActive = activeTab === c.id;

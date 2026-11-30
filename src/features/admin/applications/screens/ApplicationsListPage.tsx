@@ -108,7 +108,7 @@ export const ApplicationsListPage: React.FC = () => {
   const hasActiveFilters = extraFilters.type !== 'all' || extraFilters.sortBy !== 'newest';
 
   return (
-    <div style={{ maxWidth: '1440px', margin: '0 auto' }}>
+    <div style={{ maxWidth: '1440px', margin: '0 auto' }} className="w-full min-w-0">
       {/* Page Header */}
       <div
         style={{
@@ -174,25 +174,14 @@ export const ApplicationsListPage: React.FC = () => {
 
       {/* Search & Tabs Card */}
       <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '14px',
-          border: '1px solid #EDF2F7',
-          padding: '20px 24px 16px',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
-          marginBottom: '20px',
-        }}
+        className="bg-white rounded-xl sm:rounded-2xl border border-[#EDF2F7] p-3.5 sm:p-5 shadow-xs mb-5 w-full min-w-0"
       >
         {/* Application Category Segment Control */}
         <div
+          className="flex items-center gap-2 overflow-x-auto pb-3 mb-3 border-b border-[#EDF2F7] no-scrollbar touch-pan-x w-full min-w-0"
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            marginBottom: '16px',
-            paddingBottom: '14px',
-            borderBottom: '1px solid #EDF2F7',
-            flexWrap: 'wrap',
+            WebkitOverflowScrolling: 'touch',
+            scrollbarWidth: 'none',
           }}
         >
           {[
@@ -209,6 +198,7 @@ export const ApplicationsListPage: React.FC = () => {
                   setExtraFilters(prev => ({ ...prev, type: t.key }));
                   setCurrentPage(1);
                 }}
+                className="shrink-0"
                 style={{
                   padding: '7px 16px',
                   borderRadius: '24px',
@@ -221,6 +211,7 @@ export const ApplicationsListPage: React.FC = () => {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
+                  whiteSpace: 'nowrap',
                   boxShadow: isSelected ? '0 1px 3px rgba(1,31,57,0.15)' : 'none',
                   transition: 'all 0.15s ease',
                 }}
@@ -328,8 +319,8 @@ export const ApplicationsListPage: React.FC = () => {
           </div>
         ) : (
           <>
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }} className="w-full min-w-0 touch-pan-x">
+              <table style={{ width: '100%', minWidth: '760px', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid #EDF2F7', backgroundColor: '#FAF7F0' }}>
                     <th
