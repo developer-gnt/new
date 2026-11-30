@@ -46,20 +46,18 @@ export const StatusDonutChart: React.FC<StatusDonutChartProps> = ({
   }, []);
 
   return (
-    <div style={styles.card}>
+    <div style={styles.card} className="w-full min-w-0 p-4 sm:p-5.5">
       <div style={styles.header}>
         <h4 style={styles.title}>{title}</h4>
         {subtitle && <p style={styles.subtitle}>{subtitle}</p>}
       </div>
 
-      <div style={styles.content}>
+      <div className="flex items-center justify-between sm:justify-around gap-3 sm:gap-6 w-full min-w-0">
         {/* SVG Donut */}
-        <div style={styles.donutWrapper}>
+        <div className="relative w-[120px] h-[120px] sm:w-[155px] sm:h-[155px] shrink-0">
           <svg
-            width={size}
-            height={size}
             viewBox={`0 0 ${size} ${size}`}
-            style={{ transform: 'rotate(-90deg)', display: 'block' }}
+            style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)', display: 'block' }}
           >
             {/* Background ring */}
             <circle
@@ -96,16 +94,16 @@ export const StatusDonutChart: React.FC<StatusDonutChartProps> = ({
         </div>
 
         {/* Legend */}
-        <div style={styles.legend}>
+        <div className="flex flex-col gap-2 flex-1 min-w-0 pl-1">
           {computedSegments.map((seg) => {
             const displayPercent = total > 0 ? Math.round(seg.percent * 100) : 0;
             return (
               <div key={seg.label} style={styles.legendRow}>
-                <div style={styles.legendLeft}>
+                <div style={styles.legendLeft} className="min-w-0 flex items-center gap-1.5 sm:gap-2">
                   <span style={{ ...styles.dot, backgroundColor: seg.color }} />
-                  <span style={styles.legendLabel}>{seg.label}</span>
+                  <span style={styles.legendLabel} className="text-xs sm:text-[13px] truncate">{seg.label}</span>
                 </div>
-                <div style={styles.legendRight}>
+                <div style={styles.legendRight} className="shrink-0 flex items-center gap-1 sm:gap-1.5 text-xs sm:text-[13px]">
                   <span style={styles.legendCount}>{seg.count}</span>
                   <span style={styles.legendPercent}>({displayPercent}%)</span>
                 </div>
@@ -123,7 +121,6 @@ const styles: Record<string, React.CSSProperties> = {
     backgroundColor: '#FFFFFF',
     border: '1px solid #DCE4EC',
     borderRadius: '12px',
-    padding: '22px',
     boxShadow: '0 2px 8px -2px rgba(1, 31, 57, 0.05)',
     display: 'flex',
     flexDirection: 'column',

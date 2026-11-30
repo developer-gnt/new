@@ -163,30 +163,30 @@ export const AdminDashboardPage: React.FC = () => {
   }, [supportSnapshot, dashboardData]);
 
   return (
-    <div style={styles.dashboardContainer}>
+    <div style={styles.dashboardContainer} className="w-full min-w-0">
       {/* Main Page Header */}
-      <div style={styles.headerRow}>
-        <div>
+      <div style={styles.headerRow} className="w-full min-w-0 flex flex-wrap justify-between items-center gap-4">
+        <div className="min-w-0 flex-1">
           <h1 style={styles.headingTitle}>Welcome, Administrator</h1>
           <p style={styles.headingSubtitle}>
             Human Rights &amp; Social Justice Mission — National Digital Governance &amp; Membership Overview
           </p>
         </div>
-        <div style={styles.dateBadge}>
+        <div style={styles.dateBadge} className="shrink-0">
           <Calendar size={15} color="#1E3A8A" />
           <span>Live FY 26-27</span>
         </div>
       </div>
 
       {loading && !dashboardData && (
-        <div style={styles.contentGrid}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+        <div style={styles.contentGrid} className="w-full min-w-0 flex flex-col gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full min-w-0">
             <SkeletonCard height={120} />
             <SkeletonCard height={120} />
             <SkeletonCard height={120} />
             <SkeletonCard height={120} />
           </div>
-          <div style={styles.twoColumnGrid}>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 w-full min-w-0">
             <SkeletonCard height={320} />
             <SkeletonCard height={320} />
           </div>
@@ -204,9 +204,9 @@ export const AdminDashboardPage: React.FC = () => {
       )}
 
       {(!loading || dashboardData) && (
-        <div style={styles.normalViewWrapper}>
+        <div style={styles.normalViewWrapper} className="w-full min-w-0 flex flex-col gap-5">
           {/* 4 Primary Top Metrics - All 4 in 1 line on desktop */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full min-w-0">
             <DashboardStatCard
               title="Total Members"
               value={totalMembers.toLocaleString('en-IN')}
@@ -242,7 +242,7 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
 
           {/* Interactive Trends & Breakdowns */}
-          <div style={styles.twoColumnGrid}>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 w-full min-w-0">
             <MembershipGrowthChart
               growthData={dashboardData?.memberGrowth}
               currentCount={totalMembers}
@@ -256,13 +256,13 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
 
           {/* Data Tables: Members & Applications */}
-          <div style={styles.twoColumnGrid}>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 w-full min-w-0">
             <RecentMembersTable />
             <RecentApplicationsTable />
           </div>
 
           {/* Secondary Row: Complaints breakdown, Financial Summary, Upcoming events */}
-          <div style={styles.threeColumnGrid}>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 w-full min-w-0">
             <UpcomingEventsCard />
             <FinancialSummaryCard
               totalCollections={dashboardData?.revenue?.donationIncome ?? dashboardData?.revenue?.total ?? 0}
@@ -341,13 +341,17 @@ const styles: Record<string, React.CSSProperties> = {
   },
   twoColumnGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))',
     gap: '20px',
+    width: '100%',
+    minWidth: 0,
   },
   threeColumnGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
     gap: '20px',
+    width: '100%',
+    minWidth: 0,
   },
   fullWidthSection: {
     width: '100%',

@@ -31,7 +31,7 @@ export const RecentApplicationsTable: React.FC = () => {
   };
 
   return (
-    <div style={styles.card}>
+    <div style={styles.card} className="w-full min-w-0 p-4 sm:p-5.5">
       <div style={styles.header}>
         <div style={styles.titleWrap}>
           <div style={styles.iconWrap}>
@@ -117,7 +117,6 @@ const styles: Record<string, React.CSSProperties> = {
     backgroundColor: '#FFFFFF',
     border: '1px solid #DCE4EC',
     borderRadius: '12px',
-    padding: '22px',
     boxShadow: '0 2px 8px -2px rgba(1, 31, 57, 0.05)',
   },
   header: {
@@ -165,9 +164,12 @@ const styles: Record<string, React.CSSProperties> = {
   },
   tableWrap: {
     overflowX: 'auto',
+    width: '100%',
+    maxWidth: '100%',
   },
   table: {
     width: '100%',
+    minWidth: '580px',
     borderCollapse: 'collapse',
     textAlign: 'left',
   },

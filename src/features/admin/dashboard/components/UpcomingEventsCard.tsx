@@ -30,7 +30,7 @@ export const UpcomingEventsCard: React.FC = () => {
   };
 
   return (
-    <div style={styles.card}>
+    <div style={styles.card} className="w-full min-w-0 p-4 sm:p-5.5">
       <div style={styles.header}>
         <div style={styles.titleWrap}>
           <div style={styles.iconWrap}>
@@ -96,7 +96,6 @@ const styles: Record<string, React.CSSProperties> = {
     backgroundColor: '#FFFFFF',
     border: '1px solid #DCE4EC',
     borderRadius: '12px',
-    padding: '22px',
     boxShadow: '0 2px 8px -2px rgba(1, 31, 57, 0.05)',
     display: 'flex',
     flexDirection: 'column',

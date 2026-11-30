@@ -203,7 +203,7 @@ export const MembershipGrowthChart: React.FC<MembershipGrowthChartProps> = ({
   const width = 960;
   const height = 240;
   const padLeft = 46;
-  const padRight = 24;
+  const padRight = 32;
   const padTop = 24;
   const padBottom = 34;
 
@@ -246,7 +246,7 @@ export const MembershipGrowthChart: React.FC<MembershipGrowthChartProps> = ({
   const dynamicTotal = Math.max(liveStoreMembers.length, effectiveTotal, dynamicActive);
 
   return (
-    <div style={styles.card}>
+    <div style={styles.card} className="w-full min-w-0 p-4 sm:p-6 overflow-hidden">
       <div style={styles.headerRow}>
         <div style={styles.titleWrap}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -295,10 +295,10 @@ export const MembershipGrowthChart: React.FC<MembershipGrowthChartProps> = ({
       </div>
 
       {/* SVG Chart Viewport */}
-      <div style={styles.svgContainer}>
+      <div style={styles.svgContainer} className="w-full relative mt-2 overflow-hidden min-w-0">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          style={{ width: '100%', height: 'auto', display: 'block', overflow: 'visible' }}
+          style={{ width: '100%', height: 'auto', display: 'block', overflow: 'hidden' }}
         >
           <defs>
             <linearGradient id="expansionGradient" x1="0" y1="0" x2="0" y2="1">
@@ -420,12 +420,13 @@ const styles: Record<string, React.CSSProperties> = {
     backgroundColor: '#FFFFFF',
     borderRadius: '16px',
     border: '1px solid #E2E8F0',
-    padding: '24px',
     boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
     position: 'relative',
     display: 'flex',
     flexDirection: 'column',
     gap: '16px',
+    maxWidth: '100%',
+    overflow: 'hidden',
   },
   headerRow: {
     display: 'flex',
