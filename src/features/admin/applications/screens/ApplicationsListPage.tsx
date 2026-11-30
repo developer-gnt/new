@@ -10,7 +10,7 @@ import { ApplicationRow } from '../components/ApplicationRow';
 import { ApplicationsFilterModal } from '../components/ApplicationsFilterModal';
 import { ApplicationPrintModal } from '../components/ApplicationPrintModal';
 import type { MembershipApplicationItem } from '../types/applications.types';
-import { RefreshCw, FileX, ChevronLeft, ChevronRight } from 'lucide-react';
+import { FileX, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const ITEMS_PER_PAGE = 8;
 
@@ -23,7 +23,6 @@ export const ApplicationsListPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [printApplication, setPrintApplication] = useState<MembershipApplicationItem | null>(null);
   const [extraFilters, setExtraFilters] = useState<ApplicationFilterOptions>({
     status: 'all',
@@ -34,15 +33,6 @@ export const ApplicationsListPage: React.FC = () => {
   useEffect(() => {
     applicationsStore.fetchApplications().catch(() => {});
   }, []);
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    try {
-      await applicationsStore.fetchApplications();
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
 
   const allApps = applicationsStore.getAllApplications();
   const stats = useMemo(() => {
@@ -135,30 +125,6 @@ export const ApplicationsListPage: React.FC = () => {
           <p style={{ fontSize: '14px', color: '#718096', margin: 0 }}>
             Review pending membership applications and donation seeker aid requests, inspect KYC identity documents and execute approvals.
           </p>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button
-            type="button"
-            onClick={handleRefresh}
-            title="Refresh applications list"
-            style={{
-              padding: '10px 16px',
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #DBE5EE',
-              borderRadius: '10px',
-              color: '#011F39',
-              fontSize: '14px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <RefreshCw size={16} className={isRefreshing ? 'spin' : ''} />
-            <span>Refresh</span>
-          </button>
         </div>
       </div>
 

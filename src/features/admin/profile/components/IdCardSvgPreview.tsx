@@ -35,31 +35,31 @@ export const IdCardSvgPreview: React.FC<IdCardSvgPreviewProps> = ({
     <div className="flex flex-col items-center w-full min-w-0">
       {/* Action Bar */}
       {interactive && (
-        <div className="flex items-center justify-between flex-wrap gap-2.5 w-full max-w-[440px] mb-4">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#06294D] bg-[#EEF2F6] px-2.5 py-1 rounded-full">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 w-full max-w-[440px] mb-4">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#06294D] bg-[#EEF2F6] px-2.5 py-1 rounded-full self-start sm:self-auto">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
             <span>{isFlipped ? 'Back Side: Terms & Seal' : 'Front Side: Identification'}</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setIsFlipped((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-white border border-slate-300 text-[#06294D] hover:bg-slate-50 transition-colors cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-white border border-slate-300 text-[#06294D] hover:bg-slate-50 transition-colors cursor-pointer"
               title="Flip Card"
             >
               <RefreshCw size={14} className="text-[#06294D]" />
-              <span>Flip Card ({isFlipped ? 'Show Front' : 'Show Back'})</span>
+              <span>{isFlipped ? 'Show Front' : 'Show Back'}</span>
             </button>
 
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-[#06294D] border border-[#06294D] text-white hover:bg-[#083563] transition-colors cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-[#06294D] border border-[#06294D] text-white hover:bg-[#083563] transition-colors cursor-pointer"
               title="Print or Save PDF"
             >
               <Printer size={14} className="text-[#FAD465]" />
-              <span>Print / Download PDF</span>
+              <span>Print / PDF</span>
             </button>
           </div>
         </div>

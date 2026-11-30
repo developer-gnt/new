@@ -13,7 +13,13 @@ export const SupportStatusTabs: React.FC<SupportStatusTabsProps> = ({
   counts,
 }) => {
   return (
-    <div style={styles.container} className="support-status-tabs-container">
+    <div
+      className="flex items-center gap-2 overflow-x-auto pb-1 mb-4 border-b border-slate-200 no-scrollbar touch-pan-x w-full min-w-0"
+      style={{
+        WebkitOverflowScrolling: 'touch',
+        scrollbarWidth: 'none',
+      }}
+    >
       {TICKET_TABS.map((tab) => {
         const isActive = activeTab === tab.key;
         const count = counts[tab.key] ?? 0;
@@ -23,24 +29,19 @@ export const SupportStatusTabs: React.FC<SupportStatusTabsProps> = ({
             key={tab.key}
             type="button"
             onClick={() => onSelectTab(tab.key)}
+            className="shrink-0 inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full border text-xs sm:text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap shadow-2xs"
             style={{
-              ...styles.tabButton,
               backgroundColor: isActive ? '#011F39' : '#FFFFFF',
               color: isActive ? '#FFFFFF' : '#34516D',
               borderColor: isActive ? '#011F39' : '#DCE4EC',
-              boxShadow: isActive
-                ? '0 4px 12px rgba(1, 31, 57, 0.15)'
-                : '0 1px 2px rgba(0, 0, 0, 0.03)',
             }}
-            className="support-tab-btn"
           >
-            <span style={styles.tabLabel}>{tab.label}</span>
+            <span>{tab.label}</span>
             <span
+              className="text-[10.5px] font-bold px-2 py-0.5 rounded-full"
               style={{
-                ...styles.badge,
                 backgroundColor: isActive ? '#FAD465' : '#EDF2F7',
                 color: isActive ? '#011F39' : '#475569',
-                fontWeight: isActive ? 800 : 700,
               }}
             >
               {count}
@@ -50,42 +51,4 @@ export const SupportStatusTabs: React.FC<SupportStatusTabsProps> = ({
       })}
     </div>
   );
-};
-
-const styles: Record<string, React.CSSProperties> = {
-  container: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    overflowX: 'auto',
-    paddingBottom: '4px',
-    marginBottom: '18px',
-    scrollbarWidth: 'none',
-  },
-  tabButton: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '8px 16px',
-    borderRadius: '24px',
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    fontSize: '13px',
-    fontWeight: 600,
-    cursor: 'pointer',
-    transition: 'all 0.15s ease',
-    whiteSpace: 'nowrap',
-    flexShrink: 0,
-    outline: 'none',
-  },
-  tabLabel: {
-    letterSpacing: '0.01em',
-  },
-  badge: {
-    fontSize: '11px',
-    padding: '2px 8px',
-    borderRadius: '12px',
-    lineHeight: 1.2,
-    transition: 'all 0.15s ease',
-  },
 };

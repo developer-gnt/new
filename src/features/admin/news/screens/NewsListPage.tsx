@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo, useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Inbox, RefreshCw } from 'lucide-react';
+import { Inbox } from 'lucide-react';
 import { newsStore } from '../store/newsStore';
 import { NewsStatsCards } from '../components/NewsStatsCards';
 import { NewsStatusTabs } from '../components/NewsStatusTabs';
@@ -114,15 +114,6 @@ export const NewsListPage: React.FC = () => {
             National press releases, humanitarian legal updates, organizational bulletins and public statements.
           </p>
         </div>
-
-        <button
-          onClick={() => newsStore.fetchNews()}
-          style={styles.refreshBtn}
-          title="Refresh from server"
-        >
-          <RefreshCw size={15} />
-          <span>Sync</span>
-        </button>
       </div>
 
       {/* KPI Stats Cards */}

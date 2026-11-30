@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Search, X, SlidersHorizontal, Plus } from 'lucide-react';
+import { Search, X, SlidersHorizontal, Plus, ChevronDown } from 'lucide-react';
 import { CAUSE_OPTIONS } from '../data/assistanceFixtures';
 
 interface AssistanceSearchBarProps {
@@ -26,182 +26,100 @@ export const AssistanceSearchBar: React.FC<AssistanceSearchBarProps> = ({
   hasActiveFilters,
 }) => {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '12px',
-        marginBottom: '16px',
-      }}
-    >
-      {/* Search Input */}
-      <div
-        style={{
-          position: 'relative',
-          flex: '1 1 280px',
-          maxWidth: '400px',
-        }}
-      >
+    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4 w-full min-w-0">
+      {/* Search Input - Full width on mobile, max-w-md on desktop */}
+      <div className="relative w-full lg:max-w-md min-w-0">
         <Search
-          size={18}
-          color="#9CA3AF"
-          style={{
-            position: 'absolute',
-            left: '12px',
-            top: '50%',
-            transform: 'translateY(-50%)',
-          }}
+          size={17}
+          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
         />
         <input
           type="text"
           placeholder="Search by name, ID, cause, city..."
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          style={{
-            width: '100%',
-            padding: '10px 36px 10px 38px',
-            fontSize: '13.5px',
-            borderRadius: '8px',
-            border: '1px solid #D1D5DB',
-            outline: 'none',
-            backgroundColor: '#FFFFFF',
-            boxSizing: 'border-box',
-          }}
+          className="w-full h-10 pl-10 pr-9 text-xs sm:text-[13.5px] rounded-xl border border-slate-300 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#011F39]/20 focus:border-[#011F39] transition-all box-border"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => onSearchChange('')}
-            style={{
-              position: 'absolute',
-              right: '10px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              color: '#9CA3AF',
-              padding: '2px',
-            }}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1 cursor-pointer"
+            title="Clear search"
           >
-            <X size={16} />
+            <X size={15} />
           </button>
         )}
       </div>
 
-      {/* Filters & Actions */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-          flexWrap: 'wrap',
-        }}
-      >
-        {/* Cause Category Selector */}
-        <select
-          value={selectedCategory}
-          onChange={(e) => onCategoryChange(e.target.value)}
-          style={{
-            padding: '9px 12px',
-            fontSize: '13px',
-            borderRadius: '8px',
-            border: '1px solid #D1D5DB',
-            backgroundColor: '#FFFFFF',
-            color: '#374151',
-            outline: 'none',
-            cursor: 'pointer',
-            maxWidth: '180px',
-          }}
-        >
-          <option value="ALL">All Causes</option>
-          {CAUSE_OPTIONS.map((c) => (
-            <option key={c.key} value={c.key}>
-              {c.label}
-            </option>
-          ))}
-        </select>
+      {/* Filter / Urgency / Actions: Clean 2x2 grid on mobile, row on tablet/desktop */}
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-nowrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto min-w-0">
+        {/* Cause Category Dropdown */}
+        <div className="relative w-full sm:w-auto min-w-0">
+          <select
+            value={selectedCategory}
+            onChange={(e) => onCategoryChange(e.target.value)}
+            className="w-full sm:w-auto h-10 px-3 pr-8 text-xs sm:text-[13px] font-medium rounded-xl border border-slate-300 bg-white text-slate-700 outline-none cursor-pointer focus:ring-2 focus:ring-[#011F39]/20 focus:border-[#011F39] transition-all appearance-none truncate"
+          >
+            <option value="ALL">All Causes</option>
+            {CAUSE_OPTIONS.map((c) => (
+              <option key={c.key} value={c.key}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            size={14}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+          />
+        </div>
 
         {/* Urgency Selector */}
-        <select
-          value={selectedUrgency}
-          onChange={(e) => onUrgencyChange(e.target.value)}
-          style={{
-            padding: '9px 12px',
-            fontSize: '13px',
-            borderRadius: '8px',
-            border: '1px solid #D1D5DB',
-            backgroundColor: '#FFFFFF',
-            color: '#374151',
-            outline: 'none',
-            cursor: 'pointer',
-          }}
-        >
-          <option value="ALL">All Urgencies</option>
-          <option value="CRITICAL">Critical Emergency</option>
-          <option value="HIGH">High Priority</option>
-          <option value="MEDIUM">Medium</option>
-          <option value="NORMAL">Normal</option>
-        </select>
+        <div className="relative w-full sm:w-auto min-w-0">
+          <select
+            value={selectedUrgency}
+            onChange={(e) => onUrgencyChange(e.target.value)}
+            className="w-full sm:w-auto h-10 px-3 pr-8 text-xs sm:text-[13px] font-medium rounded-xl border border-slate-300 bg-white text-slate-700 outline-none cursor-pointer focus:ring-2 focus:ring-[#011F39]/20 focus:border-[#011F39] transition-all appearance-none truncate"
+          >
+            <option value="ALL">All Urgencies</option>
+            <option value="CRITICAL">Critical Emergency</option>
+            <option value="HIGH">High Priority</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="NORMAL">Normal</option>
+          </select>
+          <ChevronDown
+            size={14}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+          />
+        </div>
 
-        {/* Filters Modal Trigger */}
+        {/* Detailed Filters Modal Button */}
         <button
           type="button"
           onClick={onOpenFilterModal}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '9px 14px',
-            fontSize: '13px',
-            fontWeight: 500,
-            borderRadius: '8px',
-            border: hasActiveFilters ? '1px solid #011F39' : '1px solid #D1D5DB',
-            backgroundColor: hasActiveFilters ? '#F0F4F8' : '#FFFFFF',
-            color: hasActiveFilters ? '#011F39' : '#374151',
-            cursor: 'pointer',
-          }}
+          className={`h-10 px-3.5 text-xs sm:text-[13px] font-medium rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1.5 w-full sm:w-auto ${
+            hasActiveFilters
+              ? 'border-[#011F39] bg-[#011F39]/5 text-[#011F39] font-bold'
+              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+          }`}
         >
-          <SlidersHorizontal size={15} color={hasActiveFilters ? '#011F39' : '#6B7280'} />
+          <SlidersHorizontal size={14} className={hasActiveFilters ? 'text-[#011F39]' : 'text-slate-500'} />
           <span>Filters</span>
           {hasActiveFilters && (
-            <span
-              style={{
-                width: '6px',
-                height: '6px',
-                borderRadius: '50%',
-                backgroundColor: '#011F39',
-              }}
-            />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#011F39] shrink-0" />
           )}
         </button>
 
-        {/* Add Cause Button */}
+        {/* Create Aid Cause Button */}
         <button
           type="button"
           onClick={onAddSeeker}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '9px 16px',
-            fontSize: '13.5px',
-            fontWeight: 600,
-            borderRadius: '8px',
-            border: 'none',
-            backgroundColor: '#011F39',
-            color: '#FAD465',
-            cursor: 'pointer',
-            boxShadow: '0 2px 4px rgba(1, 31, 57, 0.15)',
-          }}
+          className="h-10 px-4 text-xs sm:text-[13px] font-bold rounded-xl border border-transparent bg-[#011F39] hover:bg-[#06294D] text-[#FAD465] cursor-pointer shadow-xs hover:shadow transition-all flex items-center justify-center gap-1.5 w-full sm:w-auto shrink-0"
         >
-          <Plus size={16} color="#FAD465" />
-          <span>Create Aid Cause</span>
+          <Plus size={15} color="#FAD465" />
+          <span className="truncate">Create Aid Cause</span>
         </button>
       </div>
     </div>
   );
 };
-

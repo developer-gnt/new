@@ -3,7 +3,6 @@ import { useState, useMemo, useSyncExternalStore, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   MessageSquare,
-  RefreshCw,
   Download,
   Plus,
   RotateCcw,
@@ -63,18 +62,11 @@ export const SupportTicketsListPage: React.FC = () => {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
 
   useEffect(() => {
     supportStore.fetchTickets();
   }, []);
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    await supportStore.fetchTickets();
-    setIsRefreshing(false);
-  };
 
   // Stats calculation
   const stats = useMemo(() => {
@@ -327,25 +319,28 @@ export const SupportTicketsListPage: React.FC = () => {
   };
 
   return (
-    <div style={styles.container}>
+    <div className="w-full max-w-[1440px] mx-auto min-w-0 box-border overflow-x-hidden">
       {/* Top Title & Header */}
-      <div style={styles.header}>
-        <div>
-          <div style={styles.badgeRow}>
-            <span style={styles.topBadge}>CITIZEN HELPDESK & GRIEVANCES</span>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 w-full min-w-0">
+        <div className="min-w-0 flex-1">
+          <div className="mb-1.5">
+            <span className="text-[10.5px] sm:text-[11px] font-bold text-[#011F39] bg-[#FFF9E6] border border-[#FDE68A] px-2.5 py-0.5 rounded-full tracking-wider uppercase inline-block">
+              CITIZEN HELPDESK &amp; GRIEVANCES
+            </span>
           </div>
-          <h1 style={styles.title}>Support & Complaints</h1>
-          <p style={styles.subtitle}>
+          <h1 className="text-2xl sm:text-3xl font-bold font-serif text-[#011F39] leading-tight m-0">
+            Support &amp; Complaints
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
             Manage citizen grievances, membership issues, donation queries and legal consultations
           </p>
         </div>
 
-        <div style={styles.headerActions}>
+        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setCreateModalVisible(true)}
-            style={styles.newTicketBtn}
-            className="support-header-primary-btn"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#E9B82E] bg-[#FAD465] hover:bg-[#e9bf36] text-[#011F39] text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer"
             title="Create a new support ticket or citizen complaint"
           >
             <Plus size={16} />
@@ -354,25 +349,8 @@ export const SupportTicketsListPage: React.FC = () => {
 
           <button
             type="button"
-            onClick={handleRefresh}
-            style={styles.refreshBtn}
-            className="support-header-secondary-btn"
-            title="Refresh tickets list"
-          >
-            <RefreshCw
-              size={15}
-              style={{
-                animation: isRefreshing ? 'spin 1s linear infinite' : 'none',
-              }}
-            />
-            <span>Refresh</span>
-          </button>
-
-          <button
-            type="button"
             onClick={handleExportCsv}
-            style={styles.exportBtn}
-            className="support-header-secondary-btn"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
             title="Export filtered tickets to CSV"
           >
             <Download size={15} />

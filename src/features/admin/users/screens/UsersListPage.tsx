@@ -17,7 +17,7 @@ import { UserFilterModal } from '../components/UserFilterModal';
 import { ApplicationPrintModal } from '@/features/admin/applications/components/ApplicationPrintModal';
 import { resolveApplicationForUser } from '@/features/admin/applications/utils/resolveApplication';
 import type { MembershipApplicationItem } from '@/features/admin/applications/types/applications.types';
-import { UserPlus, ChevronLeft, ChevronRight, UserX, RefreshCw } from 'lucide-react';
+import { UserPlus, ChevronLeft, ChevronRight, UserX } from 'lucide-react';
 
 const ITEMS_PER_PAGE = 8;
 
@@ -33,7 +33,6 @@ export const UsersListPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [extraFilters, setExtraFilters] = useState<UserFilterOptions>({});
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
   // Modals state
@@ -46,19 +45,6 @@ export const UsersListPage: React.FC = () => {
   useEffect(() => {
     usersStore.fetchUsers().catch(() => { });
   }, []);
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    try {
-      await usersStore.fetchUsers();
-      setFeedbackMsg({ text: 'User directory refreshed successfully.', type: 'success' });
-    } catch {
-      setFeedbackMsg({ text: 'User directory refreshed from local records.', type: 'success' });
-    } finally {
-      setIsRefreshing(false);
-      setTimeout(() => setFeedbackMsg(null), 3500);
-    }
-  };
 
   const allUsers = useMemo(() => usersStore.getAllUsers(), [storeVersion]);
   const stats = useMemo(() => {
@@ -140,11 +126,15 @@ export const UsersListPage: React.FC = () => {
 
     if (action === 'delete') {
       await usersStore.deleteUser(targetUserId);
+      setFeedbackMsg({ text: 'User removed from directory.', type: 'success' });
     } else if (action === 'block') {
       await usersStore.updateStatus(targetUserId, 'blocked');
+      setFeedbackMsg({ text: 'User account blocked successfully.', type: 'success' });
     } else if (action === 'unblock') {
       await usersStore.updateStatus(targetUserId, 'active');
+      setFeedbackMsg({ text: 'User account reactivated successfully.', type: 'success' });
     }
+    setTimeout(() => setFeedbackMsg(null), 3500);
   };
 
   return (
@@ -180,33 +170,6 @@ export const UsersListPage: React.FC = () => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            title="Refresh user list"
-            style={{
-              padding: '10px 16px',
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #E2E8F0',
-              borderRadius: '12px',
-              color: '#06294D',
-              fontSize: '13px',
-              fontWeight: 700,
-              cursor: isRefreshing ? 'not-allowed' : 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
-              opacity: isRefreshing ? 0.75 : 1,
-              transition: 'all 0.15s ease',
-            }}
-            className="hover:bg-slate-50 active:scale-95"
-          >
-            <RefreshCw size={15} className={isRefreshing ? 'animate-spin text-amber-600' : ''} />
-            <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
-          </button>
-
           <button
             type="button"
             onClick={() => navigate('/admin/users/add')}
@@ -266,19 +229,7 @@ export const UsersListPage: React.FC = () => {
       />
 
       {/* Filter / Search Area Card */}
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '14px',
-          border: '1px solid #EDF2F7',
-          padding: '20px 24px 16px',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
-          marginBottom: '20px',
-          width: '100%',
-          minWidth: 0,
-          boxSizing: 'border-box',
-        }}
-      >
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-5 mb-5 w-full min-w-0 box-border">
         {/* Role Tabs */}
         <UsersTypeTabs
           activeTab={activeTab}

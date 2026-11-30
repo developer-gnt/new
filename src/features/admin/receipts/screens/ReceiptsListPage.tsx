@@ -2,7 +2,6 @@ import type React from 'react';
 import { useState, useMemo, useSyncExternalStore, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  RefreshCw,
   Plus,
   Download,
   AlertCircle,
@@ -60,18 +59,10 @@ export const ReceiptsListPage: React.FC = () => {
     maxAmount: '',
   });
 
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
   // Load backend vouchers on mount
   useEffect(() => {
     receiptsStore.fetchVouchers();
   }, []);
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    await receiptsStore.fetchVouchers();
-    setIsRefreshing(false);
-  };
 
   // Classified vouchers with rich metadata
   const classifiedItems = useMemo(() => {
@@ -400,16 +391,6 @@ export const ReceiptsListPage: React.FC = () => {
           >
             <BookOpen size={13} />
             <span>General Ledger</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-[#EDF2F7] hover:bg-[#DBE5EE] text-[#06294D] border border-[#DBE5EE] text-xs font-bold rounded-xl transition cursor-pointer"
-          >
-            <RefreshCw size={13} className={isRefreshing ? 'animate-spin' : ''} />
-            <span>Refresh</span>
           </button>
 
           <button

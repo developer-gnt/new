@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Search, Filter, Plus, X, RotateCcw } from 'lucide-react';
+import { Search, Filter, Plus, X, RotateCcw, ChevronDown } from 'lucide-react';
 import { TICKET_CATEGORIES } from '../types/support.types';
 
 interface SupportSearchBarProps {
@@ -34,39 +34,41 @@ export const SupportSearchBar: React.FC<SupportSearchBarProps> = ({
     activeFilterCount > 0;
 
   return (
-    <div style={styles.container}>
+    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4 w-full min-w-0">
       {/* Search Input Box */}
-      <div style={styles.searchWrapper}>
-        <Search size={17} color="#64748B" style={styles.searchIcon} />
+      <div className="relative w-full lg:max-w-md min-w-0">
+        <Search
+          size={17}
+          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+        />
         <input
           type="text"
           placeholder="Search by Ticket ID, subject, citizen name, phone or email..."
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          style={styles.searchInput}
-          className="support-search-input"
+          className="w-full h-10 pl-10 pr-9 text-xs sm:text-[13.5px] rounded-xl border border-slate-300 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#011F39]/20 focus:border-[#011F39] transition-all box-border"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => onSearchChange('')}
-            style={styles.clearBtn}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1 cursor-pointer"
             title="Clear search text"
             aria-label="Clear search text"
           >
-            <X size={14} color="#64748B" />
+            <X size={14} />
           </button>
         )}
       </div>
 
       {/* Filter Selects & Controls Group */}
-      <div style={styles.controlsGroup}>
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-nowrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto min-w-0">
         {/* Category Dropdown */}
-        <div style={styles.selectWrapper}>
+        <div className="relative w-full sm:w-auto min-w-0">
           <select
             value={selectedCategory}
             onChange={(e) => onCategoryChange(e.target.value)}
-            style={styles.select}
+            className="w-full sm:w-auto h-10 px-3 pr-8 text-xs sm:text-[13px] font-medium rounded-xl border border-slate-300 bg-white text-slate-700 outline-none cursor-pointer focus:ring-2 focus:ring-[#011F39]/20 focus:border-[#011F39] transition-all appearance-none truncate"
             aria-label="Filter by grievance category"
           >
             <option value="ALL">All Categories</option>
@@ -76,14 +78,18 @@ export const SupportSearchBar: React.FC<SupportSearchBarProps> = ({
               </option>
             ))}
           </select>
+          <ChevronDown
+            size={14}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+          />
         </div>
 
         {/* Channel / Source Dropdown */}
-        <div style={styles.selectWrapper}>
+        <div className="relative w-full sm:w-auto min-w-0">
           <select
             value={selectedSource}
             onChange={(e) => onSourceChange(e.target.value)}
-            style={styles.select}
+            className="w-full sm:w-auto h-10 px-3 pr-8 text-xs sm:text-[13px] font-medium rounded-xl border border-slate-300 bg-white text-slate-700 outline-none cursor-pointer focus:ring-2 focus:ring-[#011F39]/20 focus:border-[#011F39] transition-all appearance-none truncate"
             aria-label="Filter by ticket intake channel"
           >
             <option value="ALL">All Channels</option>
@@ -91,184 +97,56 @@ export const SupportSearchBar: React.FC<SupportSearchBarProps> = ({
             <option value="app">📱 Mobile Application</option>
             <option value="web">💻 Admin / Internal Desk</option>
           </select>
+          <ChevronDown
+            size={14}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+          />
         </div>
 
         {/* Advanced Filters Button */}
         <button
           type="button"
           onClick={onOpenFilterModal}
-          style={{
-            ...styles.filterBtn,
-            borderColor: activeFilterCount > 0 ? '#011F39' : '#DCE4EC',
-            backgroundColor: activeFilterCount > 0 ? '#EDF2F7' : '#FFFFFF',
-          }}
+          className={`h-10 px-3.5 text-xs sm:text-[13px] font-medium rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1.5 w-full sm:w-auto ${
+            activeFilterCount > 0
+              ? 'border-[#011F39] bg-[#011F39]/5 text-[#011F39] font-bold'
+              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+          }`}
           title="Open advanced filtering options"
         >
-          <Filter size={15} color="#011F39" />
-          <span style={styles.filterBtnText}>Filters</span>
+          <Filter size={14} className={activeFilterCount > 0 ? 'text-[#011F39]' : 'text-slate-500'} />
+          <span>Filters</span>
           {activeFilterCount > 0 && (
-            <span style={styles.filterCountBadge}>{activeFilterCount}</span>
+            <span className="w-4 h-4 rounded-full bg-[#011F39] text-[#FAD465] text-[10px] font-bold flex items-center justify-center shrink-0">
+              {activeFilterCount}
+            </span>
           )}
         </button>
 
         {/* Clear Filters Reset Button */}
-        {hasActiveFilters && onResetFilters && (
+        {hasActiveFilters && onResetFilters ? (
           <button
             type="button"
             onClick={onResetFilters}
-            style={styles.resetBtn}
+            className="h-10 px-3.5 text-xs sm:text-[13px] font-medium rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 transition-all cursor-pointer flex items-center justify-center gap-1.5 w-full sm:w-auto"
             title="Reset all active search and filter constraints"
           >
-            <RotateCcw size={13} color="#64748B" />
+            <RotateCcw size={13} className="text-slate-500" />
             <span>Reset</span>
           </button>
-        )}
-
-        {/* Quick New Ticket button (rendered if onOpenCreateModal is supplied and on desktop) */}
-        {onOpenCreateModal && (
+        ) : onOpenCreateModal ? (
+          /* Quick New Ticket button */
           <button
             type="button"
             onClick={onOpenCreateModal}
-            style={styles.createBtn}
+            className="h-10 px-4 text-xs sm:text-[13px] font-bold rounded-xl border border-transparent bg-[#FAD465] hover:bg-[#e9bf36] text-[#011F39] cursor-pointer shadow-xs hover:shadow transition-all flex items-center justify-center gap-1.5 w-full sm:w-auto shrink-0"
             title="Register new support grievance"
-            className="support-create-btn-search"
           >
-            <Plus size={16} color="#011F39" />
-            <span>New Ticket</span>
+            <Plus size={15} color="#011F39" />
+            <span className="truncate">New Ticket</span>
           </button>
-        )}
+        ) : null}
       </div>
     </div>
   );
-};
-
-const styles: Record<string, React.CSSProperties> = {
-  container: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '12px',
-    flexWrap: 'wrap',
-    marginBottom: '20px',
-  },
-  searchWrapper: {
-    position: 'relative',
-    flex: '1 1 320px',
-    display: 'flex',
-    alignItems: 'center',
-    minWidth: '260px',
-  },
-  searchIcon: {
-    position: 'absolute',
-    left: '14px',
-    pointerEvents: 'none',
-  },
-  searchInput: {
-    width: '100%',
-    height: '42px',
-    padding: '0 38px 0 40px',
-    borderRadius: '10px',
-    border: '1px solid #DCE4EC',
-    backgroundColor: '#FFFFFF',
-    fontSize: '13.5px',
-    color: '#011F39',
-    outline: 'none',
-    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.03)',
-    transition: 'all 0.2s ease',
-  },
-  clearBtn: {
-    position: 'absolute',
-    right: '10px',
-    background: 'none',
-    border: 'none',
-    cursor: 'pointer',
-    padding: '6px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: '50%',
-  },
-  controlsGroup: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    flexWrap: 'wrap',
-  },
-  selectWrapper: {
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'center',
-  },
-  select: {
-    height: '42px',
-    padding: '0 14px',
-    borderRadius: '10px',
-    border: '1px solid #DCE4EC',
-    backgroundColor: '#FFFFFF',
-    fontSize: '13px',
-    color: '#34516D',
-    fontWeight: 600,
-    outline: 'none',
-    cursor: 'pointer',
-    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.03)',
-    transition: 'border-color 0.2s ease',
-  },
-  filterBtn: {
-    height: '42px',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '7px',
-    padding: '0 16px',
-    borderRadius: '10px',
-    border: '1px solid #DCE4EC',
-    cursor: 'pointer',
-    fontWeight: 600,
-    fontSize: '13px',
-    color: '#011F39',
-    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.03)',
-    transition: 'all 0.15s ease',
-  },
-  filterBtnText: {
-    fontSize: '13px',
-  },
-  filterCountBadge: {
-    backgroundColor: '#011F39',
-    color: '#FFFFFF',
-    fontSize: '11px',
-    fontWeight: 700,
-    borderRadius: '10px',
-    padding: '1px 6px',
-    lineHeight: 1.2,
-  },
-  resetBtn: {
-    height: '42px',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '5px',
-    padding: '0 12px',
-    borderRadius: '10px',
-    border: '1px solid #E2E8F0',
-    backgroundColor: '#F8FAFC',
-    color: '#64748B',
-    fontSize: '12.5px',
-    fontWeight: 600,
-    cursor: 'pointer',
-    transition: 'all 0.15s ease',
-  },
-  createBtn: {
-    height: '42px',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '7px',
-    padding: '0 18px',
-    borderRadius: '10px',
-    border: '1px solid #E9B82E',
-    backgroundColor: '#FAD465',
-    color: '#011F39',
-    fontWeight: 700,
-    fontSize: '13px',
-    cursor: 'pointer',
-    boxShadow: '0 2px 6px rgba(250, 212, 101, 0.35)',
-    transition: 'all 0.15s ease',
-  },
 };

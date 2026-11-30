@@ -18,86 +18,98 @@ export const ProfileSummaryCard: React.FC<ProfileSummaryCardProps> = ({
   onEditPersonal,
 }) => {
   return (
-    <div style={styles.card}>
-      <div style={styles.contentWrap}>
-        {/* Left: Avatar with Camera Edit Button */}
-        <div style={styles.avatarWrap}>
-          <div style={styles.avatarCircle} onClick={onChangeAvatar} title="Change Profile Photo">
-            {profile.avatar ? (
-              <img src={profile.avatar} alt={profile.fullName} style={styles.avatarImg} />
-            ) : (
-              <span style={styles.avatarInitials}>
-                {(profile.fullName || 'AD').slice(0, 2).toUpperCase()}
-              </span>
-            )}
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6 mb-6 w-full min-w-0 box-border">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 w-full min-w-0">
+        {/* Left: Avatar + Details */}
+        <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 w-full md:w-auto min-w-0 flex-1">
+          {/* Avatar with Camera Button */}
+          <div className="relative shrink-0">
+            <div
+              className="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-[#06294D] flex items-center justify-center border-3 border-[#FAD465] shadow-md overflow-hidden cursor-pointer"
+              onClick={onChangeAvatar}
+              title="Change Profile Photo"
+            >
+              {profile.avatar ? (
+                <img src={profile.avatar} alt={profile.fullName} className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-2xl font-bold text-[#FAD465]">
+                  {(profile.fullName || 'AD').slice(0, 2).toUpperCase()}
+                </span>
+              )}
+            </div>
             <button
               type="button"
-              style={styles.cameraBtn}
               onClick={(e) => {
                 e.stopPropagation();
                 onChangeAvatar();
               }}
+              className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#06294D] border-2 border-white text-white flex items-center justify-center cursor-pointer shadow-md hover:bg-[#0B2F52] transition-colors"
               title="Upload new photo"
               aria-label="Upload photo"
             >
-              <Camera size={13} color="#FFFFFF" strokeWidth={2.2} />
+              <Camera size={13} strokeWidth={2.2} />
             </button>
           </div>
-        </div>
 
-        {/* Center: Name, Badges, Role & Identity Info */}
-        <div style={styles.infoCol}>
-          <div style={styles.nameRow}>
-            <h1 style={styles.fullName}>{profile.fullName}</h1>
-            <div style={styles.statusBadge}>
-              <CheckCircle2 size={13} color="#059669" />
-              <span>{profile.accountStatus}</span>
+          {/* Info Column */}
+          <div className="flex flex-col min-w-0 flex-1 w-full text-left">
+            {/* Name & Badges */}
+            <div className="flex flex-wrap items-center gap-2 mb-1.5 min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold font-serif text-[#011F39] truncate max-w-full">
+                {profile.fullName}
+              </h1>
+              <div className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0">
+                <CheckCircle2 size={12} className="text-emerald-600" />
+                <span>{profile.accountStatus}</span>
+              </div>
+              <div className="inline-flex items-center bg-slate-100 text-[#06294D] text-[11px] font-bold px-2 py-0.5 rounded-md border border-slate-300 shrink-0">
+                <span>{profile.adminId}</span>
+              </div>
             </div>
-            <div style={styles.adminIdBadge}>
-              <span>{profile.adminId}</span>
-            </div>
-          </div>
 
-          <div style={styles.roleRow}>
-            <span style={styles.roleTitle}>{profile.role}</span>
-            <span style={styles.dotSeparator}>·</span>
-            <span style={styles.designationTitle}>
-              {profile.designation || 'National Executive Committee'}
-            </span>
-          </div>
+            {/* Role & Designation */}
+            <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-600 mb-3">
+              <span className="font-semibold text-[#06294D]">{profile.role}</span>
+              <span className="text-slate-400">·</span>
+              <span className="text-slate-500">{profile.designation || 'National Executive Committee'}</span>
+            </div>
 
-          <div style={styles.metaRow}>
-            <div style={styles.metaItem}>
-              <ShieldCheck size={14} color="#64748B" />
-              <span>Member ID: <strong>{profile.memberId}</strong></span>
-            </div>
-            <div style={styles.metaItem}>
-              <Clock size={14} color="#64748B" />
-              <span>Member Since: <strong>{profile.memberSince}</strong></span>
-            </div>
-            <div style={styles.metaItem}>
-              <ShieldCheck size={14} color="#D97706" />
-              <span style={{ color: '#B45309' }}>Valid Till: <strong>{profile.validTill}</strong></span>
+            {/* Meta Row */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 text-xs text-slate-600">
+              <div className="inline-flex items-center gap-1.5">
+                <ShieldCheck size={14} className="text-slate-400 shrink-0" />
+                <span>Member ID: <strong className="font-semibold text-slate-800">{profile.memberId}</strong></span>
+              </div>
+              <span className="hidden sm:inline text-slate-300">·</span>
+              <div className="inline-flex items-center gap-1.5">
+                <Clock size={14} className="text-slate-400 shrink-0" />
+                <span>Member Since: <strong className="font-semibold text-slate-800">{profile.memberSince}</strong></span>
+              </div>
+              <span className="hidden sm:inline text-slate-300">·</span>
+              <div className="inline-flex items-center gap-1.5">
+                <ShieldCheck size={14} className="text-amber-500 shrink-0" />
+                <span>Valid Till: <strong className="font-bold text-amber-700">{profile.validTill}</strong></span>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Right: Quick Action Buttons */}
-        <div style={styles.actionCol}>
+        <div className="grid grid-cols-2 sm:flex sm:flex-row md:flex-col gap-2 shrink-0 w-full md:w-44 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100">
           <button
             type="button"
             onClick={onViewIdCard}
-            style={styles.primaryIdBtn}
+            className="col-span-2 sm:col-span-1 md:w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FAD465] hover:bg-[#e9bf36] text-[#011F39] font-bold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer"
             title="Open Dedicated ID Card View"
           >
-            <IdCard size={16} color="#011F39" />
+            <IdCard size={15} />
             <span>My ID Card</span>
           </button>
 
           <button
             type="button"
             onClick={onEditPersonal}
-            style={styles.secondaryBtn}
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs transition-colors cursor-pointer"
             title="Edit Personal Information"
           >
             <span>Edit Profile</span>
@@ -106,200 +118,14 @@ export const ProfileSummaryCard: React.FC<ProfileSummaryCardProps> = ({
           <button
             type="button"
             onClick={onChangePassword}
-            style={styles.textBtn}
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs transition-colors cursor-pointer"
             title="Change Account Password"
           >
-            <KeyRound size={14} color="#06294D" />
-            <span>Change Password</span>
+            <KeyRound size={13} />
+            <span>Password</span>
           </button>
         </div>
       </div>
     </div>
   );
-};
-
-const styles: Record<string, React.CSSProperties> = {
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '14px',
-    border: '1px solid #E2E8F0',
-    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-    padding: '24px',
-    marginBottom: '24px',
-  },
-  contentWrap: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '24px',
-    flexWrap: 'wrap',
-  },
-  avatarWrap: {
-    position: 'relative',
-    flexShrink: 0,
-  },
-  avatarCircle: {
-    width: '84px',
-    height: '84px',
-    borderRadius: '50%',
-    backgroundColor: '#06294D',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    border: '3px solid #FAD465',
-    position: 'relative',
-    cursor: 'pointer',
-    boxShadow: '0 4px 12px rgba(1, 31, 57, 0.15)',
-  },
-  avatarImg: {
-    width: '100%',
-    height: '100%',
-    borderRadius: '50%',
-    objectFit: 'cover',
-  },
-  avatarInitials: {
-    fontSize: '28px',
-    fontWeight: 700,
-    color: '#FAD465',
-    letterSpacing: '0.5px',
-  },
-  cameraBtn: {
-    position: 'absolute',
-    bottom: '-2px',
-    right: '-2px',
-    width: '28px',
-    height: '28px',
-    borderRadius: '50%',
-    backgroundColor: '#06294D',
-    border: '2px solid #FFFFFF',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
-  },
-  infoCol: {
-    display: 'flex',
-    flexDirection: 'column',
-    flex: 1,
-    minWidth: '280px',
-  },
-  nameRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    flexWrap: 'wrap',
-    marginBottom: '6px',
-  },
-  fullName: {
-    fontSize: '22px',
-    fontWeight: 800,
-    color: '#011F39',
-    margin: 0,
-    letterSpacing: '-0.3px',
-  },
-  statusBadge: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '4px',
-    backgroundColor: '#ECFDF5',
-    border: '1px solid #A7F3D0',
-    color: '#065F46',
-    fontSize: '11px',
-    fontWeight: 700,
-    padding: '3px 9px',
-    borderRadius: '20px',
-  },
-  adminIdBadge: {
-    backgroundColor: '#F1F5F9',
-    color: '#06294D',
-    fontSize: '11px',
-    fontWeight: 700,
-    padding: '3px 8px',
-    borderRadius: '6px',
-    border: '1px solid #CBD5E1',
-    letterSpacing: '0.5px',
-  },
-  roleRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    marginBottom: '12px',
-    fontSize: '14px',
-    color: '#475569',
-  },
-  roleTitle: {
-    fontWeight: 600,
-    color: '#06294D',
-  },
-  dotSeparator: {
-    color: '#94A3B8',
-  },
-  designationTitle: {
-    color: '#64748B',
-  },
-  metaRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '18px',
-    flexWrap: 'wrap',
-    fontSize: '12.5px',
-    color: '#475569',
-  },
-  metaItem: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '6px',
-  },
-  actionCol: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-    flexShrink: 0,
-    alignSelf: 'stretch',
-    justifyContent: 'center',
-  },
-  primaryIdBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '8px',
-    padding: '9px 18px',
-    borderRadius: '8px',
-    backgroundColor: '#FAD465',
-    color: '#011F39',
-    fontSize: '13px',
-    fontWeight: 700,
-    border: 'none',
-    cursor: 'pointer',
-    boxShadow: '0 2px 6px rgba(250, 212, 101, 0.4)',
-    transition: 'all 0.2s',
-  },
-  secondaryBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '8px 16px',
-    borderRadius: '8px',
-    backgroundColor: '#F8FAFC',
-    color: '#06294D',
-    fontSize: '12.5px',
-    fontWeight: 600,
-    border: '1px solid #CBD5E1',
-    cursor: 'pointer',
-    transition: 'all 0.2s',
-  },
-  textBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '6px',
-    padding: '6px 12px',
-    borderRadius: '6px',
-    backgroundColor: 'transparent',
-    color: '#06294D',
-    fontSize: '12px',
-    fontWeight: 600,
-    border: 'none',
-    cursor: 'pointer',
-  },
 };

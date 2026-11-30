@@ -91,7 +91,7 @@ export const EditPersonalInfoModal: React.FC<EditPersonalInfoModalProps> = ({
             </div>
 
             {/* Email & Phone */}
-            <div style={styles.row}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div style={styles.formGroup}>
                 <label style={styles.label}>Email Address *</label>
                 <div style={styles.inputWrap}>
@@ -125,7 +125,7 @@ export const EditPersonalInfoModal: React.FC<EditPersonalInfoModalProps> = ({
             </div>
 
             {/* Date of Birth & Blood Group */}
-            <div style={styles.row}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div style={styles.formGroup}>
                 <label style={styles.label}>Date of Birth</label>
                 <div style={styles.inputWrap}>
@@ -175,7 +175,7 @@ export const EditPersonalInfoModal: React.FC<EditPersonalInfoModalProps> = ({
             </div>
 
             {/* City, State, Pincode */}
-            <div style={styles.row3}>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div style={styles.formGroup}>
                 <label style={styles.label}>City</label>
                 <input

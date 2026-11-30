@@ -12,7 +12,6 @@ import {
   LayoutDashboard,
   Copy,
   Check,
-  RefreshCw,
   Info,
   Printer,
 } from 'lucide-react';
@@ -504,19 +503,6 @@ export const UserMembershipPage: React.FC = () => {
                         : currentStatus}
                     </span>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLoadingMembership(true);
-                      setTimeout(() => setLoadingMembership(false), 400);
-                    }}
-                    className="p-1.5 rounded-xl border border-slate-200 text-slate-500 hover:text-[#06294D] hover:bg-slate-50 transition cursor-pointer flex items-center gap-1 text-xs font-semibold"
-                    title="Refresh Status"
-                  >
-                    <RefreshCw size={13} className={loadingMembership ? 'animate-spin' : ''} />
-                    <span className="hidden sm:inline">Refresh</span>
-                  </button>
                 </div>
               </div>
 

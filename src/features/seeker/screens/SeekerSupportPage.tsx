@@ -18,7 +18,6 @@ import {
   MapPin,
   ChevronDown,
   ChevronUp,
-  RefreshCw,
   Check,
 } from 'lucide-react';
 import { useSeekerStore } from '../store/seekerStore';
@@ -174,7 +173,6 @@ export const SeekerSupportPage: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<TicketFilterTab>('all');
   const [searchFilter, setSearchFilter] = useState(queryParam || '');
-  const [refreshing, setRefreshing] = useState(false);
 
   const [expandedChatMap, setExpandedChatMap] = useState<Record<string, boolean>>({});
   const [replyTextMap, setReplyTextMap] = useState<Record<string, string>>({});
@@ -198,12 +196,6 @@ export const SeekerSupportPage: React.FC = () => {
     const s = String(t.status || '').toUpperCase();
     return s === 'RESOLVED' || s === 'CLOSED';
   }).length;
-
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    await loadAll();
-    setRefreshing(false);
-  };
 
   const getStatusBadge = (status: string) => {
     const s = (status || '').toUpperCase();
@@ -295,16 +287,6 @@ export const SeekerSupportPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="p-2 rounded-xl border border-[#DBE5EE] text-[#0B2F52] hover:bg-[#EDF2F7] transition cursor-pointer"
-            title="Refresh tickets"
-          >
-            <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
-          </button>
-
           <a
             href="tel:+919888880004"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#EDF2F7] hover:bg-[#DBE5EE] text-[#06294D] text-xs font-bold rounded-xl transition"

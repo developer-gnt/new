@@ -2,7 +2,6 @@ import type React from 'react';
 import { useState, useMemo, useSyncExternalStore, useEffect } from 'react';
 import {
   UserCheck,
-  RefreshCw,
   Plus,
   Download,
   AlertCircle,
@@ -71,8 +70,6 @@ export const MembersListPage: React.FC = () => {
     member: null,
   });
 
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
   // Load backend categories & members on mount
   useEffect(() => {
     membersService.getCategories().then((cats) => {
@@ -82,12 +79,6 @@ export const MembersListPage: React.FC = () => {
     });
     membersStore.fetchMembers();
   }, []);
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    await membersStore.fetchMembers();
-    setIsRefreshing(false);
-  };
 
   // Compute live statistics
   const stats = useMemo(() => {
@@ -303,28 +294,6 @@ export const MembersListPage: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <button
             type="button"
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '9px 14px',
-              fontSize: '13px',
-              fontWeight: 500,
-              borderRadius: '8px',
-              border: '1px solid #D1D5DB',
-              backgroundColor: '#FFFFFF',
-              color: '#374151',
-              cursor: isRefreshing ? 'not-allowed' : 'pointer',
-            }}
-          >
-            <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
-            <span>Refresh</span>
-          </button>
-
-          <button
-            type="button"
             onClick={handleExportCsv}
             style={{
               display: 'inline-flex',
@@ -380,16 +349,7 @@ export const MembersListPage: React.FC = () => {
 
       {/* Main Content Card Container */}
       <div
-        style={{
-          width: '100%',
-          minWidth: 0,
-          boxSizing: 'border-box',
-          backgroundColor: '#FFFFFF',
-          borderRadius: '14px',
-          border: '1px solid #E5E7EB',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
-          padding: '20px',
-        }}
+        className="w-full min-w-0 bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-5 box-border"
       >
         {/* Status Filter Tabs */}
         <MemberStatusTabs
@@ -423,10 +383,8 @@ export const MembersListPage: React.FC = () => {
 
         {/* Data Table */}
         <div
+          className="-mx-3.5 sm:-mx-5 w-[calc(100%+28px)] sm:w-[calc(100%+40px)] overflow-x-auto touch-pan-x"
           style={{
-            width: 'calc(100% + 40px)',
-            margin: '0 -20px',
-            overflowX: 'auto',
             WebkitOverflowScrolling: 'touch',
           }}
         >

@@ -49,7 +49,6 @@ export const UserTransactionsPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<TransactionCategoryCode>('ALL');
   const [selectedStatus, setSelectedStatus] = useState<TransactionStatusCode>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   // Data State
   const [loading, setLoading] = useState(true);
@@ -98,12 +97,7 @@ export const UserTransactionsPage: React.FC = () => {
     return () => {
       controller.abort();
     };
-  }, [selectedCategory, selectedStatus, searchQuery, refreshTrigger]);
-
-  const handleRefresh = () => {
-    setLoading(true);
-    setRefreshTrigger((prev) => prev + 1);
-  };
+  }, [selectedCategory, selectedStatus, searchQuery]);
 
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -205,17 +199,6 @@ export const UserTransactionsPage: React.FC = () => {
               Consolidated official statement of all membership subscriptions, social cause donations,
               and event passes with instant Section 80G tax exemption receipts.
             </p>
-          </div>
-
-          <div className="flex items-center gap-2 self-start md:self-center shrink-0">
-            <button
-              type="button"
-              onClick={handleRefresh}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition cursor-pointer"
-            >
-              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-              <span>Refresh Ledger</span>
-            </button>
           </div>
         </div>
 

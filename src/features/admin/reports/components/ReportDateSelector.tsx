@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calendar, SlidersHorizontal, RotateCw } from 'lucide-react';
+import { Calendar, SlidersHorizontal } from 'lucide-react';
 import type { DatePresetKey, DateRangePreset } from '../types/reports.types';
 import { getDatePresets } from '../data/reportsFixtures';
 import { CustomDateModal } from './CustomDateModal';
@@ -21,8 +21,6 @@ export const ReportDateSelector: React.FC<ReportDateSelectorProps> = ({
   endDate,
   onSelectPreset,
   onApplyCustom,
-  onRefresh,
-  isRefreshing = false,
   subText,
 }) => {
   const presets: DateRangePreset[] = getDatePresets();
@@ -70,7 +68,7 @@ export const ReportDateSelector: React.FC<ReportDateSelectorProps> = ({
           </button>
         </div>
 
-        {/* Right side: Active range info + Refresh button */}
+        {/* Right side: Active range info */}
         <div className="flex items-center gap-3">
           <div className="text-xs text-slate-500 bg-slate-50 border border-slate-200 px-3 py-1 rounded-md">
             {subText || (
@@ -80,18 +78,6 @@ export const ReportDateSelector: React.FC<ReportDateSelectorProps> = ({
               </span>
             )}
           </div>
-
-          {onRefresh && (
-            <button
-              type="button"
-              onClick={onRefresh}
-              disabled={isRefreshing}
-              title="Refresh Analytics"
-              className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 border border-slate-200 transition-colors disabled:opacity-50"
-            >
-              <RotateCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin text-[#011F39]' : ''}`} />
-            </button>
-          )}
         </div>
       </div>
 

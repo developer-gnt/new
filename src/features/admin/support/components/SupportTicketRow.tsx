@@ -87,11 +87,11 @@ export const SupportTicketRow: React.FC<SupportTicketRowProps> = ({
         ...styles.card,
         borderLeft: `4px solid ${leftBorderColor}`,
       }}
-      className="support-ticket-card"
+      className="support-ticket-card w-full min-w-0 max-w-full box-border overflow-hidden p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 mb-3 bg-white shadow-xs"
     >
       {/* Top Meta Bar */}
-      <div style={styles.topBar}>
-        <div style={styles.idGroup}>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 w-full min-w-0">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
           <span style={styles.idBadge}>#{shortId}</span>
 
           <span
@@ -107,7 +107,9 @@ export const SupportTicketRow: React.FC<SupportTicketRowProps> = ({
           </span>
 
           {ticket.category && (
-            <span style={styles.categoryBadge}>{ticket.category}</span>
+            <span style={styles.categoryBadge} className="truncate max-w-[140px] sm:max-w-none">
+              {ticket.category}
+            </span>
           )}
 
           {ticket.priority && ticket.priority !== 'NORMAL' && (
@@ -125,7 +127,7 @@ export const SupportTicketRow: React.FC<SupportTicketRowProps> = ({
           )}
         </div>
 
-        <div style={styles.statusGroup}>
+        <div className="flex items-center gap-2 shrink-0">
           <span
             style={{
               ...styles.statusBadge,
@@ -151,18 +153,18 @@ export const SupportTicketRow: React.FC<SupportTicketRowProps> = ({
       </div>
 
       {/* Main Content Body */}
-      <div style={styles.contentBody}>
-        <div style={styles.subjectRow}>
+      <div className="mb-3 w-full min-w-0">
+        <div className="flex items-start justify-between gap-2.5 mb-2 w-full min-w-0">
           <h3
             style={styles.subjectText}
             onClick={() => onView(ticket)}
             title="Click to view full ticket details and history"
-            className="support-ticket-title"
+            className="support-ticket-title text-sm sm:text-[15px] font-bold text-[#0B2F52] hover:text-[#011F39] cursor-pointer break-words flex-1"
           >
             {cleanSubject}
           </h3>
           {docCount > 0 && (
-            <span style={styles.attachmentPill} title={`${docCount} verified attachment(s)`}>
+            <span style={styles.attachmentPill} title={`${docCount} verified attachment(s)`} className="shrink-0">
               <Paperclip size={12} color="#64748B" />
               <span>{docCount} {docCount === 1 ? 'doc' : 'docs'}</span>
             </span>
@@ -170,22 +172,24 @@ export const SupportTicketRow: React.FC<SupportTicketRowProps> = ({
         </div>
 
         {/* Complainant User Info Bar */}
-        <div style={styles.userRow}>
+        <div className="flex items-center gap-2.5 w-full min-w-0">
           <div style={styles.avatar}>
             {complainantName.charAt(0).toUpperCase()}
           </div>
-          <div style={styles.userDetails}>
-            <span style={styles.userName}>{complainantName}</span>
-            <div style={styles.contactRow}>
+          <div className="flex flex-col min-w-0 flex-1">
+            <span className="text-xs sm:text-[13px] font-semibold text-[#0B2F52] truncate">
+              {complainantName}
+            </span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] sm:text-xs text-slate-500 min-w-0">
               {complainantEmail && (
-                <span style={styles.contactItem}>
-                  <Mail size={11} color="#64748B" />
-                  <span>{complainantEmail}</span>
+                <span className="inline-flex items-center gap-1 truncate max-w-[200px] sm:max-w-none">
+                  <Mail size={11} className="shrink-0" />
+                  <span className="truncate">{complainantEmail}</span>
                 </span>
               )}
               {complainantPhone && (
-                <span style={styles.contactItem}>
-                  <Phone size={11} color="#64748B" />
+                <span className="inline-flex items-center gap-1 shrink-0">
+                  <Phone size={11} className="shrink-0" />
                   <span>{complainantPhone}</span>
                 </span>
               )}
@@ -195,14 +199,15 @@ export const SupportTicketRow: React.FC<SupportTicketRowProps> = ({
       </div>
 
       {/* Action Footer */}
-      <div style={styles.footer}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-slate-100 w-full min-w-0">
         {/* Quick Transition Buttons */}
-        <div style={styles.quickTransitions}>
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto min-w-0">
           {canTransition(ticket.status, 'UNDER_REVIEW') && (
             <button
               type="button"
               onClick={() => onUpdateStatus(ticket, 'UNDER_REVIEW')}
               style={styles.transitionBtnInfo}
+              className="text-xs py-1.5 px-2.5 rounded-lg font-semibold"
               title="Transition ticket to In Progress state"
             >
               <Clock size={13} />
@@ -215,6 +220,7 @@ export const SupportTicketRow: React.FC<SupportTicketRowProps> = ({
               type="button"
               onClick={() => onUpdateStatus(ticket, 'RESOLVED')}
               style={styles.transitionBtnSuccess}
+              className="text-xs py-1.5 px-2.5 rounded-lg font-semibold"
               title="Mark ticket grievance as Resolved"
             >
               <CheckCircle2 size={13} />
@@ -227,6 +233,7 @@ export const SupportTicketRow: React.FC<SupportTicketRowProps> = ({
               type="button"
               onClick={() => onUpdateStatus(ticket, 'CLOSED')}
               style={styles.transitionBtnNeutral}
+              className="text-xs py-1.5 px-2.5 rounded-lg font-semibold"
               title="Archive and close ticket"
             >
               <Archive size={13} />
@@ -239,6 +246,7 @@ export const SupportTicketRow: React.FC<SupportTicketRowProps> = ({
               type="button"
               onClick={() => onDelete(ticket)}
               style={styles.transitionBtnDanger}
+              className="text-xs py-1.5 px-2.5 rounded-lg font-semibold"
               title="Permanently delete ticket"
             >
               <Trash2 size={13} />
@@ -248,13 +256,12 @@ export const SupportTicketRow: React.FC<SupportTicketRowProps> = ({
         </div>
 
         {/* Navigation Action Buttons */}
-        <div style={styles.navActions}>
+        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 justify-end">
           <button
             type="button"
             onClick={() => onView(ticket)}
-            style={styles.viewBtn}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-[12.5px] font-semibold bg-[#011F39] hover:bg-[#06294D] text-white shadow-xs transition-colors cursor-pointer"
             title="View complete ticket timeline and details"
-            className="support-view-btn"
           >
             <span>View Ticket</span>
             <ArrowRight size={14} />
@@ -272,7 +279,6 @@ const styles: Record<string, React.CSSProperties> = {
     borderTop: '1px solid #E2E8F0',
     borderRight: '1px solid #E2E8F0',
     borderBottom: '1px solid #E2E8F0',
-    padding: '16px 20px',
     marginBottom: '12px',
     transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.03)',

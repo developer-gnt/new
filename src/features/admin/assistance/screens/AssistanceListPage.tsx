@@ -3,7 +3,6 @@ import { useState, useMemo, useSyncExternalStore, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   HeartHandshake,
-  RefreshCw,
   Plus,
   Download,
   AlertCircle,
@@ -53,17 +52,9 @@ export const AssistanceListPage: React.FC = () => {
   const [approveModalRequest, setApproveModalRequest] = useState<AssistanceRequest | null>(null);
   const [rejectModalRequest, setRejectModalRequest] = useState<AssistanceRequest | null>(null);
 
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
   useEffect(() => {
     assistanceStore.fetchRequests();
   }, []);
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    await assistanceStore.fetchRequests();
-    setIsRefreshing(false);
-  };
 
   // Only approved causes appear on this page.
   // Unapproved, under review, and pending donor seeker applications are managed in /admin/membership-applications
@@ -273,28 +264,6 @@ export const AssistanceListPage: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <button
             type="button"
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '9px 14px',
-              fontSize: '13px',
-              fontWeight: 500,
-              borderRadius: '8px',
-              border: '1px solid #D1D5DB',
-              backgroundColor: '#FFFFFF',
-              color: '#374151',
-              cursor: isRefreshing ? 'not-allowed' : 'pointer',
-            }}
-          >
-            <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
-            <span>Refresh</span>
-          </button>
-
-          <button
-            type="button"
             onClick={handleExportCsv}
             style={{
               display: 'inline-flex',
@@ -392,18 +361,7 @@ export const AssistanceListPage: React.FC = () => {
       />
 
       {/* Main Table Card Container */}
-      <div
-        style={{
-          width: '100%',
-          minWidth: 0,
-          boxSizing: 'border-box',
-          backgroundColor: '#FFFFFF',
-          borderRadius: '14px',
-          border: '1px solid #E5E7EB',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
-          padding: '20px',
-        }}
-      >
+      <div className="w-full min-w-0 bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-5 md:p-6 box-border">
         {/* Status Filter Tabs */}
         <AssistanceStatusTabs
           selectedTab={selectedTab}

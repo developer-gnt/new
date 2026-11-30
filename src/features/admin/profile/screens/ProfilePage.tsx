@@ -45,7 +45,7 @@ export const ProfilePage: React.FC = () => {
   };
 
   return (
-    <div style={styles.container}>
+    <div className="w-full max-w-[1440px] mx-auto min-w-0 box-border overflow-x-hidden p-0 sm:p-2 md:p-4 pb-12">
       {/* Toast Alert Banner */}
       {toastText && (
         <div style={styles.toastBanner}>
@@ -60,7 +60,7 @@ export const ProfilePage: React.FC = () => {
       )}
 
       {/* Breadcrumb & Page Header */}
-      <div style={styles.header}>
+      <div className="mb-6 w-full min-w-0">
         <div style={styles.breadcrumb}>
           <span style={styles.breadcrumbLink} onClick={() => navigate('/admin/dashboard')}>
             Dashboard
@@ -69,19 +69,21 @@ export const ProfilePage: React.FC = () => {
           <span style={styles.breadcrumbActive}>My Profile & ID Card</span>
         </div>
 
-        <div style={styles.headerRow}>
-          <div>
-            <h1 style={styles.title}>My Profile & ID Card</h1>
-            <p style={styles.subtitle}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 w-full min-w-0">
+          <div className="min-w-0">
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#011F39] m-0 tracking-tight">
+              My Profile & ID Card
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 m-0 mt-1 max-w-2xl">
               Manage your personal credentials, administrative governance role, and official digital ID card.
             </p>
           </div>
 
-          <div style={styles.headerActions}>
+          <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
             <button
               type="button"
               onClick={() => navigate('/admin/profile/id-card')}
-              style={styles.headerActionBtn}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#06294D] text-xs sm:text-sm font-semibold shadow-xs cursor-pointer transition-colors"
             >
               <IdCard size={15} color="#06294D" />
               <span>Full ID Card View</span>
@@ -90,7 +92,7 @@ export const ProfilePage: React.FC = () => {
             <button
               type="button"
               onClick={() => profileService.printIdCard(profile)}
-              style={styles.headerPrimaryBtn}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FAD465] hover:bg-[#e9bf36] text-[#011F39] text-xs sm:text-sm font-bold shadow-xs cursor-pointer transition-colors"
             >
               <Printer size={15} color="#011F39" />
               <span>Print Badge</span>
@@ -109,8 +111,8 @@ export const ProfilePage: React.FC = () => {
       />
 
       {/* Two Column Layout: Info Cards on Left, Official ID Card on Right */}
-      <div style={styles.mainLayout}>
-        <div style={styles.leftColumn}>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start w-full min-w-0">
+        <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-6 w-full min-w-0">
           {/* Personal Information */}
           <PersonalInfoCard
             profile={profile}
@@ -124,15 +126,15 @@ export const ProfilePage: React.FC = () => {
           />
 
           {/* Security & Credentials Card */}
-          <div style={styles.securityCard}>
-            <div style={styles.securityHeader}>
-              <div style={styles.securityHeaderLeft}>
-                <div style={styles.iconWrap}>
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6 w-full min-w-0 box-border">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
+              <div className="flex items-center gap-3 min-w-0">
+                <div style={styles.iconWrap} className="shrink-0">
                   <Lock size={18} color="#06294D" />
                 </div>
-                <div>
-                  <h2 style={styles.securityTitle}>Security & Credentials</h2>
-                  <p style={styles.securitySubtitle}>
+                <div className="min-w-0">
+                  <h2 className="text-base font-bold text-[#011F39] m-0">Security & Credentials</h2>
+                  <p className="text-xs text-slate-500 m-0 mt-0.5">
                     Authentication security, password management, and authorized session privileges.
                   </p>
                 </div>
@@ -141,21 +143,21 @@ export const ProfilePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setChangePasswordOpen(true)}
-                style={styles.changePasswordBtn}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-300 text-[#06294D] text-xs font-semibold cursor-pointer transition-colors self-start sm:self-auto shrink-0"
               >
                 <KeyRound size={14} color="#06294D" />
                 <span>Change Password</span>
               </button>
             </div>
 
-            <div style={styles.securityGrid}>
-              <div style={styles.securityItem}>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 w-full min-w-0">
+              <div className="flex flex-col gap-1 min-w-0">
                 <span style={styles.securityLabel}>Account Password</span>
                 <span style={styles.securityVal}>••••••••••••</span>
                 <span style={styles.securityNote}>Last updated 3 months ago</span>
               </div>
 
-              <div style={styles.securityItem}>
+              <div className="flex flex-col gap-1 min-w-0">
                 <span style={styles.securityLabel}>Two-Factor Authentication</span>
                 <div style={styles.pillGreen}>
                   <CheckCircle2 size={12} color="#059669" />
@@ -164,9 +166,9 @@ export const ProfilePage: React.FC = () => {
                 <span style={styles.securityNote}>SMS & Email OTP Enabled</span>
               </div>
 
-              <div style={styles.securityItem}>
+              <div className="flex flex-col gap-1 min-w-0">
                 <span style={styles.securityLabel}>Active Role Permissions</span>
-                <span style={{ ...styles.securityVal, color: '#06294D', fontWeight: 700 }}>
+                <span style={{ ...styles.securityVal, color: '#06294D', fontWeight: 700 }} className="break-words">
                   Full Central Administrator
                 </span>
                 <span style={styles.securityNote}>Unrestricted dashboard access</span>
@@ -176,26 +178,26 @@ export const ProfilePage: React.FC = () => {
         </div>
 
         {/* Right Column: ID Card Preview Card */}
-        <div style={styles.rightColumn}>
-          <div style={styles.idCardSectionCard}>
-            <div style={styles.idSectionHeader}>
-              <div style={styles.idSectionHeaderTitles}>
-                <h2 style={styles.idSectionTitle}>Official Digital ID Card</h2>
-                <p style={styles.idSectionSub}>
+        <div className="lg:col-span-5 xl:col-span-4 flex flex-col gap-6 w-full min-w-0">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6 flex flex-col items-center w-full min-w-0 box-border">
+            <div className="w-full text-center mb-5 min-w-0">
+              <div className="flex flex-col items-center min-w-0">
+                <h2 className="text-base font-bold text-[#011F39] m-0">Official Digital ID Card</h2>
+                <p className="text-xs text-slate-500 m-0 mt-1 max-w-sm">
                   Standard government-compliant trust identity badge with QR verification.
                 </p>
               </div>
             </div>
 
-            <div style={styles.idCardGraphicWrap}>
+            <div className="w-full flex justify-center mb-5 min-w-0 overflow-hidden">
               <IdCardSvgPreview profile={profile} interactive={true} />
             </div>
 
-            <div style={styles.idCardFooterRow}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-[440px]">
               <button
                 type="button"
                 onClick={() => navigate('/admin/profile/id-card')}
-                style={styles.footerDetailsBtn}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[#06294D] text-xs font-semibold cursor-pointer transition-colors w-full"
               >
                 <IdCard size={14} color="#06294D" />
                 <span>Open Dedicated View</span>
@@ -204,7 +206,7 @@ export const ProfilePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => profileService.printIdCard(profile)}
-                style={styles.footerPrintBtn}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#FAD465] hover:bg-[#e9bf36] text-[#011F39] text-xs font-bold shadow-xs cursor-pointer transition-colors w-full"
               >
                 <Download size={14} color="#011F39" />
                 <span>Save PDF</span>
@@ -249,14 +251,6 @@ export const ProfilePage: React.FC = () => {
 };
 
 const styles: Record<string, React.CSSProperties> = {
-  container: {
-    width: '100%',
-    minWidth: 0,
-    padding: '24px 32px 60px',
-    maxWidth: '1440px',
-    margin: '0 auto',
-    boxSizing: 'border-box',
-  },
   toastBanner: {
     display: 'flex',
     alignItems: 'center',
@@ -284,9 +278,6 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '14px',
     padding: '2px 6px',
   },
-  header: {
-    marginBottom: '24px',
-  },
   breadcrumb: {
     display: 'flex',
     alignItems: 'center',
@@ -304,91 +295,6 @@ const styles: Record<string, React.CSSProperties> = {
     color: '#0F172A',
     fontWeight: 600,
   },
-  headerRow: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: '16px',
-  },
-  title: {
-    fontSize: '26px',
-    fontWeight: 800,
-    color: '#011F39',
-    margin: 0,
-    letterSpacing: '-0.5px',
-  },
-  subtitle: {
-    fontSize: '13.5px',
-    color: '#64748B',
-    margin: '4px 0 0 0',
-  },
-  headerActions: {
-    display: 'flex',
-    gap: '10px',
-  },
-  headerActionBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '9px 16px',
-    borderRadius: '8px',
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #CBD5E1',
-    color: '#06294D',
-    fontSize: '13px',
-    fontWeight: 600,
-    cursor: 'pointer',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-  },
-  headerPrimaryBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '9px 18px',
-    borderRadius: '8px',
-    backgroundColor: '#FAD465',
-    border: 'none',
-    color: '#011F39',
-    fontSize: '13px',
-    fontWeight: 700,
-    cursor: 'pointer',
-    boxShadow: '0 2px 6px rgba(250, 212, 101, 0.4)',
-  },
-  mainLayout: {
-    display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1.4fr) minmax(360px, 1fr)',
-    gap: '24px',
-    alignItems: 'start',
-  },
-  leftColumn: {
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  rightColumn: {
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  securityCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '14px',
-    border: '1px solid #E2E8F0',
-    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-    padding: '24px',
-  },
-  securityHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingBottom: '18px',
-    borderBottom: '1px solid #F1F5F9',
-    marginBottom: '20px',
-  },
-  securityHeaderLeft: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-  },
   iconWrap: {
     width: '36px',
     height: '36px',
@@ -397,40 +303,6 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  securityTitle: {
-    fontSize: '16px',
-    fontWeight: 700,
-    color: '#011F39',
-    margin: 0,
-  },
-  securitySubtitle: {
-    fontSize: '12px',
-    color: '#64748B',
-    margin: '2px 0 0 0',
-  },
-  changePasswordBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '6px',
-    padding: '7px 14px',
-    borderRadius: '6px',
-    backgroundColor: '#F8FAFC',
-    border: '1px solid #CBD5E1',
-    color: '#06294D',
-    fontSize: '12px',
-    fontWeight: 600,
-    cursor: 'pointer',
-  },
-  securityGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-    gap: '18px',
-  },
-  securityItem: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
   },
   securityLabel: {
     fontSize: '11px',
@@ -460,78 +332,5 @@ const styles: Record<string, React.CSSProperties> = {
     borderRadius: '12px',
     width: 'fit-content',
     marginTop: '2px',
-  },
-  idCardSectionCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '14px',
-    border: '1px solid #E2E8F0',
-    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-    padding: '24px',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-  },
-  idSectionHeader: {
-    width: '100%',
-    textAlign: 'center',
-    marginBottom: '20px',
-  },
-  idSectionHeaderTitles: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-  },
-  idSectionTitle: {
-    fontSize: '16px',
-    fontWeight: 700,
-    color: '#011F39',
-    margin: 0,
-  },
-  idSectionSub: {
-    fontSize: '12px',
-    color: '#64748B',
-    margin: '4px 0 0 0',
-  },
-  idCardGraphicWrap: {
-    width: '100%',
-    display: 'flex',
-    justifyContent: 'center',
-    marginBottom: '20px',
-  },
-  idCardFooterRow: {
-    display: 'flex',
-    gap: '10px',
-    width: '100%',
-    maxWidth: '440px',
-  },
-  footerDetailsBtn: {
-    flex: 1,
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '6px',
-    padding: '9px 14px',
-    borderRadius: '8px',
-    backgroundColor: '#F8FAFC',
-    border: '1px solid #CBD5E1',
-    color: '#06294D',
-    fontSize: '12.5px',
-    fontWeight: 600,
-    cursor: 'pointer',
-  },
-  footerPrintBtn: {
-    flex: 1,
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '6px',
-    padding: '9px 14px',
-    borderRadius: '8px',
-    backgroundColor: '#FAD465',
-    border: 'none',
-    color: '#011F39',
-    fontSize: '12.5px',
-    fontWeight: 700,
-    cursor: 'pointer',
   },
 };

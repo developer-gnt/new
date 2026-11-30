@@ -23,23 +23,23 @@ export const MyIdCardPage: React.FC = () => {
   };
 
   return (
-    <div style={styles.container}>
+    <div className="w-full max-w-[1280px] mx-auto min-w-0 box-border overflow-x-hidden p-0 sm:p-2 md:p-4 pb-12">
       {/* Top Navigation Bar */}
-      <div style={styles.topBar}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 w-full min-w-0">
         <button
           type="button"
           onClick={() => navigate('/admin/profile')}
-          style={styles.backBtn}
+          className="inline-flex items-center gap-2 bg-transparent border-none text-[#06294D] text-sm font-semibold cursor-pointer p-0 hover:underline self-start"
         >
           <ArrowLeft size={16} color="#06294D" />
           <span>Back to Profile</span>
         </button>
 
-        <div style={styles.topActions}>
+        <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={handlePrint}
-            style={styles.outlineBtn}
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#06294D] text-xs sm:text-sm font-semibold shadow-xs cursor-pointer transition-colors"
           >
             <Printer size={15} color="#06294D" />
             <span>Print Badge</span>
@@ -48,7 +48,7 @@ export const MyIdCardPage: React.FC = () => {
           <button
             type="button"
             onClick={handlePrint}
-            style={styles.primaryBtn}
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FAD465] hover:bg-[#e9bf36] text-[#011F39] text-xs sm:text-sm font-bold shadow-xs cursor-pointer transition-colors"
           >
             <Download size={15} color="#011F39" />
             <span>Download Official PDF</span>
@@ -57,117 +57,121 @@ export const MyIdCardPage: React.FC = () => {
       </div>
 
       {/* Main Content Layout */}
-      <div style={styles.layout}>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start w-full min-w-0">
         {/* Left Side: Interactive 3D Card Display */}
-        <div style={styles.cardPreviewWrap}>
-          <div style={styles.badgeHeader}>
-            <span style={styles.badgeLabel}>Central Administrative ID Card</span>
-            <div style={styles.activePill}>
-              <CheckCircle2 size={12} color="#059669" />
+        <div className="lg:col-span-5 xl:col-span-5 flex flex-col items-center bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs w-full min-w-0 box-border">
+          <div className="flex items-center justify-between w-full mb-5">
+            <span className="text-xs sm:text-sm font-bold text-[#06294D] uppercase tracking-wider">
+              Central Administrative ID Card
+            </span>
+            <div className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-200">
+              <CheckCircle2 size={12} className="text-emerald-600" />
               <span>{profile.accountStatus}</span>
             </div>
           </div>
 
-          <IdCardSvgPreview profile={profile} interactive={true} />
+          <div className="w-full flex justify-center overflow-hidden">
+            <IdCardSvgPreview profile={profile} interactive={true} />
+          </div>
 
-          <p style={styles.flipHelpText}>
+          <p className="text-xs text-slate-400 text-center mt-4 mb-0">
             Click the card or use the button above to flip between Front and Back views.
           </p>
         </div>
 
         {/* Right Side: Security Specs & Card Details */}
-        <div style={styles.specsWrap}>
+        <div className="lg:col-span-7 xl:col-span-7 flex flex-col gap-6 w-full min-w-0">
           {/* Card Overview Card */}
-          <div style={styles.infoCard}>
-            <div style={styles.cardSectionTitleRow}>
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6 w-full min-w-0 box-border">
+            <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 mb-5">
               <ShieldCheck size={18} color="#06294D" />
-              <h2 style={styles.cardSectionTitle}>Official Credential Details</h2>
+              <h2 className="text-base font-bold text-[#011F39] m-0">Official Credential Details</h2>
             </div>
 
-            <div style={styles.specGrid}>
-              <div style={styles.specItem}>
-                <span style={styles.specLabel}>Cardholder Name</span>
-                <span style={styles.specVal}>{profile.fullName}</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 w-full min-w-0">
+              <div className="flex flex-col gap-1 min-w-0">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Cardholder Name</span>
+                <span className="text-sm font-semibold text-slate-900 break-words">{profile.fullName}</span>
               </div>
 
-              <div style={styles.specItem}>
-                <span style={styles.specLabel}>Administrative ID</span>
-                <span style={{ ...styles.specVal, color: '#06294D' }}>{profile.adminId}</span>
+              <div className="flex flex-col gap-1 min-w-0">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Administrative ID</span>
+                <span className="text-sm font-bold text-[#06294D] break-words">{profile.adminId}</span>
               </div>
 
-              <div style={styles.specItem}>
-                <span style={styles.specLabel}>Central Member ID</span>
-                <span style={{ ...styles.specVal, color: '#D97706', fontWeight: 700 }}>
-                  {profile.memberId}
-                </span>
+              <div className="flex flex-col gap-1 min-w-0">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Central Member ID</span>
+                <span className="text-sm font-bold text-amber-700 break-words">{profile.memberId}</span>
               </div>
 
-              <div style={styles.specItem}>
-                <span style={styles.specLabel}>Designation</span>
-                <span style={styles.specVal}>{profile.designation || profile.role}</span>
+              <div className="flex flex-col gap-1 min-w-0">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Designation</span>
+                <span className="text-sm font-semibold text-slate-900 break-words">{profile.designation || profile.role}</span>
               </div>
 
-              <div style={styles.specItem}>
-                <span style={styles.specLabel}>Executive Council</span>
-                <span style={styles.specVal}>{profile.department || 'Central Executive Committee'}</span>
+              <div className="flex flex-col gap-1 min-w-0">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Executive Council</span>
+                <span className="text-sm font-semibold text-slate-900 break-words">{profile.department || 'Central Executive Committee'}</span>
               </div>
 
-              <div style={styles.specItem}>
-                <span style={styles.specLabel}>Blood Group</span>
-                <span style={{ ...styles.specVal, color: '#DC2626', fontWeight: 700 }}>
-                  {profile.bloodGroup || 'O+'}
-                </span>
+              <div className="flex flex-col gap-1 min-w-0">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Blood Group</span>
+                <span className="text-sm font-bold text-red-600 break-words">{profile.bloodGroup || 'O+'}</span>
               </div>
 
-              <div style={styles.specItem}>
-                <span style={styles.specLabel}>Date of Issuance</span>
-                <span style={styles.specVal}>{profile.issueDate || '12 Oct 2024'}</span>
+              <div className="flex flex-col gap-1 min-w-0">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Date of Issuance</span>
+                <span className="text-sm font-semibold text-slate-900 break-words">{profile.issueDate || '12 Oct 2024'}</span>
               </div>
 
-              <div style={styles.specItem}>
-                <span style={styles.specLabel}>Valid Through</span>
-                <span style={{ ...styles.specVal, color: '#059669', fontWeight: 700 }}>
-                  {profile.validTill || '31 Dec 2027'}
-                </span>
+              <div className="flex flex-col gap-1 min-w-0">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Valid Through</span>
+                <span className="text-sm font-bold text-emerald-700 break-words">{profile.validTill || '31 Dec 2027'}</span>
               </div>
             </div>
           </div>
 
           {/* Verification & Legal Security Card */}
-          <div style={styles.infoCard}>
-            <div style={styles.cardSectionTitleRow}>
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6 w-full min-w-0 box-border">
+            <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 mb-5">
               <FileCheck size={18} color="#06294D" />
-              <h2 style={styles.cardSectionTitle}>Security Specifications & Verification</h2>
+              <h2 className="text-base font-bold text-[#011F39] m-0">Security Specifications & Verification</h2>
             </div>
 
-            <div style={styles.securityPoints}>
-              <div style={styles.pointRow}>
-                <QrCode size={18} color="#06294D" style={{ flexShrink: 0, marginTop: 2 }} />
-                <div>
-                  <strong style={styles.pointTitle}>Cryptographic 2D Quick Response Pattern</strong>
-                  <p style={styles.pointDesc}>
+            <div className="flex flex-col gap-4 w-full min-w-0">
+              <div className="flex items-start gap-3">
+                <QrCode size={18} color="#06294D" className="shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <strong className="text-xs sm:text-sm font-bold text-[#011F39] block mb-0.5">
+                    Cryptographic 2D Quick Response Pattern
+                  </strong>
+                  <p className="text-xs text-slate-500 leading-relaxed m-0">
                     Embedded high-contrast verification matrix linked to central HRSJM trust servers.
                     Scannable by law enforcement and institutional authorities.
                   </p>
                 </div>
               </div>
 
-              <div style={styles.pointRow}>
-                <ShieldCheck size={18} color="#C9971A" style={{ flexShrink: 0, marginTop: 2 }} />
-                <div>
-                  <strong style={styles.pointTitle}>Central Trust Seal & Dual Verification</strong>
-                  <p style={styles.pointDesc}>
-                    Includes golden embossed watermark seal, registration registration HR/0092/2019,
+              <div className="flex items-start gap-3">
+                <ShieldCheck size={18} color="#C9971A" className="shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <strong className="text-xs sm:text-sm font-bold text-[#011F39] block mb-0.5">
+                    Central Trust Seal & Dual Verification
+                  </strong>
+                  <p className="text-xs text-slate-500 leading-relaxed m-0">
+                    Includes golden embossed watermark seal, registration HR/0092/2019,
                     and countersigned by the National Registrar.
                   </p>
                 </div>
               </div>
 
-              <div style={styles.pointRow}>
-                <Calendar size={18} color="#059669" style={{ flexShrink: 0, marginTop: 2 }} />
-                <div>
-                  <strong style={styles.pointTitle}>Statutory Validity Tenure</strong>
-                  <p style={styles.pointDesc}>
+              <div className="flex items-start gap-3">
+                <Calendar size={18} color="#059669" className="shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <strong className="text-xs sm:text-sm font-bold text-[#011F39] block mb-0.5">
+                    Statutory Validity Tenure
+                  </strong>
+                  <p className="text-xs text-slate-500 leading-relaxed m-0">
                     Valid across all Indian states and Union Territories through {profile.validTill || '31 Dec 2027'}.
                     Card renewal requires annual administrative review.
                   </p>
@@ -181,183 +185,4 @@ export const MyIdCardPage: React.FC = () => {
   );
 };
 
-const styles: Record<string, React.CSSProperties> = {
-  container: {
-    padding: '24px 32px 60px',
-    maxWidth: '1280px',
-    margin: '0 auto',
-    boxSizing: 'border-box',
-  },
-  topBar: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: '28px',
-    flexWrap: 'wrap',
-    gap: '16px',
-  },
-  backBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '8px',
-    background: 'none',
-    border: 'none',
-    color: '#06294D',
-    fontSize: '14px',
-    fontWeight: 600,
-    cursor: 'pointer',
-    padding: '6px 0',
-  },
-  topActions: {
-    display: 'flex',
-    gap: '12px',
-  },
-  outlineBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '9px 18px',
-    borderRadius: '8px',
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #CBD5E1',
-    color: '#06294D',
-    fontSize: '13px',
-    fontWeight: 600,
-    cursor: 'pointer',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-  },
-  primaryBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '9px 20px',
-    borderRadius: '8px',
-    backgroundColor: '#FAD465',
-    border: 'none',
-    color: '#011F39',
-    fontSize: '13px',
-    fontWeight: 700,
-    cursor: 'pointer',
-    boxShadow: '0 2px 6px rgba(250, 212, 101, 0.4)',
-  },
-  layout: {
-    display: 'grid',
-    gridTemplateColumns: 'minmax(360px, 480px) minmax(0, 1fr)',
-    gap: '32px',
-    alignItems: 'start',
-  },
-  cardPreviewWrap: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: '24px',
-    borderRadius: '16px',
-    border: '1px solid #E2E8F0',
-    boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
-  },
-  badgeHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    marginBottom: '20px',
-  },
-  badgeLabel: {
-    fontSize: '13px',
-    fontWeight: 700,
-    color: '#06294D',
-    textTransform: 'uppercase',
-    letterSpacing: '0.5px',
-  },
-  activePill: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '4px',
-    backgroundColor: '#ECFDF5',
-    color: '#065F46',
-    fontSize: '11px',
-    fontWeight: 700,
-    padding: '3px 8px',
-    borderRadius: '12px',
-  },
-  flipHelpText: {
-    fontSize: '11.5px',
-    color: '#94A3B8',
-    textAlign: 'center',
-    marginTop: '16px',
-    marginBottom: 0,
-  },
-  specsWrap: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '24px',
-  },
-  infoCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '14px',
-    border: '1px solid #E2E8F0',
-    padding: '24px',
-    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-  },
-  cardSectionTitleRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    paddingBottom: '16px',
-    borderBottom: '1px solid #F1F5F9',
-    marginBottom: '18px',
-  },
-  cardSectionTitle: {
-    fontSize: '16px',
-    fontWeight: 700,
-    color: '#011F39',
-    margin: 0,
-  },
-  specGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-    gap: '16px 20px',
-  },
-  specItem: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '3px',
-  },
-  specLabel: {
-    fontSize: '11px',
-    fontWeight: 600,
-    color: '#64748B',
-    textTransform: 'uppercase',
-    letterSpacing: '0.4px',
-  },
-  specVal: {
-    fontSize: '13.5px',
-    fontWeight: 600,
-    color: '#0F172A',
-  },
-  securityPoints: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
-  },
-  pointRow: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    gap: '12px',
-  },
-  pointTitle: {
-    fontSize: '13px',
-    fontWeight: 700,
-    color: '#011F39',
-    display: 'block',
-    marginBottom: '2px',
-  },
-  pointDesc: {
-    fontSize: '12px',
-    color: '#64748B',
-    lineHeight: 1.4,
-    margin: 0,
-  },
-};
 

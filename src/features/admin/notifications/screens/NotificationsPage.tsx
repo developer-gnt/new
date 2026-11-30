@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, Radio, RefreshCw, Bell, BellRing, CheckCircle2, AlertTriangle, Send } from 'lucide-react';
+import { ChevronRight, Radio, Bell, BellRing, CheckCircle2, AlertTriangle, Send } from 'lucide-react';
 import { useNotificationsStore } from '../store/notificationsStore';
 import { pushNotificationService, type PushPermissionState } from '../services/pushNotificationService';
 import { NotificationsStatsCards } from '../components/NotificationsStatsCards';
@@ -23,7 +23,6 @@ export const NotificationsPage: React.FC = () => {
     broadcasts,
     unreadCount,
     stats,
-    isRefreshing,
     markRead,
     markAllRead,
     deleteNotification,
@@ -121,15 +120,6 @@ export const NotificationsPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
-            <button
-              type="button"
-              onClick={() => refreshLiveNotifications()}
-              disabled={isRefreshing}
-              title="Refresh notifications"
-              className="p-2.5 rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
-            >
-              <RefreshCw size={15} className={isRefreshing ? 'animate-spin text-[#011F39]' : ''} />
-            </button>
             <button
               type="button"
               onClick={() => setCreateBroadcastOpen(true)}
@@ -245,7 +235,7 @@ export const NotificationsPage: React.FC = () => {
           {filteredNotifications.length === 0 ? (
             <div className="bg-white rounded-xl border border-slate-200 p-12 text-center shadow-xs">
               <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-3">
-                <RefreshCw size={28} className="text-slate-400" />
+                <Bell size={28} className="text-slate-400" />
               </div>
               <h4 className="font-serif font-bold text-lg text-slate-800 mb-1">
                 {inboxTab === 'UNREAD' ? 'You are all caught up!' : 'No Notifications Found'}

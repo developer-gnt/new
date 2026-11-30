@@ -3,7 +3,6 @@ import { useState, useMemo, useSyncExternalStore, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
   Scale,
-  RefreshCw,
   Download,
   Search,
   Plus,
@@ -149,18 +148,10 @@ export const AccountingDashboardPage: React.FC = () => {
   const [reverseJournal, setReverseJournal] = useState<JournalEntryItem | null>(null);
   const [exportModalVisible, setExportModalVisible] = useState(false);
 
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
   // Load accounting data on mount
   useEffect(() => {
     accountingStore.fetchAll();
   }, []);
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    await accountingStore.fetchAll();
-    setIsRefreshing(false);
-  };
 
   // Transaction classification helpers
   const getInflowAmount = (t: LedgerTransaction): number => {
@@ -414,16 +405,6 @@ export const AccountingDashboardPage: React.FC = () => {
 
         {/* Global Page Actions */}
         <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 shadow-2xs transition-colors cursor-pointer"
-          >
-            <RefreshCw size={14} className={isRefreshing ? 'animate-spin text-[#011F39]' : 'text-slate-500'} />
-            <span>Refresh</span>
-          </button>
-
           <button
             type="button"
             onClick={() => setExportModalVisible(true)}

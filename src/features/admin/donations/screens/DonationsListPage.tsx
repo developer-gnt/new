@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState, useTransition } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Gift, Plus, Download, RotateCw, BookOpen } from 'lucide-react';
+import { Gift, Plus, Download, BookOpen } from 'lucide-react';
 import { useDonationsStore, donationsStore } from '../store/donationsStore';
 import { DonationStatsCards } from '../components/DonationStatsCards';
 import { DonationCategoryTabs } from '../components/DonationCategoryTabs';
@@ -163,12 +163,6 @@ export const DonationsListPage: React.FC = () => {
     });
   };
 
-  const handleRefresh = () => {
-    startTransition(() => {
-      donationsStore.refresh();
-    });
-  };
-
   const handleExportCsv = () => {
     setExportModalOpen(true);
   };
@@ -237,15 +231,6 @@ export const DonationsListPage: React.FC = () => {
           >
             <BookOpen className="h-4 w-4 text-[#011F39]" />
             <span>General Ledger</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={store.isRefreshing}
-            title="Refresh donations"
-            className="p-2 rounded-lg border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 shadow-sm transition-colors disabled:opacity-50"
-          >
-            <RotateCw className={`h-4 w-4 ${store.isRefreshing ? 'animate-spin text-[#011F39]' : ''}`} />
           </button>
           <button
             type="button"

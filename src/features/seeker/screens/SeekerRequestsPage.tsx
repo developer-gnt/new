@@ -9,7 +9,6 @@ import {
   MessageSquare,
   Clock,
   ArrowRight,
-  RefreshCw,
 } from 'lucide-react';
 import { SeekerTimelineStepper } from '../components/SeekerTimelineStepper';
 import { useSeekerStore } from '../store/seekerStore';
@@ -29,17 +28,10 @@ export const SeekerRequestsPage: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<FilterTab>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const [refreshing, setRefreshing] = useState(false);
 
   React.useEffect(() => {
     loadAll().catch(() => {});
   }, [loadAll]);
-
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    await loadAll();
-    setRefreshing(false);
-  };
 
   const filteredRequests = useMemo(() => {
     return requests.filter((r) => {
@@ -114,16 +106,6 @@ export const SeekerRequestsPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="p-2 rounded-xl border border-[#DBE5EE] text-[#0B2F52] hover:bg-[#EDF2F7] transition cursor-pointer"
-            title="Refresh application status"
-          >
-            <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
-          </button>
-
           <Link
             to="/seeker/apply"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FAD465] hover:bg-[#E9B82E] active:bg-[#C9971A] text-[#011F39] text-xs font-bold rounded-xl shadow-xs transition"

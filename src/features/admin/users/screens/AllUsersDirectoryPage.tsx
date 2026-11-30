@@ -20,7 +20,6 @@ import {
   ChevronLeft,
   ChevronRight,
   UserX,
-  RefreshCw,
   Download,
 } from 'lucide-react';
 
@@ -38,7 +37,6 @@ export const AllUsersDirectoryPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [extraFilters, setExtraFilters] = useState<UserFilterOptions>({});
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
 
   // Modals state
@@ -50,19 +48,6 @@ export const AllUsersDirectoryPage: React.FC = () => {
   useEffect(() => {
     usersStore.fetchUsers().catch(() => { });
   }, []);
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    try {
-      await usersStore.fetchUsers();
-      setSuccessBanner('User directory refreshed successfully.');
-    } catch {
-      setSuccessBanner('User directory refreshed from local records.');
-    } finally {
-      setIsRefreshing(false);
-      setTimeout(() => setSuccessBanner(null), 3500);
-    }
-  };
 
   const allUsers = useMemo(() => usersStore.getAllUsers(), [storeVersion]);
   const stats = useMemo(() => {
@@ -200,24 +185,6 @@ export const AllUsersDirectoryPage: React.FC = () => {
         <div style={styles.headerActions}>
           <button
             type="button"
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            title="Refresh user list"
-            style={{
-              ...styles.refreshBtn,
-              opacity: isRefreshing ? 0.75 : 1,
-              cursor: isRefreshing ? 'not-allowed' : 'pointer',
-            }}
-          >
-            <RefreshCw
-              size={15}
-              className={isRefreshing ? 'animate-spin text-amber-600' : ''}
-            />
-            <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
-          </button>
-
-          <button
-            type="button"
             onClick={handleExportCsv}
             title="Export all users to CSV"
             style={styles.exportBtn}
@@ -256,7 +223,7 @@ export const AllUsersDirectoryPage: React.FC = () => {
       />
 
       {/* Main Filter & Search Area */}
-      <div style={styles.searchSection}>
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-5 mb-5 w-full min-w-0 box-border">
         {/* User Type Tabs (All Users, Members, Seekers, Donors, General, Admins) */}
         <UsersTypeTabs
           activeTab={activeTab}

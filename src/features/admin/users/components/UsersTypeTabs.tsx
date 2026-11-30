@@ -29,15 +29,10 @@ export const UsersTypeTabs: React.FC<UsersTypeTabsProps> = ({
 
   return (
     <div
+      className="flex items-center gap-2 overflow-x-auto pb-1 mb-3.5 no-scrollbar touch-pan-x w-full min-w-0"
       style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: '8px',
-        width: '100%',
-        minWidth: 0,
-        paddingBottom: '4px',
-        marginBottom: '16px',
+        WebkitOverflowScrolling: 'touch',
+        scrollbarWidth: 'none',
       }}
     >
       {tabs.map(tab => {
@@ -47,34 +42,17 @@ export const UsersTypeTabs: React.FC<UsersTypeTabsProps> = ({
             key={tab.key}
             type="button"
             onClick={() => onTabChange(tab.key)}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '24px',
-              border: isActive ? '1px solid #06294D' : '1px solid #E2E8F0',
-              backgroundColor: isActive ? '#06294D' : '#FFFFFF',
-              color: isActive ? '#FFFFFF' : '#475569',
-              fontSize: '13px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              whiteSpace: 'nowrap',
-              boxShadow: isActive ? '0 2px 6px rgba(6, 41, 77, 0.2)' : '0 1px 2px rgba(0,0,0,0.03)',
-              transition: 'all 0.15s ease',
-            }}
-            className="hover:scale-102 active:scale-98"
+            className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-semibold cursor-pointer transition-all ${
+              isActive
+                ? 'bg-[#06294D] text-white shadow-xs'
+                : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'
+            }`}
           >
-            <span>{tab.label}</span>
+            <span className="whitespace-nowrap">{tab.label}</span>
             <span
-              style={{
-                fontSize: '11px',
-                padding: '2px 8px',
-                borderRadius: '12px',
-                backgroundColor: isActive ? '#FAD465' : '#F1F5F9',
-                color: isActive ? '#06294D' : '#64748B',
-                fontWeight: 800,
-              }}
+              className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+                isActive ? 'bg-[#FAD465] text-[#06294D]' : 'bg-slate-100 text-slate-500'
+              }`}
             >
               {tab.count}
             </span>
@@ -84,4 +62,3 @@ export const UsersTypeTabs: React.FC<UsersTypeTabsProps> = ({
     </div>
   );
 };
-

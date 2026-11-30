@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Inbox, RefreshCw } from 'lucide-react';
+import { Inbox } from 'lucide-react';
 import { blogsStore } from '../store/blogsStore';
 import { BlogStatsCards } from '../components/BlogStatsCards';
 import { BlogStatusTabs } from '../components/BlogStatusTabs';
@@ -133,15 +133,6 @@ export const BlogsListPage: React.FC = () => {
             Editorial articles, humanitarian legal insights, thought leadership blogs and guides.
           </p>
         </div>
-
-        <button
-          onClick={() => blogsStore.fetchBlogs()}
-          style={styles.refreshBtn}
-          title="Refresh from server"
-        >
-          <RefreshCw size={15} />
-          <span>Sync</span>
-        </button>
       </div>
 
       {/* KPI Stats Cards */}
