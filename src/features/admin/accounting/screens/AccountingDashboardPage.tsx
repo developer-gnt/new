@@ -395,6 +395,23 @@ export const AccountingDashboardPage: React.FC = () => {
     return { label: 'RECEIPT', bg: '#DCFCE7', color: '#15803D', border: '#BBF7D0' };
   };
 
+  const resolveAccountDisplayName = (tx: LedgerTransaction): string => {
+    if (tx.account_code === '4001') return 'Membership Income';
+    if (tx.account_code === '4002') return 'Renewal Income';
+    if (tx.account_code === '4003') return 'Donation Income';
+    if (tx.account_code === '4004') return 'Other Income';
+    if (tx.account_code === '1001') return 'Bank';
+    if (tx.account_code === '1002') return 'Cash';
+    if (tx.account_code === '5001') return 'Employee & Staff Expenses';
+    if (tx.account_code === '5002') return 'Office & Administration';
+    if (tx.category_tag === 'MEMBERSHIP' || tx.stream_category === 'MEMBERSHIP') {
+      if (tx.account_code === '4001' || tx.account_name?.toLowerCase().includes('donation')) {
+        return 'Membership Income';
+      }
+    }
+    return tx.account_name || 'General Account';
+  };
+
   return (
     <div className="w-full space-y-6 min-w-0">
       {/* Page Header */}
@@ -817,7 +834,7 @@ export const AccountingDashboardPage: React.FC = () => {
                               <td className="px-3.5 py-3.5 align-middle min-w-[160px]">
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   <span className="font-semibold text-slate-800 text-xs sm:text-sm truncate max-w-[180px]">
-                                    {tx.account_name}
+                                    {resolveAccountDisplayName(tx)}
                                   </span>
                                   {tx.account_code && (
                                     <span className="text-[10px] px-1.5 py-0.2 font-mono text-slate-500 bg-slate-100 rounded border border-slate-200">

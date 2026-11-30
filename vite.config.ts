@@ -32,7 +32,7 @@ export default defineConfig(async ({ mode }) => {
     ? 'http://127.0.0.1:3000'
     : hasLocalBackend5000
       ? 'http://127.0.0.1:5000'
-      : 'http://127.0.0.1:3000';
+      : env.VITE_LOCAL_BACKEND_URL || 'http://194.164.151.17:3000';
 
   const appEnv = (
     env.VITE_APP_ENV ||

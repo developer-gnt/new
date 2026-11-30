@@ -8,6 +8,7 @@ import {
   Smartphone,
   Banknote,
   Globe,
+  Laptop,
   Calendar,
   ArrowRight,
 } from 'lucide-react';
@@ -115,16 +116,36 @@ export const ReceiptCard: React.FC<ReceiptCardProps> = ({ voucher }) => {
                 {voucher.voucher_number}
               </span>
 
-              {/* Category Badge */}
-              <span className="text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#EDF2F7] text-[#07294E] border border-[#DBE5EE] shrink-0">
+              {/* Category Badge with distinct color coding */}
+              <span
+                className="text-[9.5px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md shrink-0 shadow-2xs"
+                style={{
+                  backgroundColor: classified.badgeBg,
+                  color: classified.badgeColor,
+                  border: `1px solid ${classified.badgeBorder}`,
+                }}
+              >
                 {classified.categoryLabel}
               </span>
 
-              {/* Channel Badge */}
+              {/* Channel / Source Badge */}
               {classified.sourceBadgeText && (
-                <span className="inline-flex items-center gap-1 text-[9.5px] font-medium px-1.5 py-0.5 rounded-md bg-[#FAF7F0] text-[#34516D] border border-[#DCE4EC] shrink-0">
-                  <Globe size={9} className="text-[#34516D]" />
-                  <span>{classified.sourceBadgeText}</span>
+                <span
+                  className="inline-flex items-center gap-1 text-[9.5px] font-semibold px-2 py-0.5 rounded-md shrink-0"
+                  style={{
+                    backgroundColor: classified.sourceBadgeBg,
+                    color: classified.sourceBadgeColor,
+                    border: `1px solid ${classified.sourceBadgeBorder}`,
+                  }}
+                >
+                  {classified.sourceKey === 'WEBSITE' ? (
+                    <Globe size={10} className="shrink-0" />
+                  ) : classified.sourceKey === 'WEB_APP' ? (
+                    <Laptop size={10} className="shrink-0" />
+                  ) : (
+                    <Smartphone size={10} className="shrink-0" />
+                  )}
+                  <span>{classified.sourceLabel || classified.sourceBadgeText}</span>
                 </span>
               )}
             </div>

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -7,20 +7,39 @@ import {
   FileText,
   ShieldCheck,
   AlertCircle,
+  User,
+  RotateCw,
 } from 'lucide-react';
+import { apiClient } from '@/api';
 import {
   STANDARD_INCOME_ACCOUNTS,
   STANDARD_RECEIVED_IN_ACCOUNTS,
 } from '../data/receiptsFixtures';
 import { receiptsStore } from '../store/receiptsStore';
-import { formatINR, type PaymentMethod } from '../types/receipts.types';
+import { formatINR, type PaymentMethod, type IncomeAccountInfo, type ReceivedInAccountInfo } from '../types/receipts.types';
 
 function getInitialDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+interface MemberOption {
+  id: string;
+  membership_number?: string;
+  name: string;
+  mobile?: string;
+  email?: string;
+  categoryName?: string;
+  fee?: number;
+}
+
 export const CreateReceiptPage: React.FC = () => {
   const navigate = useNavigate();
+
+  // Dynamic accounts from API with fixture fallbacks
+  const [incomeAccounts, setIncomeAccounts] = useState<IncomeAccountInfo[]>(STANDARD_INCOME_ACCOUNTS);
+  const [receivedInAccounts, setReceivedInAccounts] = useState<ReceivedInAccountInfo[]>(STANDARD_RECEIVED_IN_ACCOUNTS);
+  const [members, setMembers] = useState<MemberOption[]>([]);
+  const [selectedMemberId, setSelectedMemberId] = useState<string>('');
 
   // Form State
   const [receiptDate, setReceiptDate] = useState(getInitialDate);
@@ -35,10 +54,116 @@ export const CreateReceiptPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Load real accounts & members on mount
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadData() {
+      try {
+        const accRes: any = await apiClient.get<any>('/accounts');
+        const accList = accRes?.data?.items || accRes?.data || accRes?.items || (Array.isArray(accRes) ? accRes : []);
+        if (Array.isArray(accList) && accList.length > 0 && isMounted) {
+          const inc = accList.filter((a: any) => a.account_type === 'INCOME' && a.is_active !== false);
+          const ast = accList.filter((a: any) => a.account_type === 'ASSET' && a.is_active !== false);
+          if (inc.length > 0) {
+            setIncomeAccounts(inc);
+            // Default to Membership Income (4001) or first income account
+            const defaultInc = inc.find((a: any) => a.account_code === '4001') || inc[0];
+            setIncomeAccountId(defaultInc.id);
+          }
+          if (ast.length > 0) {
+            setReceivedInAccounts(ast);
+            // Default to Bank (1001)
+            const defaultBank = ast.find((a: any) => a.account_code === '1001') || ast[0];
+            setReceivedInAccountId(defaultBank.id);
+          }
+        }
+      } catch (err) {
+        console.warn('Could not fetch chart of accounts:', err);
+      }
+
+      try {
+        const memRes: any = await apiClient.get<any>('/memberships', { params: { limit: 100 } });
+        const memList = memRes?.data?.items || memRes?.data || memRes?.items || (Array.isArray(memRes) ? memRes : []);
+        if (Array.isArray(memList) && isMounted) {
+          const mapped: MemberOption[] = memList.map((m: any) => {
+            const appData = m.application_data || {};
+            const name = m.user?.full_name || appData.full_name || 'Member';
+            const mobile = m.user?.mobile_number || appData.mobile_number || '';
+            const email = m.user?.email || appData.email || '';
+            const categoryName = m.category?.name || appData.package_name || 'District Unit';
+            const fee = m.category?.fee ? Number(m.category.fee) : 0;
+            return {
+              id: m.id,
+              membership_number: m.membership_number,
+              name,
+              mobile,
+              email,
+              categoryName,
+              fee,
+            };
+          });
+          setMembers(mapped);
+        }
+      } catch (err) {
+        console.warn('Could not fetch members:', err);
+      }
+    }
+
+    loadData();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const selectedIncomeAccount =
-    STANDARD_INCOME_ACCOUNTS.find((a) => a.id === incomeAccountId) || STANDARD_INCOME_ACCOUNTS[0];
+    incomeAccounts.find((a) => a.id === incomeAccountId) || incomeAccounts[0] || STANDARD_INCOME_ACCOUNTS[0];
   const selectedReceivedInAccount =
-    STANDARD_RECEIVED_IN_ACCOUNTS.find((a) => a.id === receivedInAccountId) || STANDARD_RECEIVED_IN_ACCOUNTS[0];
+    receivedInAccounts.find((a) => a.id === receivedInAccountId) || receivedInAccounts[0] || STANDARD_RECEIVED_IN_ACCOUNTS[0];
+
+  const isMembershipStream = selectedIncomeAccount?.account_code === '4001' || selectedIncomeAccount?.account_name?.toLowerCase().includes('membership');
+  const isRenewalStream = selectedIncomeAccount?.account_code === '4002' || selectedIncomeAccount?.account_name?.toLowerCase().includes('renewal');
+
+  // Handle member selection to auto-populate receipt fields
+  const handleSelectMember = (memberId: string) => {
+    setSelectedMemberId(memberId);
+    if (!memberId) return;
+
+    const m = members.find((x) => x.id === memberId);
+    if (!m) return;
+
+    const memNum = m.membership_number || 'Pending';
+    const receivedFromText = `${m.name} (Member: ${memNum})`.trim();
+    setReceivedFrom(receivedFromText);
+
+    const contactParts = [m.mobile, m.email].filter(Boolean).join(' / ');
+
+    if (isRenewalStream) {
+      if (!amount || amount === '0') setAmount('500');
+      setDescription(
+        `Membership Renewal | Member: ${m.name}${contactParts ? ` (${contactParts})` : ''} | Status: Renewed Member (ID: ${memNum}) | Category: ${m.categoryName || 'Annual Membership'}`
+      );
+    } else {
+      if (m.fee && m.fee > 0) setAmount(String(m.fee));
+      else if (!amount) setAmount('3000');
+      setDescription(
+        `New Membership Registration | Member: ${m.name}${contactParts ? ` (${contactParts})` : ''} | Status: New Member (ID: ${memNum}) | Category: ${m.categoryName || 'Annual Membership'}`
+      );
+    }
+  };
+
+  const handleStreamQuickSelect = (streamType: 'DONATION' | 'MEMBERSHIP' | 'RENEWAL' | 'OTHER') => {
+    let targetCode = '4003';
+    if (streamType === 'MEMBERSHIP') targetCode = '4001';
+    else if (streamType === 'RENEWAL') targetCode = '4002';
+    else if (streamType === 'DONATION') targetCode = '4003';
+    else if (streamType === 'OTHER') targetCode = '4004';
+
+    const match = incomeAccounts.find((a) => a.account_code === targetCode);
+    if (match) {
+      setIncomeAccountId(match.id);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -186,6 +311,191 @@ export const CreateReceiptPage: React.FC = () => {
           </h3>
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {/* Quick Stream Preset Selector */}
+            <div>
+              <label style={labelStyle}>Quick Select Income Stream</label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => handleStreamQuickSelect('MEMBERSHIP')}
+                  style={{
+                    padding: '8px 6px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    fontWeight: isMembershipStream ? 700 : 500,
+                    backgroundColor: isMembershipStream ? '#EFF6FF' : '#F9FAFB',
+                    color: isMembershipStream ? '#1D4ED8' : '#4B5563',
+                    border: `1px solid ${isMembershipStream ? '#3B82F6' : '#E5E7EB'}`,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  <User size={13} />
+                  <span>Membership</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleStreamQuickSelect('RENEWAL')}
+                  style={{
+                    padding: '8px 6px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    fontWeight: isRenewalStream ? 700 : 500,
+                    backgroundColor: isRenewalStream ? '#FAF5FF' : '#F9FAFB',
+                    color: isRenewalStream ? '#7E22CE' : '#4B5563',
+                    border: `1px solid ${isRenewalStream ? '#A855F7' : '#E5E7EB'}`,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  <RotateCw size={13} />
+                  <span>Renewal</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleStreamQuickSelect('DONATION')}
+                  style={{
+                    padding: '8px 6px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    fontWeight: selectedIncomeAccount?.account_code === '4003' ? 700 : 500,
+                    backgroundColor: selectedIncomeAccount?.account_code === '4003' ? '#FEF2F2' : '#F9FAFB',
+                    color: selectedIncomeAccount?.account_code === '4003' ? '#DC2626' : '#4B5563',
+                    border: `1px solid ${selectedIncomeAccount?.account_code === '4003' ? '#EF4444' : '#E5E7EB'}`,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Donation
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleStreamQuickSelect('OTHER')}
+                  style={{
+                    padding: '8px 6px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    fontWeight: selectedIncomeAccount?.account_code === '4004' ? 700 : 500,
+                    backgroundColor: selectedIncomeAccount?.account_code === '4004' ? '#F3F4F6' : '#F9FAFB',
+                    color: selectedIncomeAccount?.account_code === '4004' ? '#111827' : '#4B5563',
+                    border: `1px solid ${selectedIncomeAccount?.account_code === '4004' ? '#9CA3AF' : '#E5E7EB'}`,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Other Income
+                </button>
+              </div>
+            </div>
+
+            {/* Income Account Selection */}
+            <div>
+              <label style={labelStyle}>
+                Income Account (Credit) <span style={{ color: '#DC2626' }}>*</span>
+              </label>
+              <select
+                value={incomeAccountId}
+                onChange={(e) => setIncomeAccountId(e.target.value)}
+                style={inputStyle}
+              >
+                {incomeAccounts.map((acc) => (
+                  <option key={acc.id} value={acc.id}>
+                    {acc.account_code ? `[#${acc.account_code}] ` : ''}
+                    {acc.account_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Registered Member Quick Selector (Shown when Membership or Renewal is chosen) */}
+            {(isMembershipStream || isRenewalStream) && members.length > 0 && (
+              <div style={{ backgroundColor: '#F0F9FF', padding: '12px', borderRadius: '10px', border: '1px solid #BAE6FD' }}>
+                <label style={{ ...labelStyle, color: '#0369A1', marginBottom: '6px' }}>
+                  Select Registered Member (Auto-fill Member &amp; Category)
+                </label>
+                <select
+                  value={selectedMemberId}
+                  onChange={(e) => handleSelectMember(e.target.value)}
+                  style={{ ...inputStyle, backgroundColor: '#FFFFFF', borderColor: '#7DD3FC' }}
+                >
+                  <option value="">-- Choose Member from Database --</option>
+                  {members.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name} ({m.membership_number || 'ID Pending'} - {m.categoryName || 'Member'})
+                    </option>
+                  ))}
+                </select>
+
+                {isRenewalStream && (
+                  <div style={{ marginTop: '10px' }}>
+                    <span style={{ fontSize: '11.5px', color: '#0284C7', fontWeight: 600, display: 'block', marginBottom: '4px' }}>
+                      Official Renewal Fee Tiers:
+                    </span>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAmount('500');
+                          if (selectedMemberId) handleSelectMember(selectedMemberId);
+                        }}
+                        style={{
+                          fontSize: '11px',
+                          padding: '4px 8px',
+                          borderRadius: '6px',
+                          border: '1px solid #7DD3FC',
+                          backgroundColor: amount === '500' ? '#0284C7' : '#FFFFFF',
+                          color: amount === '500' ? '#FFFFFF' : '#0369A1',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        1st Year: ₹500
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAmount('400');
+                          if (selectedMemberId) handleSelectMember(selectedMemberId);
+                        }}
+                        style={{
+                          fontSize: '11px',
+                          padding: '4px 8px',
+                          borderRadius: '6px',
+                          border: '1px solid #7DD3FC',
+                          backgroundColor: amount === '400' ? '#0284C7' : '#FFFFFF',
+                          color: amount === '400' ? '#FFFFFF' : '#0369A1',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        2nd Year: ₹400
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAmount('300');
+                          if (selectedMemberId) handleSelectMember(selectedMemberId);
+                        }}
+                        style={{
+                          fontSize: '11px',
+                          padding: '4px 8px',
+                          borderRadius: '6px',
+                          border: '1px solid #7DD3FC',
+                          backgroundColor: amount === '300' ? '#0284C7' : '#FFFFFF',
+                          color: amount === '300' ? '#FFFFFF' : '#0369A1',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        3rd Year+: ₹300
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Receipt Date */}
             <div>
               <label style={labelStyle}>
@@ -209,29 +519,10 @@ export const CreateReceiptPage: React.FC = () => {
                 type="text"
                 value={receivedFrom}
                 onChange={(e) => setReceivedFrom(e.target.value)}
-                placeholder="e.g. Anand Mahindra, Kind Citizen, State Bar Council..."
+                placeholder="e.g. Mubasshir Member (Member: HRSJM-00001), Kind Citizen..."
                 required
                 style={inputStyle}
               />
-            </div>
-
-            {/* Income Account Selection */}
-            <div>
-              <label style={labelStyle}>
-                Income Account (Credit) <span style={{ color: '#DC2626' }}>*</span>
-              </label>
-              <select
-                value={incomeAccountId}
-                onChange={(e) => setIncomeAccountId(e.target.value)}
-                style={inputStyle}
-              >
-                {STANDARD_INCOME_ACCOUNTS.map((acc) => (
-                  <option key={acc.id} value={acc.id}>
-                    {acc.account_code ? `[#${acc.account_code}] ` : ''}
-                    {acc.account_name}
-                  </option>
-                ))}
-              </select>
             </div>
 
             {/* Received In Account Selection */}
@@ -244,7 +535,7 @@ export const CreateReceiptPage: React.FC = () => {
                 onChange={(e) => setReceivedInAccountId(e.target.value)}
                 style={inputStyle}
               >
-                {STANDARD_RECEIVED_IN_ACCOUNTS.map((acc) => (
+                {receivedInAccounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
                     {acc.account_code ? `[#${acc.account_code}] ` : ''}
                     {acc.account_name}
