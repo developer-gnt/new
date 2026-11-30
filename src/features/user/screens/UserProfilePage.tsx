@@ -31,11 +31,11 @@ export const UserProfilePage: React.FC = () => {
   const { user, setUser } = useUserAuth();
 
   // State
-  const [fullName, setFullName] = useState(user?.full_name || 'Mubasshir Farooqui');
-  const [email, setEmail] = useState(user?.email || 'user@hrsjm.org');
-  const [phone, setPhone] = useState(user?.mobile_number || '8850248292');
-  const [dob, setDob] = useState((user as any)?.dob || (user as any)?.date_of_birth || '2002-08-31');
-  const [bloodGroup, setBloodGroup] = useState(user?.blood_group || 'O+');
+  const [fullName, setFullName] = useState(user?.full_name || '');
+  const [email, setEmail] = useState(user?.email || '');
+  const [phone, setPhone] = useState(user?.mobile_number || '');
+  const [dob, setDob] = useState((user as any)?.dob || (user as any)?.date_of_birth || '');
+  const [bloodGroup, setBloodGroup] = useState(user?.blood_group || '');
   const [stateName, setStateName] = useState(user?.state || '');
   const [city, setCity] = useState(user?.city || '');
   const [address, setAddress] = useState(user?.address || '');

@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Home, FileText, Scale, Calendar, MessageSquare, Clock } from 'lucide-react';
 
 const TABS = [
-  { id: 'home', label: 'Home', path: '/', icon: Home },
+  { id: 'home', label: 'Home', path: '/user/dashboard', icon: Home },
   { id: 'about', label: 'About', path: '/about', icon: FileText },
   { id: 'rights', label: 'Rights', path: '/rights', icon: Scale },
   { id: 'events', label: 'Events', path: '/events', icon: Calendar },
@@ -23,8 +23,8 @@ export const UserBottomNav: React.FC = () => {
       {TABS.map(tab => {
         const IconComponent = tab.icon;
         const isActive =
-          tab.path === '/'
-            ? location.pathname === '/' || location.pathname === '/user/dashboard'
+          tab.path === '/user/dashboard'
+            ? location.pathname === '/user/dashboard' || location.pathname === '/user'
             : location.pathname.startsWith(tab.path);
 
         return (

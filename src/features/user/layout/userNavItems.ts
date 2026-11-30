@@ -38,7 +38,7 @@ export const USER_NAV_GROUPS: UserNavGroup[] = [
       {
         id: 'user-home',
         title: 'Home Dashboard',
-        path: '/',
+        path: '/user/dashboard',
         icon: Home,
         exact: true,
       },

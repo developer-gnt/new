@@ -129,6 +129,7 @@ import { UserProfilePage } from '@/features/user/screens/UserProfilePage';
 import { ScrollToTop } from '@/components/common/ScrollToTop';
 import { useAuth, resolveUserDestination } from '@/features/auth/store/authStore';
 import { authService } from '@/features/auth/services/authService';
+import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
 
 const DashboardRedirect: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
@@ -210,15 +211,15 @@ export const AppRoutes: React.FC = () => {
           <Route path="/user/membership/status" element={<UserMembershipPage />} />
           <Route path="/membership-status" element={<UserMembershipPage />} />
           <Route path="/membership-applications" element={<UserMembershipPage />} />
-          <Route path="/user/transactions" element={<UserTransactionsPage />} />
-          <Route path="/transactions" element={<UserTransactionsPage />} />
-          <Route path="/my-transactions" element={<UserTransactionsPage />} />
-          <Route path="/payment-history" element={<UserTransactionsPage />} />
-          <Route path="/receipts-history" element={<UserTransactionsPage />} />
-          <Route path="/user/profile" element={<UserProfilePage />} />
-          <Route path="/profile" element={<UserProfilePage />} />
-          <Route path="/user/notifications" element={<UserNotificationsPage />} />
-          <Route path="/notifications" element={<UserNotificationsPage />} />
+          <Route path="/user/transactions" element={<ProtectedRoute><UserTransactionsPage /></ProtectedRoute>} />
+          <Route path="/transactions" element={<ProtectedRoute><UserTransactionsPage /></ProtectedRoute>} />
+          <Route path="/my-transactions" element={<ProtectedRoute><UserTransactionsPage /></ProtectedRoute>} />
+          <Route path="/payment-history" element={<ProtectedRoute><UserTransactionsPage /></ProtectedRoute>} />
+          <Route path="/receipts-history" element={<ProtectedRoute><UserTransactionsPage /></ProtectedRoute>} />
+          <Route path="/user/profile" element={<ProtectedRoute><UserProfilePage /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><UserProfilePage /></ProtectedRoute>} />
+          <Route path="/user/notifications" element={<ProtectedRoute><UserNotificationsPage /></ProtectedRoute>} />
+          <Route path="/notifications" element={<ProtectedRoute><UserNotificationsPage /></ProtectedRoute>} />
         </Route>
 
         {/* Role-Aware Dashboard Entry Point */}
@@ -226,8 +227,8 @@ export const AppRoutes: React.FC = () => {
         <Route path="/users" element={<Navigate to="/admin/users" replace />} />
         <Route path="/all-users" element={<Navigate to="/admin/all-users" replace />} />
         <Route path="/members" element={<Navigate to="/admin/members" replace />} />
-        <Route path="/applications/:id/print" element={<ApplicationPrintPage />} />
-        <Route path="/membership-applications/:id/print" element={<ApplicationPrintPage />} />
+        <Route path="/applications/:id/print" element={<ProtectedRoute allowedRole="ADMIN"><ApplicationPrintPage /></ProtectedRoute>} />
+        <Route path="/membership-applications/:id/print" element={<ProtectedRoute allowedRole="ADMIN"><ApplicationPrintPage /></ProtectedRoute>} />
         <Route path="/applications" element={<Navigate to="/admin/membership-applications" replace />} />
         <Route path="/assistance" element={<Navigate to="/admin/assistance" replace />} />
         <Route path="/tickets" element={<Navigate to="/admin/support" replace />} />
