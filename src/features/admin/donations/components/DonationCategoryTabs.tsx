@@ -20,7 +20,10 @@ export const DonationCategoryTabs: React.FC<DonationCategoryTabsProps> = ({
   ];
 
   return (
-    <div className="flex border-b border-slate-200 overflow-x-auto">
+    <div
+      className="flex border-b border-slate-200 overflow-x-auto no-scrollbar w-full min-w-0 touch-pan-x"
+      style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
+    >
       {tabs.map(tab => {
         const isActive = activeTab === tab.key;
         return (
@@ -28,9 +31,9 @@ export const DonationCategoryTabs: React.FC<DonationCategoryTabsProps> = ({
             key={tab.key}
             type="button"
             onClick={() => onTabChange(tab.key)}
-            className={`flex items-center gap-2 py-3 px-4 text-xs font-semibold border-b-2 whitespace-nowrap transition-colors ${
+            className={`flex items-center gap-2 py-3 px-4 text-xs font-semibold border-b-2 whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
               isActive
-                ? 'border-[#011F39] text-[#011F39]'
+                ? 'border-[#011F39] text-[#011F39] font-bold'
                 : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
             }`}
           >

@@ -42,10 +42,10 @@ export const DonationFilterBar: React.FC<DonationFilterBarProps> = ({
       : 'Date Range';
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+    <div className="bg-white rounded-xl border border-slate-200 p-3 sm:p-4 shadow-sm space-y-3 w-full min-w-0 box-border overflow-hidden">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 sm:gap-3 w-full min-w-0">
         {/* Search */}
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-1 w-full md:max-w-md min-w-0">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <input
             type="text"
@@ -58,7 +58,7 @@ export const DonationFilterBar: React.FC<DonationFilterBarProps> = ({
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+              className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -66,16 +66,16 @@ export const DonationFilterBar: React.FC<DonationFilterBarProps> = ({
         </div>
 
         {/* Filters Group */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full md:w-auto min-w-0">
           {/* Status Dropdown */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[110px]">
             <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider hidden sm:inline">
               Status:
             </span>
             <select
               value={status || ''}
               onChange={e => onStatusChange((e.target.value as DonationStatus) || null)}
-              className="text-xs rounded-lg border border-slate-300 px-3 py-2 bg-white text-slate-700 font-medium focus:border-[#011F39] focus:outline-none"
+              className="w-full sm:w-auto text-xs rounded-lg border border-slate-300 px-2.5 py-2 bg-white text-slate-700 font-medium focus:border-[#011F39] focus:outline-none cursor-pointer"
             >
               <option value="">All Statuses</option>
               <option value="SUCCESS">Completed</option>
@@ -85,14 +85,14 @@ export const DonationFilterBar: React.FC<DonationFilterBarProps> = ({
           </div>
 
           {/* Source Dropdown */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[110px]">
             <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider hidden sm:inline">
               Source:
             </span>
             <select
               value={source || ''}
               onChange={e => onSourceChange(e.target.value || null)}
-              className="text-xs rounded-lg border border-slate-300 px-3 py-2 bg-white text-slate-700 font-medium focus:border-[#011F39] focus:outline-none"
+              className="w-full sm:w-auto text-xs rounded-lg border border-slate-300 px-2.5 py-2 bg-white text-slate-700 font-medium focus:border-[#011F39] focus:outline-none cursor-pointer"
             >
               <option value="">All Sources</option>
               <option value="Website">🌐 Website</option>
@@ -105,7 +105,7 @@ export const DonationFilterBar: React.FC<DonationFilterBarProps> = ({
           <button
             type="button"
             onClick={() => setDateModalOpen(true)}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium transition-colors shrink-0 cursor-pointer ${
               dateRange.from || dateRange.to
                 ? 'bg-[#011F39] text-[#FAD465] border-[#011F39] font-semibold shadow-sm'
                 : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
@@ -121,7 +121,7 @@ export const DonationFilterBar: React.FC<DonationFilterBarProps> = ({
               type="button"
               onClick={onResetFilters}
               title="Reset all filters"
-              className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors shrink-0 cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset

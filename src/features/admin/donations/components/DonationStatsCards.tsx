@@ -8,7 +8,7 @@ interface DonationStatsCardsProps {
 
 export const DonationStatsCards: React.FC<DonationStatsCardsProps> = ({ stats }) => {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6 w-full min-w-0">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-5 sm:mb-6 w-full min-w-0">
       {stats.map((stat, idx) => {
         const isFirst = idx === 0;
         const isSecond = idx === 1;
@@ -33,10 +33,10 @@ export const DonationStatsCards: React.FC<DonationStatsCardsProps> = ({ stats })
         return (
           <div
             key={stat.id}
-            className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-xs hover:shadow-sm transition-shadow min-w-0 flex flex-col justify-between"
+            className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-xs hover:shadow-sm transition-shadow w-full min-w-0 overflow-hidden flex flex-col justify-between"
           >
             <div>
-              <div className="flex items-center justify-between gap-1.5 mb-2">
+              <div className="flex items-center justify-between gap-1 mb-2 min-w-0">
                 <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate min-w-0">
                   {stat.label}
                 </span>
@@ -44,14 +44,14 @@ export const DonationStatsCards: React.FC<DonationStatsCardsProps> = ({ stats })
                   <IconComponent className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
               </div>
-              <div className="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-900 font-serif leading-none mb-1">
+              <div className="text-base sm:text-2xl lg:text-3xl font-bold text-slate-900 font-serif leading-none mb-1 truncate">
                 {stat.value}
               </div>
             </div>
-            <div className="mt-1 pt-1.5 sm:pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 truncate">
-              <span className="truncate">{stat.supportText}</span>
+            <div className="mt-1 pt-1.5 sm:pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-xs text-slate-500 min-w-0">
+              <span className="truncate min-w-0">{stat.supportText}</span>
               {stat.subLabel && (
-                <span className="text-slate-400 text-[10px] shrink-0 ml-1">{stat.subLabel}</span>
+                <span className="text-slate-400 text-[9.5px] sm:text-[10px] shrink-0 ml-1 hidden md:inline truncate">{stat.subLabel}</span>
               )}
             </div>
           </div>

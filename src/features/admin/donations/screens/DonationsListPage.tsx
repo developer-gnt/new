@@ -206,46 +206,46 @@ export const DonationsListPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="w-full max-w-7xl mx-auto min-w-0 box-border overflow-x-hidden space-y-5 sm:space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-[#011F39] text-[#FAD465] rounded-xl shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 w-full min-w-0">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 bg-[#011F39] text-[#FAD465] rounded-xl shadow-sm shrink-0">
               <Gift className="h-6 w-6" />
             </div>
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900 font-serif">Donations Management</h1>
-              <p className="text-sm text-slate-500">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 font-serif truncate">Donations Management</h1>
+              <p className="text-xs sm:text-sm text-slate-500 break-words mt-0.5">
                 Track public contributions, recurring mandates, 80G tax receipts and donor records.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => navigate('/admin/accounting')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition-colors cursor-pointer"
           >
-            <BookOpen className="h-4 w-4 text-[#011F39]" />
+            <BookOpen className="h-3.5 w-3.5 text-[#011F39]" />
             <span>General Ledger</span>
           </button>
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition-colors cursor-pointer"
           >
-            <Download className="h-4 w-4 text-slate-500" />
-            Export
+            <Download className="h-3.5 w-3.5 text-slate-500" />
+            <span>Export</span>
           </button>
           <button
             type="button"
             onClick={() => setAddModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#011F39] text-[#FAD465] text-xs font-semibold hover:bg-[#022c50] shadow-sm transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-[#011F39] text-[#FAD465] text-xs font-semibold hover:bg-[#022c50] shadow-sm transition-colors cursor-pointer"
           >
-            <Plus className="h-4 w-4 text-[#FAD465]" />
+            <Plus className="h-3.5 w-3.5 text-[#FAD465]" />
             <span>+ Add Donation</span>
           </button>
         </div>
@@ -255,9 +255,9 @@ export const DonationsListPage: React.FC = () => {
       <DonationStatsCards stats={store.stats} />
 
       {/* Main Container */}
-      <div className="space-y-4">
+      <div className="space-y-4 w-full min-w-0">
         {/* Category Tabs */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden w-full min-w-0">
           <DonationCategoryTabs
             activeTab={store.activeTab}
             onTabChange={handleTabChange}
@@ -288,20 +288,20 @@ export const DonationsListPage: React.FC = () => {
 
         {/* Pagination Bar */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between bg-white px-4 py-3 border border-slate-200 rounded-xl shadow-sm text-xs">
-            <span className="text-slate-500">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white px-4 py-3 border border-slate-200 rounded-xl shadow-sm text-xs w-full min-w-0">
+            <span className="text-slate-500 text-center sm:text-left">
               Showing <strong className="text-slate-800">{(page - 1) * pageSize + 1}</strong> to{' '}
               <strong className="text-slate-800">
                 {Math.min(page * pageSize, filteredDonations.length)}
               </strong>{' '}
               of <strong className="text-slate-800">{filteredDonations.length}</strong> donations
             </span>
-            <div className="flex gap-1.5">
+            <div className="flex gap-1.5 shrink-0">
               <button
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage(p => p - 1)}
-                className="px-3 py-1 rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                className="px-3 py-1 rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
               >
                 Previous
               </button>
@@ -312,7 +312,7 @@ export const DonationsListPage: React.FC = () => {
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage(p => p + 1)}
-                className="px-3 py-1 rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                className="px-3 py-1 rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
               >
                 Next
               </button>
