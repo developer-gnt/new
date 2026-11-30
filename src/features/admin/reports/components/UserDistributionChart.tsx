@@ -35,28 +35,28 @@ export const UserDistributionChart: React.FC<UserDistributionChartProps> = ({
   }, [data, computedTotal, circumference]);
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between w-full min-w-0 overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
+      <div className="flex items-center justify-between gap-2 mb-4 w-full min-w-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
             <PieChart className="h-4 w-4" />
           </div>
-          <div>
-            <h4 className="text-sm font-bold text-slate-900 font-serif">User Distribution</h4>
-            <p className="text-xs text-slate-500">Categorical membership breakdown.</p>
+          <div className="min-w-0">
+            <h4 className="text-sm font-bold text-slate-900 font-serif truncate">User Distribution</h4>
+            <p className="text-xs text-slate-500 truncate">Categorical membership breakdown.</p>
           </div>
         </div>
-        <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600">
+        <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">
           All Users
         </span>
       </div>
 
       {/* Donut and Legend row */}
-      <div className="flex flex-col sm:flex-row items-center justify-around gap-6 py-2">
+      <div className="flex flex-col sm:flex-row items-center justify-around gap-4 sm:gap-6 py-2 w-full min-w-0">
         {/* SVG Donut */}
-        <div className="relative w-40 h-40 flex items-center justify-center shrink-0">
-          <svg width="150" height="150" viewBox="0 0 140 140" className="rotate-[-90deg]">
+        <div className="relative w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center shrink-0">
+          <svg width="140" height="140" viewBox="0 0 140 140" className="rotate-[-90deg]">
             {slicesWithOffsets.map((item, idx) => (
               <circle
                 key={`slice-${idx}`}
@@ -84,20 +84,20 @@ export const UserDistributionChart: React.FC<UserDistributionChartProps> = ({
         </div>
 
         {/* Legend */}
-        <div className="flex-1 w-full space-y-2.5">
+        <div className="flex-1 w-full min-w-0 space-y-2">
           {data.map(item => (
             <div
               key={item.label}
-              className="flex items-center justify-between text-xs py-1 border-b border-slate-50 last:border-0"
+              className="flex items-center justify-between gap-2 text-xs py-1 border-b border-slate-50 last:border-0 min-w-0"
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <span
                   className="w-3 h-3 rounded-full shrink-0 shadow-sm"
                   style={{ backgroundColor: item.color }}
                 />
-                <span className="font-medium text-slate-700">{item.label}</span>
+                <span className="font-medium text-slate-700 truncate">{item.label}</span>
               </div>
-              <div className="flex items-center gap-1.5 text-slate-500 font-mono">
+              <div className="flex items-center gap-1.5 text-slate-500 font-mono shrink-0">
                 <span className="font-semibold text-slate-800">{item.count.toLocaleString('en-IN')}</span>
                 <span className="text-[11px] text-slate-400">({item.pct})</span>
               </div>

@@ -31,47 +31,47 @@ export const FinancialStatementsNav: React.FC<FinancialStatementsNavProps> = ({
   const isSurplus = (plSummary?.result_type ?? 'SURPLUS') === 'SURPLUS';
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
-        <div>
-          <h3 className="text-base font-bold text-slate-900 font-serif">
+    <div className="space-y-4 w-full min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3 w-full min-w-0">
+        <div className="min-w-0">
+          <h3 className="text-base font-bold text-slate-900 font-serif truncate">
             Financial Statements & Detailed Reports
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 truncate">
             Full General Ledger statutory statements, audit trails, and reconciliation sheets.
           </p>
         </div>
         <button
           type="button"
           onClick={() => navigate('/admin/accounting')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition-colors shadow-sm self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition-colors shadow-sm self-start sm:self-auto shrink-0 cursor-pointer"
         >
           <BookOpen className="h-3.5 w-3.5 text-[#011F39]" />
           Go to General Ledger & Accounts
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 w-full min-w-0">
         {/* STATEMENT 1: TRIAL BALANCE */}
         <div
           onClick={() => navigate('/admin/reports/trial-balance')}
-          className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-blue-300 cursor-pointer transition-all flex flex-col justify-between group"
+          className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-blue-300 cursor-pointer transition-all flex flex-col justify-between group w-full min-w-0 overflow-hidden"
         >
-          <div>
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 group-hover:scale-105 transition-transform">
-                  <Scale className="h-5 w-5" />
+          <div className="w-full min-w-0">
+            <div className="flex items-start justify-between gap-2 min-w-0">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 group-hover:scale-105 transition-transform shrink-0">
+                  <Scale className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
+                <div className="min-w-0">
+                  <h4 className="text-sm font-bold text-slate-900 group-hover:text-blue-700 transition-colors truncate">
                     Trial Balance
                   </h4>
-                  <p className="text-xs text-slate-500">Debit & Credit Ledger Check</p>
+                  <p className="text-xs text-slate-500 truncate">Debit & Credit Ledger Check</p>
                 </div>
               </div>
               <span
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold shrink-0 ${
                   tbSummary?.is_balanced
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     : 'bg-rose-50 text-rose-700 border border-rose-200'
@@ -83,29 +83,29 @@ export const FinancialStatementsNav: React.FC<FinancialStatementsNavProps> = ({
             </div>
 
             {/* Metrics */}
-            <div className="grid grid-cols-3 gap-2 mt-5 py-3 border-y border-slate-100 text-center">
-              <div>
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+            <div className="grid grid-cols-3 gap-1 sm:gap-2 mt-4 sm:mt-5 py-2.5 sm:py-3 border-y border-slate-100 text-center w-full min-w-0">
+              <div className="min-w-0">
+                <span className="text-[9.5px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
                   Total Debit
                 </span>
-                <span className="text-xs font-bold text-slate-800 font-mono block mt-0.5">
+                <span className="text-[11px] sm:text-xs font-bold text-slate-800 font-mono block mt-0.5 truncate">
                   {tbSummary ? formatINR(tbSummary.total_debit) : '—'}
                 </span>
               </div>
-              <div className="border-l border-slate-100">
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+              <div className="border-l border-slate-100 min-w-0 pl-1">
+                <span className="text-[9.5px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
                   Total Credit
                 </span>
-                <span className="text-xs font-bold text-slate-800 font-mono block mt-0.5">
+                <span className="text-[11px] sm:text-xs font-bold text-slate-800 font-mono block mt-0.5 truncate">
                   {tbSummary ? formatINR(tbSummary.total_credit) : '—'}
                 </span>
               </div>
-              <div className="border-l border-slate-100">
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+              <div className="border-l border-slate-100 min-w-0 pl-1">
+                <span className="text-[9.5px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
                   Difference
                 </span>
                 <span
-                  className={`text-xs font-bold font-mono block mt-0.5 ${
+                  className={`text-[11px] sm:text-xs font-bold font-mono block mt-0.5 truncate ${
                     (tbSummary?.difference ?? 0) === 0 ? 'text-emerald-600' : 'text-rose-600'
                   }`}
                 >
@@ -124,23 +124,23 @@ export const FinancialStatementsNav: React.FC<FinancialStatementsNavProps> = ({
         {/* STATEMENT 2: PROFIT & LOSS */}
         <div
           onClick={() => navigate('/admin/reports/profit-loss')}
-          className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-emerald-300 cursor-pointer transition-all flex flex-col justify-between group"
+          className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-emerald-300 cursor-pointer transition-all flex flex-col justify-between group w-full min-w-0 overflow-hidden"
         >
-          <div>
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 group-hover:scale-105 transition-transform">
-                  <TrendingUp className="h-5 w-5" />
+          <div className="w-full min-w-0">
+            <div className="flex items-start justify-between gap-2 min-w-0">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 group-hover:scale-105 transition-transform shrink-0">
+                  <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">
+                <div className="min-w-0">
+                  <h4 className="text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition-colors truncate">
                     Profit & Loss Statement
                   </h4>
-                  <p className="text-xs text-slate-500">Income Statement & Surplus</p>
+                  <p className="text-xs text-slate-500 truncate">Income Statement & Surplus</p>
                 </div>
               </div>
               <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                className={`inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold shrink-0 ${
                   isSurplus
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     : 'bg-rose-50 text-rose-700 border border-rose-200'
@@ -151,29 +151,29 @@ export const FinancialStatementsNav: React.FC<FinancialStatementsNavProps> = ({
             </div>
 
             {/* Metrics */}
-            <div className="grid grid-cols-3 gap-2 mt-5 py-3 border-y border-slate-100 text-center">
-              <div>
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+            <div className="grid grid-cols-3 gap-1 sm:gap-2 mt-4 sm:mt-5 py-2.5 sm:py-3 border-y border-slate-100 text-center w-full min-w-0">
+              <div className="min-w-0">
+                <span className="text-[9.5px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
                   Total Income
                 </span>
-                <span className="text-xs font-bold text-emerald-600 font-mono block mt-0.5">
+                <span className="text-[11px] sm:text-xs font-bold text-emerald-600 font-mono block mt-0.5 truncate">
                   {plSummary ? formatINR(plSummary.total_income) : '—'}
                 </span>
               </div>
-              <div className="border-l border-slate-100">
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+              <div className="border-l border-slate-100 min-w-0 pl-1">
+                <span className="text-[9.5px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
                   Total Expense
                 </span>
-                <span className="text-xs font-bold text-rose-600 font-mono block mt-0.5">
+                <span className="text-[11px] sm:text-xs font-bold text-rose-600 font-mono block mt-0.5 truncate">
                   {plSummary ? formatINR(plSummary.total_expenses) : '—'}
                 </span>
               </div>
-              <div className="border-l border-slate-100">
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+              <div className="border-l border-slate-100 min-w-0 pl-1">
+                <span className="text-[9.5px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
                   {isSurplus ? 'Net Surplus' : 'Net Deficit'}
                 </span>
                 <span
-                  className={`text-xs font-bold font-mono block mt-0.5 ${
+                  className={`text-[11px] sm:text-xs font-bold font-mono block mt-0.5 truncate ${
                     isSurplus ? 'text-emerald-700 font-extrabold' : 'text-rose-700 font-extrabold'
                   }`}
                 >
@@ -192,23 +192,23 @@ export const FinancialStatementsNav: React.FC<FinancialStatementsNavProps> = ({
         {/* STATEMENT 3: BALANCE SHEET */}
         <div
           onClick={() => navigate('/admin/reports/balance-sheet')}
-          className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-purple-300 cursor-pointer transition-all flex flex-col justify-between group"
+          className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-purple-300 cursor-pointer transition-all flex flex-col justify-between group w-full min-w-0 overflow-hidden"
         >
-          <div>
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 group-hover:scale-105 transition-transform">
-                  <FileText className="h-5 w-5" />
+          <div className="w-full min-w-0">
+            <div className="flex items-start justify-between gap-2 min-w-0">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 group-hover:scale-105 transition-transform shrink-0">
+                  <FileText className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900 group-hover:text-purple-700 transition-colors">
+                <div className="min-w-0">
+                  <h4 className="text-sm font-bold text-slate-900 group-hover:text-purple-700 transition-colors truncate">
                     Balance Sheet
                   </h4>
-                  <p className="text-xs text-slate-500">Assets, Liabilities & Reserves</p>
+                  <p className="text-xs text-slate-500 truncate">Assets, Liabilities & Reserves</p>
                 </div>
               </div>
               <span
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold shrink-0 ${
                   bsSummary?.is_balanced
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     : 'bg-rose-50 text-rose-700 border border-rose-200'
@@ -220,29 +220,29 @@ export const FinancialStatementsNav: React.FC<FinancialStatementsNavProps> = ({
             </div>
 
             {/* Metrics */}
-            <div className="grid grid-cols-3 gap-2 mt-5 py-3 border-y border-slate-100 text-center">
-              <div>
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+            <div className="grid grid-cols-3 gap-1 sm:gap-2 mt-4 sm:mt-5 py-2.5 sm:py-3 border-y border-slate-100 text-center w-full min-w-0">
+              <div className="min-w-0">
+                <span className="text-[9.5px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
                   Total Assets
                 </span>
-                <span className="text-xs font-bold text-slate-800 font-mono block mt-0.5">
+                <span className="text-[11px] sm:text-xs font-bold text-slate-800 font-mono block mt-0.5 truncate">
                   {bsSummary ? formatINR(bsSummary.total_assets) : '—'}
                 </span>
               </div>
-              <div className="border-l border-slate-100">
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+              <div className="border-l border-slate-100 min-w-0 pl-1">
+                <span className="text-[9.5px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
                   Liabilities & Eq
                 </span>
-                <span className="text-xs font-bold text-slate-800 font-mono block mt-0.5">
+                <span className="text-[11px] sm:text-xs font-bold text-slate-800 font-mono block mt-0.5 truncate">
                   {bsSummary ? formatINR(bsSummary.total_liabilities_and_equity) : '—'}
                 </span>
               </div>
-              <div className="border-l border-slate-100">
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+              <div className="border-l border-slate-100 min-w-0 pl-1">
+                <span className="text-[9.5px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
                   Difference
                 </span>
                 <span
-                  className={`text-xs font-bold font-mono block mt-0.5 ${
+                  className={`text-[11px] sm:text-xs font-bold font-mono block mt-0.5 truncate ${
                     (bsSummary?.difference ?? 0) === 0 ? 'text-emerald-600' : 'text-rose-600'
                   }`}
                 >

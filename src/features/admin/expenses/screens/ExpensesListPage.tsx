@@ -179,8 +179,8 @@ export const ExpensesListPage: React.FC = () => {
           totalFilteredCount={filteredVouchers.length}
         />
 
-        {/* Table Content with controlled horizontal scrolling container */}
-        <div className="overflow-x-auto w-full">
+        {/* Desktop Table Content (>= lg) with horizontal scroll container */}
+        <div className="hidden lg:block overflow-x-auto w-full">
           <div className="min-w-[960px]">
             <ExpenseListHeader />
 
@@ -217,6 +217,42 @@ export const ExpensesListPage: React.FC = () => {
               </div>
             )}
           </div>
+        </div>
+
+        {/* Mobile / Tablet Card Content (< lg) */}
+        <div className="block lg:hidden w-full min-w-0">
+          {filteredVouchers.length > 0 ? (
+            <div className="divide-y divide-[#EDF2F7]">
+              {filteredVouchers.map((v) => (
+                <ExpenseCard
+                  key={v.id}
+                  voucher={v}
+                  onPress={handleVoucherClick}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="p-8 text-center space-y-3">
+              <div className="w-12 h-12 rounded-full bg-[#EDF2F7] text-[#06294D] flex items-center justify-center mx-auto mb-2">
+                <AlertCircle size={22} />
+              </div>
+              <h3 className="font-['Playfair_Display',Georgia,serif] font-bold text-base text-[#0B2F52]">
+                No Expense Vouchers Found
+              </h3>
+              <p className="text-xs text-[#718096] max-w-xs mx-auto leading-relaxed">
+                No vouchers match the current search or category filters.
+              </p>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#EDF2F7] hover:bg-[#DBE5EE] text-[#06294D] border border-[#DBE5EE] transition-colors cursor-pointer"
+                >
+                  Clear All Filters
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

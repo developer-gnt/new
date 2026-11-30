@@ -42,25 +42,25 @@ export const UserGrowthChart: React.FC<UserGrowthChartProps> = ({
     : '';
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between w-full min-w-0 overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+      <div className="flex items-center justify-between gap-2 mb-4 w-full min-w-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
             <Users className="h-4 w-4" />
           </div>
-          <div>
-            <h4 className="text-sm font-bold text-slate-900 font-serif">User Growth</h4>
-            <p className="text-xs text-slate-500">New user registrations over time.</p>
+          <div className="min-w-0">
+            <h4 className="text-sm font-bold text-slate-900 font-serif truncate">User Growth</h4>
+            <p className="text-xs text-slate-500 truncate">New user registrations over time.</p>
           </div>
         </div>
-        <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600">
+        <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">
           {currentPresetLabel}
         </span>
       </div>
 
       {/* SVG Chart */}
-      <div className="w-full overflow-x-auto relative">
+      <div className="w-full min-w-0 overflow-hidden relative">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-44 select-none"

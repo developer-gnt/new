@@ -89,7 +89,7 @@ export const ExpenseCard: React.FC<{
   return (
     <div
       onClick={() => onPress(voucher)}
-      className={`group grid grid-cols-1 lg:grid-cols-12 gap-3 px-5 py-3.5 border-b border-[#EDF2F7] last:border-b-0 hover:bg-[#FAF7F0]/60 transition-all cursor-pointer items-center text-xs ${
+      className={`group border-b border-[#EDF2F7] last:border-b-0 hover:bg-[#FAF7F0]/60 transition-all cursor-pointer text-xs w-full min-w-0 ${
         isCancelled ? 'bg-slate-50/70' : 'bg-white'
       }`}
       role="button"
@@ -98,110 +98,224 @@ export const ExpenseCard: React.FC<{
         if (e.key === 'Enter') onPress(voucher);
       }}
     >
-      {/* Col 1: Voucher & Date (col-span-2) */}
-      <div className="lg:col-span-2 flex items-center gap-3 min-w-0">
-        <div className="w-9 h-9 rounded-xl bg-[#EDF2F7] border border-[#DBE5EE] text-[#07294E] flex items-center justify-center shrink-0 group-hover:bg-[#FAF7F0] group-hover:border-[#DCE4EC] transition-colors">
-          <FileText size={16} />
-        </div>
-        <div className="flex flex-col min-w-0">
-          <span
-            className={`font-mono text-xs font-bold transition-colors truncate ${
-              isCancelled
-                ? 'text-slate-400 line-through'
-                : 'text-[#07294E] group-hover:text-[#C9971A]'
-            }`}
-          >
-            {voucher.voucher_number}
-          </span>
-          <span className="text-[11px] text-[#718096] font-medium">
-            {formatDate(voucher.expense_date)}
-          </span>
-        </div>
-      </div>
+      {/* ── Mobile Card View (< lg) ── */}
+      <div className="block lg:hidden p-4 sm:p-5 w-full min-w-0 box-border">
+        {/* Row 1: Voucher & Date on Left, Amount on Right */}
+        <div className="flex items-start justify-between gap-3 mb-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#EDF2F7] border border-[#DBE5EE] text-[#07294E] flex items-center justify-center shrink-0 group-hover:bg-[#FAF7F0] group-hover:border-[#DCE4EC] transition-colors">
+              <FileText size={16} />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span
+                className={`font-mono text-xs font-bold transition-colors truncate ${
+                  isCancelled
+                    ? 'text-slate-400 line-through'
+                    : 'text-[#07294E] group-hover:text-[#C9971A]'
+                }`}
+              >
+                {voucher.voucher_number}
+              </span>
+              <span className="text-[11px] text-slate-500 font-medium">
+                {formatDate(voucher.expense_date)}
+              </span>
+            </div>
+          </div>
 
-      {/* Col 2: Expense Account & Category (col-span-2) */}
-      <div className="lg:col-span-2 flex flex-col min-w-0">
-        <span className="font-semibold text-xs text-[#07294E] truncate" title={accountName}>
-          {accountName}
-        </span>
-        <span className="text-[11px] text-[#718096] truncate">
-          Code: {accountCode}
-        </span>
-      </div>
+          <div className="text-right shrink-0">
+            <div
+              className={`font-mono font-bold text-base ${
+                isCancelled ? 'text-slate-400 line-through' : 'text-[#07294E]'
+              }`}
+            >
+              {formatINR(voucher.amount)}
+            </div>
+          </div>
+        </div>
 
-      {/* Col 3: Payee & Reference (col-span-3) */}
-      <div className="lg:col-span-3 flex flex-col min-w-0">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-xs text-[#34516D] truncate" title={voucher.paid_to}>
+        {/* Row 2: Account Name & Category */}
+        <div className="mb-2 min-w-0">
+          <div className="font-semibold text-xs text-[#07294E] leading-snug truncate" title={accountName}>
+            {accountName}
+          </div>
+          <div className="text-[11px] text-slate-500">
+            Code: {accountCode}
+          </div>
+        </div>
+
+        {/* Row 3: Payee & Reference */}
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-600 mb-3 min-w-0">
+          <span className="truncate">
             Paid to <strong className="text-[#07294E] font-semibold">{voucher.paid_to}</strong>
           </span>
           {isWebApp && (
             <span
-              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-bold bg-[#EBF5FF] text-[#0369A1] border border-[#BAE6FD] shrink-0"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#EBF5FF] text-[#0369A1] border border-[#BAE6FD] shrink-0"
               title="Created via Web App"
             >
               💻 Web App
             </span>
           )}
+          {voucher.reference_number ? (
+            <>
+              <span className="text-slate-300">·</span>
+              <span className="font-mono text-[11px] text-slate-500 truncate max-w-[200px]" title={voucher.reference_number}>
+                Ref: {voucher.reference_number}
+              </span>
+            </>
+          ) : voucher.description ? (
+            <>
+              <span className="text-slate-300">·</span>
+              <span className="text-[11px] text-slate-500 truncate max-w-[200px]" title={voucher.description}>
+                {voucher.description}
+              </span>
+            </>
+          ) : null}
         </div>
-        {voucher.reference_number ? (
-          <span className="text-[11px] text-[#718096] font-mono truncate" title={voucher.reference_number}>
-            Ref: {voucher.reference_number}
-          </span>
-        ) : voucher.description ? (
-          <span className="text-[11px] text-[#718096] truncate" title={voucher.description}>
-            {voucher.description}
-          </span>
-        ) : (
-          <span className="text-[11px] text-slate-300">—</span>
-        )}
+
+        {/* Row 4: Badges (Source & Status) + Navigation Chevron */}
+        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#EDF2F7] border border-[#DBE5EE] text-[#07294E]">
+              {sourceInfo.icon}
+              <span className="truncate max-w-[120px]">{sourceInfo.label}</span>
+            </span>
+
+            <span
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border whitespace-nowrap ${
+                isCancelled
+                  ? 'bg-rose-50 text-rose-700 border-rose-200 line-through'
+                  : isPosted
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : 'bg-[#FAF7F0] text-[#07294E] border-[#DCE4EC]'
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  isCancelled
+                    ? 'bg-rose-500'
+                    : isPosted
+                    ? 'bg-emerald-600'
+                    : 'bg-amber-500'
+                }`}
+              />
+              <span>{voucher.status}</span>
+            </span>
+          </div>
+
+          <div className="w-7 h-7 rounded-lg bg-[#FAF7F0] text-slate-400 group-hover:bg-[#07294E] group-hover:text-white border border-[#DCE4EC] group-hover:border-[#07294E] flex items-center justify-center transition-colors shrink-0">
+            <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+          </div>
+        </div>
       </div>
 
-      {/* Col 4: Payment Source (col-span-2) - Plenty of room, no premature cut-off */}
-      <div className="lg:col-span-2 min-w-0">
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#EDF2F7] border border-[#DBE5EE] text-[#07294E] max-w-full">
-          {sourceInfo.icon}
-          <span className="truncate" title={sourceInfo.label}>{sourceInfo.label}</span>
-        </span>
-      </div>
+      {/* ── Desktop Table Grid (>= lg) ── */}
+      <div className="hidden lg:grid grid-cols-12 gap-3 px-5 py-3.5 items-center w-full min-w-0">
+        {/* Col 1: Voucher & Date (col-span-2) */}
+        <div className="col-span-2 flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-[#EDF2F7] border border-[#DBE5EE] text-[#07294E] flex items-center justify-center shrink-0 group-hover:bg-[#FAF7F0] group-hover:border-[#DCE4EC] transition-colors">
+            <FileText size={16} />
+          </div>
+          <div className="flex flex-col min-w-0">
+            <span
+              className={`font-mono text-xs font-bold transition-colors truncate ${
+                isCancelled
+                  ? 'text-slate-400 line-through'
+                  : 'text-[#07294E] group-hover:text-[#C9971A]'
+              }`}
+            >
+              {voucher.voucher_number}
+            </span>
+            <span className="text-[11px] text-[#718096] font-medium">
+              {formatDate(voucher.expense_date)}
+            </span>
+          </div>
+        </div>
 
-      {/* Col 5: Status (col-span-1 text-center) */}
-      <div className="lg:col-span-1 flex items-center justify-start lg:justify-center">
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border whitespace-nowrap ${
-            isCancelled
-              ? 'bg-rose-50 text-rose-700 border-rose-200 line-through'
-              : isPosted
-              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-              : 'bg-[#FAF7F0] text-[#07294E] border-[#DCE4EC]'
-          }`}
-        >
+        {/* Col 2: Expense Account & Category (col-span-2) */}
+        <div className="col-span-2 flex flex-col min-w-0">
+          <span className="font-semibold text-xs text-[#07294E] truncate" title={accountName}>
+            {accountName}
+          </span>
+          <span className="text-[11px] text-[#718096] truncate">
+            Code: {accountCode}
+          </span>
+        </div>
+
+        {/* Col 3: Payee & Reference (col-span-3) */}
+        <div className="col-span-3 flex flex-col min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="text-xs text-[#34516D] truncate" title={voucher.paid_to}>
+              Paid to <strong className="text-[#07294E] font-semibold">{voucher.paid_to}</strong>
+            </span>
+            {isWebApp && (
+              <span
+                className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-bold bg-[#EBF5FF] text-[#0369A1] border border-[#BAE6FD] shrink-0"
+                title="Created via Web App"
+              >
+                💻 Web App
+              </span>
+            )}
+          </div>
+          {voucher.reference_number ? (
+            <span className="text-[11px] text-[#718096] font-mono truncate" title={voucher.reference_number}>
+              Ref: {voucher.reference_number}
+            </span>
+          ) : voucher.description ? (
+            <span className="text-[11px] text-[#718096] truncate" title={voucher.description}>
+              {voucher.description}
+            </span>
+          ) : (
+            <span className="text-[11px] text-slate-300">—</span>
+          )}
+        </div>
+
+        {/* Col 4: Payment Source (col-span-2) */}
+        <div className="col-span-2 min-w-0">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#EDF2F7] border border-[#DBE5EE] text-[#07294E] max-w-full">
+            {sourceInfo.icon}
+            <span className="truncate" title={sourceInfo.label}>{sourceInfo.label}</span>
+          </span>
+        </div>
+
+        {/* Col 5: Status (col-span-1 text-center) */}
+        <div className="col-span-1 flex items-center justify-center">
           <span
-            className={`w-1.5 h-1.5 rounded-full ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border whitespace-nowrap ${
               isCancelled
-                ? 'bg-rose-500'
+                ? 'bg-rose-50 text-rose-700 border-rose-200 line-through'
                 : isPosted
-                ? 'bg-emerald-600'
-                : 'bg-amber-500'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-[#FAF7F0] text-[#07294E] border-[#DCE4EC]'
             }`}
-          />
-          <span>{voucher.status}</span>
-        </span>
-      </div>
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                isCancelled
+                  ? 'bg-rose-500'
+                  : isPosted
+                  ? 'bg-emerald-600'
+                  : 'bg-amber-500'
+              }`}
+            />
+            <span>{voucher.status}</span>
+          </span>
+        </div>
 
-      {/* Col 6: Amount & Chevron (col-span-2 text-right) - Generous space, clean formatting */}
-      <div className="lg:col-span-2 flex items-center justify-between lg:justify-end gap-2.5 whitespace-nowrap min-w-0">
-        <span
-          className={`font-mono font-bold text-sm sm:text-base ${
-            isCancelled
-              ? 'text-slate-400 line-through'
-              : 'text-[#07294E]'
-          }`}
-        >
-          {formatINR(voucher.amount)}
-        </span>
-        <div className="w-7 h-7 rounded-lg bg-[#FAF7F0] group-hover:bg-[#07294E] text-[#718096] group-hover:text-white border border-[#DCE4EC] group-hover:border-[#07294E] flex items-center justify-center transition-colors shrink-0">
-          <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+        {/* Col 6: Amount & Chevron (col-span-2 text-right) */}
+        <div className="col-span-2 flex items-center justify-end gap-2.5 whitespace-nowrap min-w-0">
+          <span
+            className={`font-mono font-bold text-sm sm:text-base ${
+              isCancelled
+                ? 'text-slate-400 line-through'
+                : 'text-[#07294E]'
+            }`}
+          >
+            {formatINR(voucher.amount)}
+          </span>
+          <div className="w-7 h-7 rounded-lg bg-[#FAF7F0] group-hover:bg-[#07294E] text-[#718096] group-hover:text-white border border-[#DCE4EC] group-hover:border-[#07294E] flex items-center justify-center transition-colors shrink-0">
+            <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+          </div>
         </div>
       </div>
     </div>

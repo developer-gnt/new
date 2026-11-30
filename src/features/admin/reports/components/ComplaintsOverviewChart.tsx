@@ -53,92 +53,92 @@ export const ComplaintsOverviewChart: React.FC<ComplaintsOverviewChartProps> = (
     pts.length > 0 ? pts.reduce((acc, curr, idx) => `${acc} ${idx === 0 ? 'M' : 'L'} ${curr.x.toFixed(1)} ${curr.y.toFixed(1)}`, '') : '';
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between w-full min-w-0 overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-600">
+      <div className="flex items-center justify-between gap-2 mb-3 w-full min-w-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-600 shrink-0">
             <MessageSquare className="h-4 w-4" />
           </div>
-          <div>
-            <h4 className="text-sm font-bold text-slate-900 font-serif">Complaints Overview</h4>
-            <p className="text-xs text-slate-500">Total complaints and resolution status.</p>
+          <div className="min-w-0">
+            <h4 className="text-sm font-bold text-slate-900 font-serif truncate">Complaints Overview</h4>
+            <p className="text-xs text-slate-500 truncate">Total complaints and resolution status.</p>
           </div>
         </div>
-        <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600">
+        <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">
           {currentPresetLabel}
         </span>
       </div>
 
       {/* 4 Status Mini Counters */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 border border-slate-100 rounded-lg p-2.5 mb-3 text-center">
-        <div className="p-1">
-          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 bg-slate-50 border border-slate-100 rounded-lg p-2 sm:p-2.5 mb-3 text-center w-full min-w-0">
+        <div className="p-1 min-w-0">
+          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
             Total
           </span>
-          <span className="text-base font-bold text-slate-900 font-serif">
+          <span className="text-sm sm:text-base font-bold text-slate-900 font-serif block truncate">
             {data?.total ?? 0}
           </span>
-          <span className="text-[10px] text-slate-500 block">
+          <span className="text-[10px] text-slate-500 block truncate">
             {data?.growth_pct ?? 0}% vs prev
           </span>
         </div>
 
-        <div className="p-1 border-l border-slate-200">
-          <span className="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider block">
+        <div className="p-1 border-l border-slate-200 min-w-0">
+          <span className="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider block truncate">
             Resolved
           </span>
-          <span className="text-base font-bold text-emerald-700 font-serif">
+          <span className="text-sm sm:text-base font-bold text-emerald-700 font-serif block truncate">
             {data?.resolved ?? 0}
           </span>
-          <span className="text-[10px] text-emerald-600 font-medium block">
+          <span className="text-[10px] text-emerald-600 font-medium block truncate">
             {data?.resolved_pct ?? 0}% rate
           </span>
         </div>
 
-        <div className="p-1 border-l border-slate-200">
-          <span className="text-[10px] font-semibold text-amber-600 uppercase tracking-wider block">
+        <div className="p-1 border-l border-slate-200 min-w-0">
+          <span className="text-[10px] font-semibold text-amber-600 uppercase tracking-wider block truncate">
             In Progress
           </span>
-          <span className="text-base font-bold text-amber-700 font-serif">
+          <span className="text-sm sm:text-base font-bold text-amber-700 font-serif block truncate">
             {data?.in_progress ?? 0}
           </span>
-          <span className="text-[10px] text-amber-600 font-medium block">
+          <span className="text-[10px] text-amber-600 font-medium block truncate">
             {data?.in_progress_pct ?? 0}%
           </span>
         </div>
 
-        <div className="p-1 border-l border-slate-200">
-          <span className="text-[10px] font-semibold text-rose-600 uppercase tracking-wider block">
+        <div className="p-1 border-l border-slate-200 min-w-0">
+          <span className="text-[10px] font-semibold text-rose-600 uppercase tracking-wider block truncate">
             Pending
           </span>
-          <span className="text-base font-bold text-rose-700 font-serif">
+          <span className="text-sm sm:text-base font-bold text-rose-700 font-serif block truncate">
             {data?.pending ?? 0}
           </span>
-          <span className="text-[10px] text-rose-600 font-medium block">
+          <span className="text-[10px] text-rose-600 font-medium block truncate">
             {data?.pending_pct ?? 0}%
           </span>
         </div>
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-end gap-4 text-xs mb-2">
-        <div className="flex items-center gap-1.5">
+      <div className="flex items-center justify-end gap-3 sm:gap-4 text-xs mb-2 flex-wrap">
+        <div className="flex items-center gap-1.5 shrink-0">
           <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
           <span className="text-slate-600 text-[11px] font-medium">Received</span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" />
           <span className="text-slate-600 text-[11px] font-medium">Resolved</span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
           <span className="text-slate-600 text-[11px] font-medium">Pending</span>
         </div>
       </div>
 
       {/* Multi-line chart SVG */}
-      <div className="w-full overflow-x-auto relative">
+      <div className="w-full min-w-0 overflow-hidden relative">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-36 select-none"

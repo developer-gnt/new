@@ -48,28 +48,28 @@ export const ReportsOverviewPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="w-full max-w-7xl mx-auto min-w-0 box-border overflow-x-hidden space-y-5 sm:space-y-6 pb-12">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-[#011F39] text-[#FAD465] rounded-xl shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 w-full min-w-0">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 bg-[#011F39] text-[#FAD465] rounded-xl shadow-sm shrink-0">
               <BarChart3 className="h-6 w-6" />
             </div>
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900 font-serif">Reports & Platform Analytics</h1>
-              <p className="text-sm text-slate-500">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 font-serif truncate">Reports & Platform Analytics</h1>
+              <p className="text-xs sm:text-sm text-slate-500 break-words mt-0.5">
                 Insights and analytics of platform activities, revenue, users, grievances and events.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
           <button
             type="button"
             onClick={handlePrintSummary}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition-colors cursor-pointer"
           >
             <Printer className="h-4 w-4 text-slate-500" />
             Print Dashboard
@@ -95,48 +95,60 @@ export const ReportsOverviewPage: React.FC = () => {
       />
 
       {/* 2. ANALYTICS CHARTS SECTION (2-COL RESPONSIVE GRID) */}
-      <div className="space-y-6">
+      <div className="space-y-5 sm:space-y-6 w-full min-w-0">
         {/* Row 1: User Growth + User Distribution */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <UserGrowthChart
-            data={store.analytics.user_growth}
-            currentPresetLabel={currentPresetLabel}
-          />
-          <UserDistributionChart
-            data={store.analytics.user_distribution}
-            totalUsers={store.analytics.kpis?.total_users}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 w-full min-w-0">
+          <div className="w-full min-w-0">
+            <UserGrowthChart
+              data={store.analytics.user_growth}
+              currentPresetLabel={currentPresetLabel}
+            />
+          </div>
+          <div className="w-full min-w-0">
+            <UserDistributionChart
+              data={store.analytics.user_distribution}
+              totalUsers={store.analytics.kpis?.total_users}
+            />
+          </div>
         </div>
 
         {/* Row 2: Donations Overview + Complaints Overview */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <DonationsOverviewChart
-            data={store.analytics.donations_overview}
-            currentPresetLabel={currentPresetLabel}
-          />
-          <ComplaintsOverviewChart
-            data={store.analytics.complaints_overview}
-            currentPresetLabel={currentPresetLabel}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 w-full min-w-0">
+          <div className="w-full min-w-0">
+            <DonationsOverviewChart
+              data={store.analytics.donations_overview}
+              currentPresetLabel={currentPresetLabel}
+            />
+          </div>
+          <div className="w-full min-w-0">
+            <ComplaintsOverviewChart
+              data={store.analytics.complaints_overview}
+              currentPresetLabel={currentPresetLabel}
+            />
+          </div>
         </div>
 
         {/* Row 3: Top Content Table + Events Overview */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <TopContentTable
-            rights={store.analytics.top_content.rights}
-            blogs={store.analytics.top_content.blogs}
-            news={store.analytics.top_content.news}
-            currentPresetLabel={currentPresetLabel}
-          />
-          <EventsOverviewChart
-            data={store.analytics.events_overview}
-            currentPresetLabel={currentPresetLabel}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 w-full min-w-0">
+          <div className="w-full min-w-0">
+            <TopContentTable
+              rights={store.analytics.top_content.rights}
+              blogs={store.analytics.top_content.blogs}
+              news={store.analytics.top_content.news}
+              currentPresetLabel={currentPresetLabel}
+            />
+          </div>
+          <div className="w-full min-w-0">
+            <EventsOverviewChart
+              data={store.analytics.events_overview}
+              currentPresetLabel={currentPresetLabel}
+            />
+          </div>
         </div>
       </div>
 
       {/* 3. FINANCIAL STATEMENTS & AUDIT REPORTS LIST */}
-      <div className="pt-4">
+      <div className="pt-2 sm:pt-4 w-full min-w-0">
         <FinancialStatementsNav
           tbSummary={store.trialBalanceSummary}
           plSummary={store.profitLossSummary}

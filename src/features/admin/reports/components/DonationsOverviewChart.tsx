@@ -38,48 +38,48 @@ export const DonationsOverviewChart: React.FC<DonationsOverviewChartProps> = ({
   const barWidth = 22;
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between w-full min-w-0 overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+      <div className="flex items-center justify-between gap-2 mb-4 w-full min-w-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
             <HeartHandshake className="h-4 w-4" />
           </div>
-          <div>
-            <h4 className="text-sm font-bold text-slate-900 font-serif">Donations Overview</h4>
-            <p className="text-xs text-slate-500">Total donations received and count.</p>
+          <div className="min-w-0">
+            <h4 className="text-sm font-bold text-slate-900 font-serif truncate">Donations Overview</h4>
+            <p className="text-xs text-slate-500 truncate">Total donations received and count.</p>
           </div>
         </div>
-        <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600">
+        <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">
           {currentPresetLabel}
         </span>
       </div>
 
       {/* Mini-KPI Strip */}
-      <div className="grid grid-cols-2 gap-4 bg-slate-50 border border-slate-100 rounded-lg p-3 mb-4">
-        <div>
-          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 bg-slate-50 border border-slate-100 rounded-lg p-2.5 sm:p-3 mb-4 w-full min-w-0">
+        <div className="min-w-0">
+          <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider block truncate">
             Total Amount
           </span>
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <span className="text-lg font-bold text-slate-900 font-serif">
+          <div className="flex items-center gap-1 mt-0.5 min-w-0">
+            <span className="text-base sm:text-lg font-bold text-slate-900 font-serif truncate">
               {data ? formatINR(data.total_amount) : '—'}
             </span>
-            <span className="text-xs font-medium text-emerald-600 flex items-center">
+            <span className="text-[11px] sm:text-xs font-medium text-emerald-600 flex items-center shrink-0">
               <TrendingUp className="h-3 w-3 mr-0.5" />+{data?.growth_pct ?? 0}%
             </span>
           </div>
         </div>
 
-        <div className="border-l border-slate-200 pl-4">
-          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+        <div className="border-l border-slate-200 pl-2.5 sm:pl-4 min-w-0">
+          <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider block truncate">
             Total Donations
           </span>
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <span className="text-lg font-bold text-slate-900 font-serif">
+          <div className="flex items-center gap-1 mt-0.5 min-w-0">
+            <span className="text-base sm:text-lg font-bold text-slate-900 font-serif truncate">
               {data?.total_donations?.toLocaleString('en-IN') ?? '—'}
             </span>
-            <span className="text-xs font-medium text-emerald-600 flex items-center">
+            <span className="text-[11px] sm:text-xs font-medium text-emerald-600 flex items-center shrink-0">
               <TrendingUp className="h-3 w-3 mr-0.5" />+{data?.donations_count_growth_pct ?? 0}%
             </span>
           </div>
@@ -87,7 +87,7 @@ export const DonationsOverviewChart: React.FC<DonationsOverviewChartProps> = ({
       </div>
 
       {/* Bar Chart SVG */}
-      <div className="w-full overflow-x-auto relative">
+      <div className="w-full min-w-0 overflow-hidden relative">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-36 select-none"
