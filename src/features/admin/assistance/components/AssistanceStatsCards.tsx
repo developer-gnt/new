@@ -77,7 +77,7 @@ export const AssistanceStatsCards: React.FC<AssistanceStatsCardsProps> = ({
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mb-5">
+    <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-3.5 mb-5 w-full min-w-0">
       {cards.map((card, idx) => {
         const Icon = card.icon;
         const isLast = idx === cards.length - 1;
@@ -89,11 +89,11 @@ export const AssistanceStatsCards: React.FC<AssistanceStatsCardsProps> = ({
                 onSelectTab(card.id);
               }
             }}
-            className={isLast ? 'sm:col-span-2 lg:col-span-1' : ''}
+            className={`min-w-0 flex flex-col justify-between rounded-xl sm:rounded-2xl p-3 sm:p-3.5 transition-all duration-200 ${
+              isLast ? 'col-span-2 lg:col-span-1' : ''
+            }`}
             style={{
               backgroundColor: '#FFFFFF',
-              borderRadius: '12px',
-              padding: '14px 16px',
               border: card.isActive
                 ? `2px solid ${card.color}`
                 : '1px solid #E5E7EB',
@@ -101,10 +101,6 @@ export const AssistanceStatsCards: React.FC<AssistanceStatsCardsProps> = ({
                 ? '0 6px 16px rgba(1, 31, 57, 0.08)'
                 : '0 1px 3px rgba(0, 0, 0, 0.05)',
               cursor: card.isCurrency ? 'default' : 'pointer',
-              transition: 'all 0.2s ease',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
             }}
           >
             <div
@@ -112,27 +108,28 @@ export const AssistanceStatsCards: React.FC<AssistanceStatsCardsProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                marginBottom: '10px',
-                gap: '8px',
+                marginBottom: '8px',
+                gap: '6px',
               }}
             >
               <span
                 style={{
-                  fontSize: '11.5px',
+                  fontSize: '11px',
                   fontWeight: 700,
                   color: '#4B5563',
                   textTransform: 'uppercase',
                   letterSpacing: '0.04em',
                   lineHeight: 1.2,
                 }}
+                className="truncate min-w-0"
               >
                 {card.title}
               </span>
               <div
                 style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '8px',
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '7px',
                   backgroundColor: card.bgColor,
                   border: `1px solid ${card.borderColor}`,
                   display: 'flex',
@@ -141,7 +138,7 @@ export const AssistanceStatsCards: React.FC<AssistanceStatsCardsProps> = ({
                   flexShrink: 0,
                 }}
               >
-                <Icon size={16} color={card.color} strokeWidth={2.2} />
+                <Icon size={14} color={card.color} strokeWidth={2.2} />
               </div>
             </div>
 

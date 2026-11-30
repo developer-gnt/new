@@ -406,7 +406,7 @@ export const UserDonationsPage: React.FC<UserDonationsPageProps> = ({ isMember =
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
           <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
             <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[#06294D] mb-2.5">
               <BookOpen size={16} />

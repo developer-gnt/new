@@ -162,52 +162,58 @@ export const ProfitLossPage: React.FC = () => {
       />
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6 w-full min-w-0">
         {/* Total Income */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
-            Total Revenue / Income
-          </span>
-          <span className="text-2xl font-bold font-mono text-emerald-600 mt-2 block">
-            {formatCurrency(computedTotalIncome)}
-          </span>
-          <span className="text-xs text-slate-400 mt-1 block">
+        <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-xs min-w-0 flex flex-col justify-between">
+          <div>
+            <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">
+              Total Revenue / Income
+            </span>
+            <span className="text-lg sm:text-2xl font-bold font-mono text-emerald-600 mt-1 sm:mt-2 block truncate">
+              {formatCurrency(computedTotalIncome)}
+            </span>
+          </div>
+          <span className="text-[11px] text-slate-400 mt-1 block truncate pt-1 border-t border-slate-100">
             Donations, grants & memberships
           </span>
         </div>
 
         {/* Total Expenses */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
-            Total Expenditure
-          </span>
-          <span className="text-2xl font-bold font-mono text-rose-600 mt-2 block">
-            {formatCurrency(computedTotalExpenses)}
-          </span>
-          <span className="text-xs text-slate-400 mt-1 block">
+        <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-xs min-w-0 flex flex-col justify-between">
+          <div>
+            <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">
+              Total Expenditure
+            </span>
+            <span className="text-lg sm:text-2xl font-bold font-mono text-rose-600 mt-1 sm:mt-2 block truncate">
+              {formatCurrency(computedTotalExpenses)}
+            </span>
+          </div>
+          <span className="text-[11px] text-slate-400 mt-1 block truncate pt-1 border-t border-slate-100">
             Program aid, salaries & rent
           </span>
         </div>
 
         {/* Net Result */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
-            {isSurplus ? 'Net Operating Surplus' : 'Net Operating Deficit'}
-          </span>
-          <span
-            className={`text-2xl font-bold font-mono mt-2 block ${
-              isSurplus ? 'text-emerald-700' : 'text-rose-700'
-            }`}
-          >
-            {formatCurrency(Math.abs(computedNetResult))}
-          </span>
-          <span className="text-xs text-slate-500 mt-1 block">
-            {isSurplus ? 'Excess of Income over Expenditure' : 'Excess of Expenditure over Income'}
+        <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-xs min-w-0 flex flex-col justify-between">
+          <div>
+            <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">
+              {isSurplus ? 'Net Operating Surplus' : 'Net Operating Deficit'}
+            </span>
+            <span
+              className={`text-lg sm:text-2xl font-bold font-mono mt-1 sm:mt-2 block truncate ${
+                isSurplus ? 'text-emerald-700' : 'text-rose-700'
+              }`}
+            >
+              {formatCurrency(Math.abs(computedNetResult))}
+            </span>
+          </div>
+          <span className="text-[11px] text-slate-500 mt-1 block truncate pt-1 border-t border-slate-100">
+            {isSurplus ? 'Excess of Income' : 'Excess of Expenditure'}
           </span>
         </div>
 
         {/* Margin % */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-xs min-w-0 flex flex-col justify-between">
           <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
             Surplus Margin Rate
           </span>

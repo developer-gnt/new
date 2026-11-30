@@ -48,7 +48,7 @@ export const LedgerSummaryCards: React.FC<LedgerSummaryCardsProps> = ({ summary,
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 w-full max-w-full min-w-0">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6 w-full max-w-full min-w-0">
       {cards.map((c) => {
         const IconComponent = c.icon;
         return (

@@ -165,54 +165,60 @@ export const TrialBalancePage: React.FC = () => {
       />
 
       {/* KPI Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6 w-full min-w-0">
         {/* Total Debits */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
-            Total Debits
-          </span>
-          <span className="text-2xl font-bold font-mono text-slate-900 mt-2 block">
-            {formatCurrency(computedDebitTotal)}
-          </span>
-          <span className="text-xs text-slate-400 mt-1 block">Cumulative Debit Balances</span>
+        <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-xs min-w-0 flex flex-col justify-between">
+          <div>
+            <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">
+              Total Debits
+            </span>
+            <span className="text-lg sm:text-2xl font-bold font-mono text-slate-900 mt-1 sm:mt-2 block truncate">
+              {formatCurrency(computedDebitTotal)}
+            </span>
+          </div>
+          <span className="text-[11px] text-slate-400 mt-1 block truncate pt-1 border-t border-slate-100">Cumulative Debit Balances</span>
         </div>
 
         {/* Total Credits */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
-            Total Credits
-          </span>
-          <span className="text-2xl font-bold font-mono text-slate-900 mt-2 block">
-            {formatCurrency(computedCreditTotal)}
-          </span>
-          <span className="text-xs text-slate-400 mt-1 block">Cumulative Credit Balances</span>
+        <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-xs min-w-0 flex flex-col justify-between">
+          <div>
+            <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">
+              Total Credits
+            </span>
+            <span className="text-lg sm:text-2xl font-bold font-mono text-slate-900 mt-1 sm:mt-2 block truncate">
+              {formatCurrency(computedCreditTotal)}
+            </span>
+          </div>
+          <span className="text-[11px] text-slate-400 mt-1 block truncate pt-1 border-t border-slate-100">Cumulative Credit Balances</span>
         </div>
 
         {/* Balanced Status */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
-            Balance Status
-          </span>
-          <div className="flex items-center gap-2 mt-2">
-            {isBalanced ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <CheckCircle2 className="h-4 w-4" />
-                BALANCED
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                <AlertTriangle className="h-4 w-4" />
-                OUT OF BALANCE
-              </span>
-            )}
+        <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-xs min-w-0 flex flex-col justify-between">
+          <div>
+            <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">
+              Balance Status
+            </span>
+            <div className="flex items-center gap-2 mt-1 sm:mt-2">
+              {isBalanced ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  BALANCED
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  UNBALANCED
+                </span>
+              )}
+            </div>
           </div>
-          <span className="text-xs text-slate-500 mt-1 block font-mono">
+          <span className="text-[11px] text-slate-500 mt-1 block font-mono truncate pt-1 border-t border-slate-100">
             Diff: {formatCurrency(Math.abs(computedDebitTotal - computedCreditTotal))}
           </span>
         </div>
 
         {/* Total Accounts */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-xs min-w-0 flex flex-col justify-between">
           <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
             Active Accounts
           </span>

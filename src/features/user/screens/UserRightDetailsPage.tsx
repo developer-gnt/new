@@ -418,13 +418,13 @@ export const UserRightDetailsPage: React.FC<UserRightDetailsPageProps> = ({
               </p>
 
               {/* 2x2 Grid of Key Area Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {content.keyAreas.slice(0, 4).map(item => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedCard(getCardDetailInfo(item, content.title))}
-                    className="p-4 sm:p-5 rounded-2xl text-left border border-slate-200/90 shadow-xs hover:shadow-md hover:border-slate-300 transition-all duration-200 flex flex-col justify-between group cursor-pointer"
+                    className="p-3 sm:p-5 rounded-xl sm:rounded-2xl text-left border border-slate-200/90 shadow-xs hover:shadow-md hover:border-slate-300 transition-all duration-200 flex flex-col justify-between group cursor-pointer min-w-0"
                     style={{ backgroundColor: item.color || '#FFFFFF' }}
                   >
                     <div className="flex items-center justify-between w-full mb-3">
@@ -582,7 +582,7 @@ export const UserRightDetailsPage: React.FC<UserRightDetailsPageProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
                 <span className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">
                   NHRC National Helpline

@@ -36,120 +36,120 @@ export const ReportKpiCards: React.FC<ReportKpiCardsProps> = ({ kpis, selectedPr
   const periodLabel = getPeriodComparisonLabel();
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6 w-full min-w-0">
       {/* Card 1: Total Users */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow transition-shadow">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Users</span>
-          <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
-            <Users className="h-5 w-5" />
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3.5 sm:p-5 shadow-xs hover:shadow-sm transition-shadow min-w-0 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between gap-1.5 mb-2">
+            <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate min-w-0">Total Users</span>
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
+              <Users className="h-4 w-4 sm:h-5 sm:w-5" />
+            </div>
           </div>
-        </div>
-        <div className="mt-3">
-          <div className="text-2xl font-bold text-slate-900 font-serif">
+          <div className="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-900 font-serif leading-none mb-1">
             {kpis?.total_users != null ? kpis.total_users.toLocaleString('en-IN') : '—'}
           </div>
-          <div className="mt-2 flex items-center text-xs">
-            {(kpis?.users_growth_pct ?? 0) >= 0 ? (
-              <span className="inline-flex items-center text-emerald-600 font-medium">
-                <TrendingUp className="h-3.5 w-3.5 mr-0.5" />
-                +{kpis?.users_growth_pct}%
-              </span>
-            ) : (
-              <span className="inline-flex items-center text-rose-600 font-medium">
-                <TrendingDown className="h-3.5 w-3.5 mr-0.5" />
-                {kpis?.users_growth_pct}%
-              </span>
-            )}
-            <span className="text-slate-400 ml-1.5">{periodLabel}</span>
-          </div>
+        </div>
+        <div className="mt-1.5 pt-1.5 sm:pt-2 border-t border-slate-100 flex items-center text-[10.5px] sm:text-xs truncate">
+          {(kpis?.users_growth_pct ?? 0) >= 0 ? (
+            <span className="inline-flex items-center text-emerald-600 font-medium">
+              <TrendingUp className="h-3 w-3 mr-0.5" />
+              +{kpis?.users_growth_pct}%
+            </span>
+          ) : (
+            <span className="inline-flex items-center text-rose-600 font-medium">
+              <TrendingDown className="h-3 w-3 mr-0.5" />
+              {kpis?.users_growth_pct}%
+            </span>
+          )}
+          <span className="text-slate-400 ml-1.5 truncate">{periodLabel}</span>
         </div>
       </div>
 
       {/* Card 2: Total Donations */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow transition-shadow">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Donations</span>
-          <div className="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
-            <HeartHandshake className="h-5 w-5" />
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3.5 sm:p-5 shadow-xs hover:shadow-sm transition-shadow min-w-0 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between gap-1.5 mb-2">
+            <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate min-w-0">Total Donations</span>
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
+              <HeartHandshake className="h-4 w-4 sm:h-5 sm:w-5" />
+            </div>
           </div>
-        </div>
-        <div className="mt-3">
-          <div className="text-2xl font-bold text-slate-900 font-serif">
+          <div className="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-900 font-serif leading-none mb-1 truncate">
             {kpis ? formatINR(kpis.total_donations_amount) : '—'}
           </div>
-          <div className="mt-2 flex items-center text-xs">
-            {(kpis?.donations_growth_pct ?? 0) >= 0 ? (
-              <span className="inline-flex items-center text-emerald-600 font-medium">
-                <TrendingUp className="h-3.5 w-3.5 mr-0.5" />
-                +{kpis?.donations_growth_pct}%
-              </span>
-            ) : (
-              <span className="inline-flex items-center text-rose-600 font-medium">
-                <TrendingDown className="h-3.5 w-3.5 mr-0.5" />
-                {kpis?.donations_growth_pct}%
-              </span>
-            )}
-            <span className="text-slate-400 ml-1.5">{periodLabel}</span>
-          </div>
+        </div>
+        <div className="mt-1.5 pt-1.5 sm:pt-2 border-t border-slate-100 flex items-center text-[10.5px] sm:text-xs truncate">
+          {(kpis?.donations_growth_pct ?? 0) >= 0 ? (
+            <span className="inline-flex items-center text-emerald-600 font-medium">
+              <TrendingUp className="h-3 w-3 mr-0.5" />
+              +{kpis?.donations_growth_pct}%
+            </span>
+          ) : (
+            <span className="inline-flex items-center text-rose-600 font-medium">
+              <TrendingDown className="h-3 w-3 mr-0.5" />
+              {kpis?.donations_growth_pct}%
+            </span>
+          )}
+          <span className="text-slate-400 ml-1.5 truncate">{periodLabel}</span>
         </div>
       </div>
 
       {/* Card 3: Total Complaints */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow transition-shadow">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Complaints</span>
-          <div className="w-9 h-9 rounded-lg bg-rose-50 flex items-center justify-center text-rose-600">
-            <MessageSquare className="h-5 w-5" />
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3.5 sm:p-5 shadow-xs hover:shadow-sm transition-shadow min-w-0 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between gap-1.5 mb-2">
+            <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate min-w-0">Total Complaints</span>
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-rose-50 flex items-center justify-center text-rose-600 shrink-0">
+              <MessageSquare className="h-4 w-4 sm:h-5 sm:w-5" />
+            </div>
           </div>
-        </div>
-        <div className="mt-3">
-          <div className="text-2xl font-bold text-slate-900 font-serif">
+          <div className="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-900 font-serif leading-none mb-1">
             {kpis?.total_complaints != null ? kpis.total_complaints.toLocaleString('en-IN') : '—'}
           </div>
-          <div className="mt-2 flex items-center text-xs">
-            {(kpis?.complaints_growth_pct ?? 0) <= 0 ? (
-              <span className="inline-flex items-center text-emerald-600 font-medium">
-                <TrendingDown className="h-3.5 w-3.5 mr-0.5" />
-                {kpis?.complaints_growth_pct}%
-              </span>
-            ) : (
-              <span className="inline-flex items-center text-rose-600 font-medium">
-                <TrendingUp className="h-3.5 w-3.5 mr-0.5" />
-                +{kpis?.complaints_growth_pct}%
-              </span>
-            )}
-            <span className="text-slate-400 ml-1.5">{periodLabel}</span>
-          </div>
+        </div>
+        <div className="mt-1.5 pt-1.5 sm:pt-2 border-t border-slate-100 flex items-center text-[10.5px] sm:text-xs truncate">
+          {(kpis?.complaints_growth_pct ?? 0) <= 0 ? (
+            <span className="inline-flex items-center text-emerald-600 font-medium">
+              <TrendingDown className="h-3 w-3 mr-0.5" />
+              {kpis?.complaints_growth_pct}%
+            </span>
+          ) : (
+            <span className="inline-flex items-center text-rose-600 font-medium">
+              <TrendingUp className="h-3 w-3 mr-0.5" />
+              +{kpis?.complaints_growth_pct}%
+            </span>
+          )}
+          <span className="text-slate-400 ml-1.5 truncate">{periodLabel}</span>
         </div>
       </div>
 
       {/* Card 4: Total Events */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow transition-shadow">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Events</span>
-          <div className="w-9 h-9 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600">
-            <Calendar className="h-5 w-5" />
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3.5 sm:p-5 shadow-xs hover:shadow-sm transition-shadow min-w-0 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between gap-1.5 mb-2">
+            <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate min-w-0">Total Events</span>
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600 shrink-0">
+              <Calendar className="h-4 w-4 sm:h-5 sm:w-5" />
+            </div>
           </div>
-        </div>
-        <div className="mt-3">
-          <div className="text-2xl font-bold text-slate-900 font-serif">
+          <div className="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-900 font-serif leading-none mb-1">
             {kpis?.total_events != null ? kpis.total_events.toLocaleString('en-IN') : '—'}
           </div>
-          <div className="mt-2 flex items-center text-xs">
-            {(kpis?.events_growth_pct ?? 0) >= 0 ? (
-              <span className="inline-flex items-center text-emerald-600 font-medium">
-                <TrendingUp className="h-3.5 w-3.5 mr-0.5" />
-                +{kpis?.events_growth_pct}%
-              </span>
-            ) : (
-              <span className="inline-flex items-center text-rose-600 font-medium">
-                <TrendingDown className="h-3.5 w-3.5 mr-0.5" />
-                {kpis?.events_growth_pct}%
-              </span>
-            )}
-            <span className="text-slate-400 ml-1.5">{periodLabel}</span>
-          </div>
+        </div>
+        <div className="mt-1.5 pt-1.5 sm:pt-2 border-t border-slate-100 flex items-center text-[10.5px] sm:text-xs truncate">
+          {(kpis?.events_growth_pct ?? 0) >= 0 ? (
+            <span className="inline-flex items-center text-emerald-600 font-medium">
+              <TrendingUp className="h-3 w-3 mr-0.5" />
+              +{kpis?.events_growth_pct}%
+            </span>
+          ) : (
+            <span className="inline-flex items-center text-rose-600 font-medium">
+              <TrendingDown className="h-3 w-3 mr-0.5" />
+              {kpis?.events_growth_pct}%
+            </span>
+          )}
+          <span className="text-slate-400 ml-1.5 truncate">{periodLabel}</span>
         </div>
       </div>
     </div>

@@ -180,7 +180,7 @@ export const AdminDashboardPage: React.FC = () => {
 
       {loading && !dashboardData && (
         <div style={styles.contentGrid} className="w-full min-w-0 flex flex-col gap-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full min-w-0">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full min-w-0">
             <SkeletonCard height={120} />
             <SkeletonCard height={120} />
             <SkeletonCard height={120} />
@@ -206,7 +206,7 @@ export const AdminDashboardPage: React.FC = () => {
       {(!loading || dashboardData) && (
         <div style={styles.normalViewWrapper} className="w-full min-w-0 flex flex-col gap-5">
           {/* 4 Primary Top Metrics - All 4 in 1 line on desktop */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full min-w-0">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full min-w-0">
             <DashboardStatCard
               title="Total Members"
               value={totalMembers.toLocaleString('en-IN')}

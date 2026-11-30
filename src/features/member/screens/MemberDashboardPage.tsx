@@ -277,8 +277,8 @@ export const MemberDashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Recommendations Row (2 cards side by side) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        {/* Recommendations Row (2 cards side by side in mobile 2x2 style) */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
           {/* Promo Card 1: Upcoming Events */}
           <div
             onClick={() => navigate('/member/events')}

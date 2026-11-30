@@ -62,10 +62,7 @@ export const MembersStatsCards: React.FC<MembersStatsCardsProps> = ({
 
   return (
     <div
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
-      style={{
-        marginBottom: '20px',
-      }}
+      className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6 w-full min-w-0"
     >
       {cards.map((card) => {
         const Icon = card.icon;
@@ -73,80 +70,40 @@ export const MembersStatsCards: React.FC<MembersStatsCardsProps> = ({
           <div
             key={card.id}
             onClick={() => onSelectTab(card.id)}
+            className={`bg-white rounded-xl sm:rounded-2xl p-3 sm:p-4.5 border transition-all duration-200 cursor-pointer flex flex-col justify-between min-w-0 ${
+              card.isActive
+                ? 'shadow-md ring-2 ring-emerald-500/20'
+                : 'border-slate-200/90 shadow-xs hover:border-slate-300'
+            }`}
             style={{
-              minWidth: 0,
-              backgroundColor: '#FFFFFF',
-              borderRadius: '12px',
-              padding: '18px 20px',
-              border: card.isActive
-                ? `2px solid ${card.color}`
-                : '1px solid #E5E7EB',
-              boxShadow: card.isActive
-                ? '0 6px 16px rgba(1, 31, 57, 0.08)'
-                : '0 1px 3px rgba(0, 0, 0, 0.05)',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
+              borderColor: card.isActive ? card.color : '#E5E7EB',
+              borderWidth: card.isActive ? '2px' : '1px',
             }}
           >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                marginBottom: '12px',
-              }}
-            >
-              <span
-                style={{
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  color: '#4B5563',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.04em',
-                }}
-              >
-                {card.title}
-              </span>
-              <div
-                style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '10px',
-                  backgroundColor: card.bgColor,
-                  border: `1px solid ${card.borderColor}`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Icon size={19} color={card.color} strokeWidth={2.2} />
+            <div>
+              <div className="flex items-center justify-between gap-1.5 mb-2 sm:mb-2.5">
+                <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate min-w-0">
+                  {card.title}
+                </span>
+                <div
+                  className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: card.bgColor,
+                    border: `1px solid ${card.borderColor}`,
+                  }}
+                >
+                  <Icon size={15} color={card.color} strokeWidth={2.2} className="sm:hidden" />
+                  <Icon size={19} color={card.color} strokeWidth={2.2} className="hidden sm:block" />
+                </div>
+              </div>
+
+              <div className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#011F39] tracking-tight leading-none mb-1">
+                {card.count.toLocaleString('en-IN')}
               </div>
             </div>
 
-            <div>
-              <div
-                style={{
-                  fontSize: '28px',
-                  fontWeight: 700,
-                  color: '#011F39',
-                  lineHeight: 1.1,
-                  marginBottom: '6px',
-                }}
-              >
-                {card.count.toLocaleString('en-IN')}
-              </div>
-              <div
-                style={{
-                  fontSize: '12px',
-                  color: '#6B7280',
-                  lineHeight: 1.3,
-                }}
-              >
-                {card.description}
-              </div>
+            <div className="text-[11px] sm:text-xs text-slate-500 font-medium truncate pt-1 sm:pt-2 border-t border-slate-100 mt-1.5 sm:mt-2">
+              {card.description}
             </div>
           </div>
         );

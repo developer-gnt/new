@@ -442,22 +442,23 @@ export const UserAboutPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {APPROACH_STEPS.map(step => {
             const Icon = step.icon;
             return (
               <div
                 key={step.id}
-                className="p-5 rounded-2xl bg-[#FAF7F0] border border-slate-200/80 shadow-2xs flex items-start gap-3.5 hover:shadow-xs transition-shadow"
+                className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FAF7F0] border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3.5 hover:shadow-xs transition-shadow min-w-0"
               >
-                <div className="w-11 h-11 rounded-full bg-[#FEF3C7] border border-[#FDE68A] flex items-center justify-center text-[#06294D] shrink-0">
-                  <Icon size={20} strokeWidth={1.8} />
+                <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-[#FEF3C7] border border-[#FDE68A] flex items-center justify-center text-[#06294D] shrink-0">
+                  <Icon size={16} strokeWidth={1.8} className="sm:hidden" />
+                  <Icon size={20} strokeWidth={1.8} className="hidden sm:block" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-sm font-bold text-[#06294D] mb-1">
+                  <h4 className="text-xs sm:text-sm font-bold text-[#06294D] mb-0.5 sm:mb-1 truncate">
                     {step.title}
                   </h4>
-                  <p className="text-xs text-slate-500 leading-snug">
+                  <p className="text-[11px] sm:text-xs text-slate-500 leading-snug line-clamp-3 sm:line-clamp-none">
                     {step.description}
                   </p>
                 </div>
@@ -474,19 +475,20 @@ export const UserAboutPage: React.FC = () => {
           <h2 className="text-xl sm:text-2xl font-extrabold text-[#06294D]">Our Core Values</h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {CORE_VALUES.map((val, idx) => {
             const Icon = val.icon;
             return (
               <div
                 key={idx}
-                className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-shadow"
+                className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-shadow min-w-0"
               >
-                <div className="w-10 h-10 rounded-xl bg-[#FEF3C7] text-[#06294D] flex items-center justify-center mb-3">
-                  <Icon size={20} strokeWidth={2} />
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#FEF3C7] text-[#06294D] flex items-center justify-center mb-2 sm:mb-3">
+                  <Icon size={16} strokeWidth={2} className="sm:hidden" />
+                  <Icon size={20} strokeWidth={2} className="hidden sm:block" />
                 </div>
-                <h3 className="text-sm font-bold text-[#06294D] mb-1.5">{val.title}</h3>
-                <p className="text-xs text-slate-500 leading-relaxed">{val.desc}</p>
+                <h3 className="text-xs sm:text-sm font-bold text-[#06294D] mb-1 truncate">{val.title}</h3>
+                <p className="text-[11px] sm:text-xs text-slate-500 leading-relaxed line-clamp-3 sm:line-clamp-none">{val.desc}</p>
               </div>
             );
           })}
@@ -507,7 +509,7 @@ export const UserAboutPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {ABOUT_IMPACT_STATS.map(stat => {
             const Icon = stat.icon;
             return (

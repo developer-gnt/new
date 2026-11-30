@@ -136,11 +136,11 @@ export const UserWhatWeDoDetailPage: React.FC = () => {
           <div className="w-12 h-1 bg-[#E9B82E] rounded-full mt-1.5" />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {content.activities.map((activity, idx) => (
             <div
               key={idx}
-              className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
+              className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between min-w-0"
             >
               <div>
                 <div className="w-10 h-10 rounded-full bg-[#FEF3C7] border border-[#FDE68A] flex items-center justify-center mb-3 text-[#06294D]">

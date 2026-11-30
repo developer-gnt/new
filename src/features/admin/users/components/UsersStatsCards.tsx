@@ -100,12 +100,7 @@ export const UsersStatsCards: React.FC<UsersStatsCardsProps> = ({
 
   return (
     <div
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6"
-      style={{
-        width: '100%',
-        minWidth: 0,
-        boxSizing: 'border-box',
-      }}
+      className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6 w-full min-w-0"
     >
       {cards.map(card => {
         const isSelected = selectedStatus === card.key;
@@ -115,78 +110,40 @@ export const UsersStatsCards: React.FC<UsersStatsCardsProps> = ({
           <div
             key={card.key}
             onClick={() => onSelectStatus(isSelected && card.key !== 'all' ? 'all' : card.key)}
+            className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-4.5 border transition-all duration-150 cursor-pointer flex flex-col justify-between min-w-0 w-full hover:shadow-md"
             style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '16px',
-              padding: '18px 20px',
-              border: isSelected ? `2px solid ${card.borderActive}` : '1px solid #E2E8F0',
+              borderColor: isSelected ? card.borderActive : '#E2E8F0',
+              borderWidth: isSelected ? '2px' : '1px',
               boxShadow: isSelected
                 ? '0 6px 18px rgba(6, 41, 77, 0.08)'
                 : '0 1px 3px rgba(0, 0, 0, 0.03)',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease-in-out',
-              display: 'flex',
-              alignItems: 'flex-start',
-              justifyContent: 'space-between',
-              gap: '12px',
-              position: 'relative',
-              overflow: 'hidden',
-              minWidth: 0,
-              boxSizing: 'border-box',
             }}
-            className="hover:shadow-md transition-all"
           >
-            <div style={{ minWidth: 0 }}>
-              <div
-                style={{
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.04em',
-                  color: '#64748B',
-                  marginBottom: '6px',
-                }}
-              >
-                {card.title}
+            <div>
+              <div className="flex items-center justify-between gap-1.5 mb-2 sm:mb-2.5 min-w-0 w-full">
+                <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate min-w-0">
+                  {card.title}
+                </span>
+                <div
+                  className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: card.bgLight,
+                    color: card.color,
+                    border: `1px solid ${card.borderActive}30`,
+                  }}
+                >
+                  <Icon size={15} className="sm:hidden" />
+                  <Icon size={19} strokeWidth={2.5} className="hidden sm:block" />
+                </div>
               </div>
-              <div
-                style={{
-                  fontSize: '28px',
-                  fontWeight: 800,
-                  color: '#06294D',
-                  lineHeight: 1.1,
-                  marginBottom: '4px',
-                  fontFamily: 'system-ui, -apple-system, sans-serif',
-                }}
-              >
+
+              <div className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#06294D] tracking-tight leading-none mb-1">
                 {card.count.toLocaleString()}
-              </div>
-              <div
-                style={{
-                  fontSize: '12px',
-                  color: '#64748B',
-                  fontWeight: 500,
-                }}
-              >
-                {card.subtitle}
               </div>
             </div>
 
-            <div
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '12px',
-                backgroundColor: card.bgLight,
-                color: card.color,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                border: `1px solid ${card.borderActive}30`,
-              }}
-            >
-              <Icon size={20} strokeWidth={2.5} />
+            <div className="text-[11px] sm:text-xs text-slate-500 font-medium truncate pt-1 sm:pt-2 border-t border-slate-100 mt-1.5 sm:mt-2">
+              {card.subtitle}
             </div>
           </div>
         );

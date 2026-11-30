@@ -8,7 +8,7 @@ interface DashboardStatCardProps {
   subtitle: string;
   tone?: 'navy' | 'gold' | 'success' | 'warning';
   linkTo: string;
-  icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+  icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number; className?: string }>;
 }
 
 export const DashboardStatCard: React.FC<DashboardStatCardProps> = ({
@@ -53,24 +53,33 @@ export const DashboardStatCard: React.FC<DashboardStatCardProps> = ({
         ...styles.card,
         borderTop: toneStyles.borderTop,
       }}
-      className="stat-card"
+      className="stat-card p-3 sm:p-5 min-w-0"
     >
       <div style={styles.topRow}>
-        <div style={{ ...styles.iconWrap, backgroundColor: toneStyles.iconBg }}>
-          <Icon size={22} color={toneStyles.iconColor} strokeWidth={2.2} />
+        <div
+          className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center shrink-0"
+          style={{ backgroundColor: toneStyles.iconBg }}
+        >
+          <Icon size={16} color={toneStyles.iconColor} strokeWidth={2.2} className="sm:hidden" />
+          <Icon size={20} color={toneStyles.iconColor} strokeWidth={2.2} className="hidden sm:block" />
         </div>
         <div style={styles.chevronWrap}>
-          <ChevronRight size={16} color="#94A3B8" />
+          <ChevronRight size={15} color="#94A3B8" />
         </div>
       </div>
 
       <div style={styles.valueRow}>
-        <span style={styles.value}>{value}</span>
+        <span className="text-xl sm:text-2xl lg:text-[28px] font-bold text-[#0B2F52] leading-none mb-1 block">
+          {value}
+        </span>
       </div>
 
-      <div style={styles.bottomRow}>
-        <span style={styles.title}>{title}</span>
-        <span style={{ ...styles.subtitle, color: toneStyles.subtitleColor }}>
+      <div style={styles.bottomRow} className="min-w-0">
+        <span style={styles.title} className="truncate block">{title}</span>
+        <span
+          style={{ ...styles.subtitle, color: toneStyles.subtitleColor }}
+          className="truncate block"
+        >
           {subtitle}
         </span>
       </div>
@@ -83,7 +92,6 @@ const styles: Record<string, React.CSSProperties> = {
     backgroundColor: '#FFFFFF',
     border: '1px solid #DCE4EC',
     borderRadius: '10px',
-    padding: '20px 22px',
     textDecoration: 'none',
     display: 'flex',
     flexDirection: 'column',
@@ -94,15 +102,7 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: '14px',
-  },
-  iconWrap: {
-    width: '42px',
-    height: '42px',
-    borderRadius: '8px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+    marginBottom: '10px',
   },
   chevronWrap: {
     display: 'flex',
@@ -112,26 +112,18 @@ const styles: Record<string, React.CSSProperties> = {
   valueRow: {
     marginBottom: '4px',
   },
-  value: {
-    fontSize: '28px',
-    fontWeight: 700,
-    fontFamily: 'var(--font-sans)',
-    color: '#0B2F52',
-    letterSpacing: '-0.02em',
-    lineHeight: 1.1,
-  },
   bottomRow: {
     display: 'flex',
     flexDirection: 'column',
     gap: '2px',
   },
   title: {
-    fontSize: '13.5px',
+    fontSize: '12px',
     fontWeight: 600,
     color: '#34516D',
   },
   subtitle: {
-    fontSize: '12px',
+    fontSize: '11px',
     fontWeight: 600,
   },
 };
