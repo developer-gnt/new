@@ -20,13 +20,16 @@ export const NotificationsFilterTabs: React.FC<NotificationsFilterTabsProps> = (
   unreadCount,
 }) => {
   return (
-    <div className="space-y-3.5 mb-5">
+    <div className="space-y-3 sm:space-y-3.5 mb-5 w-full min-w-0">
       {/* Primary Module Switcher (Inbox vs Broadcasts) */}
-      <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto scrollbar-none">
+      <div
+        className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto no-scrollbar w-full min-w-0 touch-pan-x"
+        style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
+      >
         <button
           type="button"
           onClick={() => onSelectMainTab('INBOX')}
-          className={`inline-flex items-center gap-2 px-4 py-3 border-b-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer -mb-px ${
+          className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 sm:py-3 border-b-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 -mb-px ${
             mainTab === 'INBOX'
               ? 'border-[#011F39] text-[#011F39]'
               : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
@@ -50,7 +53,7 @@ export const NotificationsFilterTabs: React.FC<NotificationsFilterTabsProps> = (
         <button
           type="button"
           onClick={() => onSelectMainTab('BROADCASTS')}
-          className={`inline-flex items-center gap-2 px-4 py-3 border-b-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer -mb-px ${
+          className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 sm:py-3 border-b-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 -mb-px ${
             mainTab === 'BROADCASTS'
               ? 'border-[#011F39] text-[#011F39]'
               : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
@@ -63,7 +66,10 @@ export const NotificationsFilterTabs: React.FC<NotificationsFilterTabsProps> = (
 
       {/* Inbox Sub-filters (Only shown when viewing Inbox) */}
       {mainTab === 'INBOX' && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        <div
+          className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 no-scrollbar w-full min-w-0 touch-pan-x"
+          style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
+        >
           <button
             type="button"
             onClick={() => onSelectInboxTab('ALL')}

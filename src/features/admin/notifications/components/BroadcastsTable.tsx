@@ -46,7 +46,7 @@ export const BroadcastsTable: React.FC<BroadcastsTableProps> = ({
   }
 
   return (
-    <div style={styles.tableWrap}>
+    <div style={styles.tableWrap} className="w-full min-w-0 overflow-x-auto box-border">
       <table style={styles.table}>
         <thead>
           <tr style={styles.headRow}>

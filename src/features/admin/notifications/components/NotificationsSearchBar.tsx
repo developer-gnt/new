@@ -24,12 +24,12 @@ export const NotificationsSearchBar: React.FC<NotificationsSearchBarProps> = ({
   totalFilteredCount,
 }) => {
   return (
-    <div className="bg-white rounded-xl border border-slate-200/90 p-3 sm:p-4 shadow-xs mb-5">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div className="bg-white rounded-xl border border-slate-200/90 p-3 sm:p-4 shadow-xs mb-5 w-full min-w-0 overflow-hidden box-border">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3 w-full min-w-0">
         {/* Left Filter Controls */}
-        <div className="flex flex-1 flex-wrap items-center gap-2.5 min-w-0">
+        <div className="flex flex-1 flex-wrap items-center gap-2 sm:gap-2.5 min-w-0 w-full">
           {/* Search Box */}
-          <div className="relative flex-1 min-w-[240px] max-w-md">
+          <div className="relative flex-1 w-full md:max-w-md min-w-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
             <input
               type="text"
@@ -46,7 +46,7 @@ export const NotificationsSearchBar: React.FC<NotificationsSearchBarProps> = ({
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
                 title="Clear search"
               >
                 <X size={14} />

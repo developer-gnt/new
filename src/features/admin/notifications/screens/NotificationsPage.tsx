@@ -88,11 +88,11 @@ export const NotificationsPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="w-full max-w-7xl mx-auto min-w-0 box-border overflow-x-hidden space-y-5 sm:space-y-6 pb-12">
       {/* Header & Breadcrumb */}
-      <div className="space-y-2">
+      <div className="space-y-2 w-full min-w-0">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-1.5 text-xs text-slate-500">
+        <div className="flex items-center gap-1.5 text-xs text-slate-500 flex-wrap min-w-0">
           <button
             type="button"
             onClick={() => navigate('/admin/dashboard')}
@@ -100,40 +100,40 @@ export const NotificationsPage: React.FC = () => {
           >
             Dashboard
           </button>
-          <ChevronRight size={13} className="text-slate-400" />
-          <span className="text-slate-900 font-semibold">Notifications & Announcements</span>
+          <ChevronRight size={13} className="text-slate-400 shrink-0" />
+          <span className="text-slate-900 font-semibold truncate">Notifications & Announcements</span>
         </div>
 
         {/* Header Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF9E6] text-[#011F39] border border-[#FDE68A] mb-2 tracking-wide uppercase">
-              <Bell size={12} className="text-[#B45309]" />
-              <span>Central Dispatch & System Notifications</span>
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4 w-full min-w-0">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-[#FFF9E6] text-[#011F39] border border-[#FDE68A] mb-2 tracking-wide uppercase max-w-full">
+              <Bell size={12} className="text-[#B45309] shrink-0" />
+              <span className="truncate">Central Dispatch & System Notifications</span>
             </div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#011F39]">
+            <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl font-bold text-[#011F39] truncate">
               Notifications & Announcements
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="text-xs sm:text-sm text-slate-500 mt-1 break-words">
               Monitor real-time system alerts, member applications, grievance tickets, and broadcast central circulars.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto shrink-0 self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setCreateBroadcastOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#011F39] hover:bg-[#022c50] text-[#FAD465] shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#011F39] hover:bg-[#022c50] text-[#FAD465] shadow-xs transition-colors cursor-pointer"
             >
-              <BellRing size={15} strokeWidth={2.5} />
+              <BellRing size={14} strokeWidth={2.5} />
               <span>Push Notification</span>
             </button>
             <button
               type="button"
               onClick={() => setCreateBroadcastOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#FAD465] hover:bg-[#e9bf36] text-[#011F39] shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#FAD465] hover:bg-[#e9bf36] text-[#011F39] shadow-xs transition-colors cursor-pointer"
             >
-              <Radio size={15} strokeWidth={2.5} />
+              <Radio size={14} strokeWidth={2.5} />
               <span>Broadcast Announcement</span>
             </button>
           </div>
@@ -141,16 +141,16 @@ export const NotificationsPage: React.FC = () => {
       </div>
 
       {/* Push Notification Permission & Status Banner */}
-      <div className="rounded-xl border shadow-xs overflow-hidden transition-all">
+      <div className="rounded-xl border shadow-xs overflow-hidden transition-all w-full min-w-0">
         {pushPermission === 'granted' ? (
-          <div className="bg-emerald-50/80 border-emerald-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-emerald-900">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-emerald-100 rounded-lg text-emerald-700 shrink-0">
+          <div className="bg-emerald-50/80 border-emerald-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-emerald-900 w-full min-w-0">
+            <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+              <div className="p-2 bg-emerald-100 rounded-lg text-emerald-700 shrink-0 mt-0.5 sm:mt-0">
                 <CheckCircle2 size={18} />
               </div>
-              <div>
-                <span className="font-bold text-sm block">Desktop Push Notifications Connected & Active</span>
-                <p className="text-xs text-emerald-700">
+              <div className="min-w-0">
+                <span className="font-bold text-sm block truncate">Desktop Push Notifications Connected & Active</span>
+                <p className="text-xs text-emerald-700 break-words mt-0.5">
                   You are receiving native desktop alerts for all verified donations, membership requests, and urgent grievances.
                 </p>
               </div>
@@ -165,28 +165,28 @@ export const NotificationsPage: React.FC = () => {
             </button>
           </div>
         ) : pushPermission === 'denied' ? (
-          <div className="bg-amber-50 border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-900">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-amber-100 rounded-lg text-amber-700 shrink-0">
+          <div className="bg-amber-50 border-amber-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-900 w-full min-w-0">
+            <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+              <div className="p-2 bg-amber-100 rounded-lg text-amber-700 shrink-0 mt-0.5 sm:mt-0">
                 <AlertTriangle size={18} />
               </div>
-              <div>
-                <span className="font-bold text-sm block">Push Notifications Blocked in Browser</span>
-                <p className="text-xs text-amber-700">
+              <div className="min-w-0">
+                <span className="font-bold text-sm block truncate">Push Notifications Blocked in Browser</span>
+                <p className="text-xs text-amber-700 break-words mt-0.5">
                   To receive real-time desktop alerts, click the <strong>(i)</strong> or site info icon next to <code>localhost:5173</code> in your browser address bar and switch Notifications to <strong>Allow</strong>.
                 </p>
               </div>
             </div>
           </div>
         ) : (
-          <div className="bg-[#011F39] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-white">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-white/10 text-[#FAD465] rounded-lg shrink-0">
+          <div className="bg-[#011F39] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-white w-full min-w-0">
+            <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+              <div className="p-2 bg-white/10 text-[#FAD465] rounded-lg shrink-0 mt-0.5 sm:mt-0">
                 <Bell size={18} />
               </div>
-              <div>
-                <span className="font-bold text-sm text-[#FAD465] block">Enable Desktop Push Notifications</span>
-                <p className="text-xs text-slate-300">
+              <div className="min-w-0">
+                <span className="font-bold text-sm text-[#FAD465] block truncate">Enable Desktop Push Notifications</span>
+                <p className="text-xs text-slate-300 break-words mt-0.5">
                   Connect real-time browser desktop push notifications to get alerted instantly on incoming donations and applications.
                 </p>
               </div>
@@ -194,7 +194,7 @@ export const NotificationsPage: React.FC = () => {
             <button
               type="button"
               onClick={handleRequestPush}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#FAD465] hover:bg-[#ffe58f] text-[#011F39] text-xs font-bold shadow-xs transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FAD465] hover:bg-[#ffe58f] text-[#011F39] text-xs font-bold shadow-xs transition-colors cursor-pointer self-start sm:self-auto shrink-0"
             >
               <BellRing size={14} />
               <span>Allow Notifications</span>

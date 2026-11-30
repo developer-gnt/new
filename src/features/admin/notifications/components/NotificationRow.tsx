@@ -80,13 +80,13 @@ export const NotificationRow: React.FC<NotificationRowProps> = ({
   return (
     <div
       onClick={() => onOpen(item)}
-      className={`group relative rounded-xl border p-4 mb-3 transition-all duration-200 cursor-pointer ${
+      className={`group relative rounded-xl border p-3.5 sm:p-4 mb-3 transition-all duration-200 cursor-pointer w-full min-w-0 overflow-hidden box-border ${
         !is_read
           ? 'bg-sky-50/40 border-sky-200/90 hover:border-sky-300 shadow-2xs'
           : 'bg-white border-slate-200/90 hover:border-slate-300 shadow-2xs hover:shadow-xs'
       }`}
     >
-      <div className="flex items-start gap-3.5">
+      <div className="flex items-start gap-2.5 sm:gap-3.5 min-w-0">
         {/* Category Icon */}
         <div
           className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${iconBg} mt-0.5`}
@@ -96,13 +96,13 @@ export const NotificationRow: React.FC<NotificationRowProps> = ({
 
         {/* Content Body */}
         <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-            <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 mb-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap min-w-0">
               {!is_read && (
                 <span className="w-2 h-2 rounded-full bg-sky-500 shrink-0" title="Unread alert" />
               )}
               <h3
-                className={`text-sm sm:text-base font-semibold group-hover:text-[#B45309] transition-colors leading-snug ${
+                className={`text-sm sm:text-base font-semibold group-hover:text-[#B45309] transition-colors leading-snug break-words ${
                   !is_read ? 'text-[#011F39] font-bold' : 'text-slate-800'
                 }`}
               >
@@ -111,12 +111,12 @@ export const NotificationRow: React.FC<NotificationRowProps> = ({
 
               {/* Priority Badges */}
               {notification.priority === 'URGENT' && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 border border-rose-200 tracking-wider">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 border border-rose-200 tracking-wider shrink-0">
                   URGENT
                 </span>
               )}
               {notification.priority === 'HIGH' && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 border border-amber-200 tracking-wider">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 border border-amber-200 tracking-wider shrink-0">
                   HIGH
                 </span>
               )}
@@ -128,7 +128,7 @@ export const NotificationRow: React.FC<NotificationRowProps> = ({
           </div>
 
           {/* Body Snippet */}
-          <p className="text-xs sm:text-sm text-slate-500 line-clamp-2 leading-relaxed mb-3">
+          <p className="text-xs sm:text-sm text-slate-500 line-clamp-2 leading-relaxed mb-3 break-words">
             {notification.body}
           </p>
 
