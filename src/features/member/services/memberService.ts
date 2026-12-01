@@ -4,6 +4,7 @@ export interface UpdateProfilePayload {
   full_name?: string;
   email?: string;
   phone?: string;
+  mobile_number?: string;
   avatar?: string | null;
   dob?: string | null;
   address?: string;
@@ -57,7 +58,14 @@ export const memberService = {
   async updateOwnProfile(payload: UpdateProfilePayload) {
     if (!getAuthToken()) return null;
     try {
-      return await apiClient.patch<any>(ENDPOINTS.auth.me, payload);
+      const apiPayload: Record<string, any> = {};
+      if (payload.full_name !== undefined) apiPayload.full_name = payload.full_name;
+      if (payload.email !== undefined) apiPayload.email = payload.email;
+      if (payload.mobile_number !== undefined) apiPayload.mobile_number = payload.mobile_number;
+      else if (payload.phone !== undefined) apiPayload.phone = payload.phone;
+      if (payload.avatar !== undefined) apiPayload.avatar = payload.avatar;
+      if (payload.dob !== undefined) apiPayload.dob = payload.dob;
+      return await apiClient.patch<any>(ENDPOINTS.auth.me, apiPayload);
     } catch {
       return null;
     }

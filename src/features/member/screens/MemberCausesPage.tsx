@@ -72,7 +72,8 @@ export const MemberCausesPage: React.FC = () => {
   const { user } = useUserAuth();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const isMemberPortal = location.pathname.startsWith('/member');
+  const isEmbeddedPortal =
+    location.pathname.startsWith('/member') || location.pathname.startsWith('/seeker');
 
   const urlCategory = searchParams.get('category') as CauseCategoryKey | null;
   const urlCause = searchParams.get('cause') || searchParams.get('search') || '';
@@ -288,14 +289,16 @@ export const MemberCausesPage: React.FC = () => {
 
   return (
     <div
-      className={`space-y-5 sm:space-y-6 font-sans pb-24 lg:pb-12 w-full overflow-x-hidden ${
-        isMemberPortal ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6'
-      }`}
+      className={
+        isEmbeddedPortal
+          ? 'w-full min-w-0 space-y-6 font-sans pb-16 box-border'
+          : 'w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16 space-y-6 font-sans min-w-0 box-border'
+      }
     >
       {/* ════════════════════════════════════════════════════════════
           1. TITLE SECTION: 1:1 Parity with APK
       ════════════════════════════════════════════════════════════ */}
-      <div className="space-y-1">
+      <div className="space-y-1 min-w-0">
         <h1 className="text-2xl sm:text-3xl font-serif font-black text-[#011F39] tracking-tight">
           Causes
         </h1>
@@ -307,14 +310,14 @@ export const MemberCausesPage: React.FC = () => {
       {/* ════════════════════════════════════════════════════════════
           2. KPI IMPACT GRID (2x2 Mobile, 4x1 Desktop): 1:1 APK Parity
       ════════════════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 w-full min-w-0">
         {/* Card 1: Active Causes */}
-        <div className="bg-white rounded-2xl border border-[#DCE4EC] p-3.5 sm:p-4 shadow-2xs flex items-center gap-3">
+        <div className="bg-white rounded-2xl border border-[#DCE4EC] p-3.5 sm:p-4 shadow-2xs flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center shrink-0 text-[#1E3A8A]">
             <Target size={20} className="stroke-[2.2]" />
           </div>
-          <div className="min-w-0">
-            <div className="text-[#011F39] font-black text-lg sm:text-xl leading-tight">
+          <div className="min-w-0 flex-1">
+            <div className="text-[#011F39] font-black text-lg sm:text-xl leading-tight truncate">
               {kpiStats.activeCauses}
             </div>
             <div className="text-slate-500 text-xs font-medium truncate mt-0.5">
@@ -324,12 +327,12 @@ export const MemberCausesPage: React.FC = () => {
         </div>
 
         {/* Card 2: Funds Raised */}
-        <div className="bg-white rounded-2xl border border-[#DCE4EC] p-3.5 sm:p-4 shadow-2xs flex items-center gap-3">
+        <div className="bg-white rounded-2xl border border-[#DCE4EC] p-3.5 sm:p-4 shadow-2xs flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center shrink-0 text-[#059669]">
             <Banknote size={20} className="stroke-[2.2]" />
           </div>
-          <div className="min-w-0">
-            <div className="text-[#059669] font-black text-lg sm:text-xl leading-tight">
+          <div className="min-w-0 flex-1">
+            <div className="text-[#059669] font-black text-lg sm:text-xl leading-tight truncate">
               {kpiStats.totalRaisedFormatted}
             </div>
             <div className="text-slate-500 text-xs font-medium truncate mt-0.5">
@@ -339,12 +342,12 @@ export const MemberCausesPage: React.FC = () => {
         </div>
 
         {/* Card 3: Lives Impacted */}
-        <div className="bg-white rounded-2xl border border-[#DCE4EC] p-3.5 sm:p-4 shadow-2xs flex items-center gap-3">
+        <div className="bg-white rounded-2xl border border-[#DCE4EC] p-3.5 sm:p-4 shadow-2xs flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center shrink-0 text-[#D97706]">
             <Users size={20} className="stroke-[2.2]" />
           </div>
-          <div className="min-w-0">
-            <div className="text-[#D97706] font-black text-lg sm:text-xl leading-tight">
+          <div className="min-w-0 flex-1">
+            <div className="text-[#D97706] font-black text-lg sm:text-xl leading-tight truncate">
               {kpiStats.totalBeneficiaries}
             </div>
             <div className="text-slate-500 text-xs font-medium truncate mt-0.5">
@@ -354,12 +357,12 @@ export const MemberCausesPage: React.FC = () => {
         </div>
 
         {/* Card 4: Supporters */}
-        <div className="bg-white rounded-2xl border border-[#DCE4EC] p-3.5 sm:p-4 shadow-2xs flex items-center gap-3">
+        <div className="bg-white rounded-2xl border border-[#DCE4EC] p-3.5 sm:p-4 shadow-2xs flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center shrink-0 text-[#DC2626]">
             <Heart size={20} className="stroke-[2.2] fill-[#DC2626]/10 text-[#DC2626]" />
           </div>
-          <div className="min-w-0">
-            <div className="text-[#DC2626] font-black text-lg sm:text-xl leading-tight">
+          <div className="min-w-0 flex-1">
+            <div className="text-[#DC2626] font-black text-lg sm:text-xl leading-tight truncate">
               {kpiStats.totalDonors}
             </div>
             <div className="text-slate-500 text-xs font-medium truncate mt-0.5">
@@ -372,21 +375,21 @@ export const MemberCausesPage: React.FC = () => {
       {/* ════════════════════════════════════════════════════════════
           3. SEARCH & QUICK ACTION BAR: 1:1 APK Parity
       ════════════════════════════════════════════════════════════ */}
-      <div className="flex items-center gap-2.5">
-        <div className="flex-1 bg-white rounded-xl border border-[#DCE4EC] px-3.5 py-2.5 flex items-center gap-2.5 shadow-2xs transition focus-within:border-[#011F39]">
+      <div className="flex items-center gap-2.5 w-full min-w-0">
+        <div className="flex-1 min-w-0 h-11 bg-white rounded-xl border border-[#DCE4EC] px-3.5 flex items-center gap-2.5 shadow-2xs transition focus-within:border-[#011F39]">
           <Search size={16} className="text-slate-400 shrink-0" />
           <input
             type="text"
             placeholder="Search by name, category or location..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full text-xs sm:text-sm text-slate-800 placeholder-slate-400 bg-transparent outline-hidden font-normal"
+            className="w-full min-w-0 text-xs sm:text-sm text-slate-800 placeholder-slate-400 bg-transparent outline-hidden font-normal"
           />
           {searchQuery.length > 0 && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="text-slate-400 hover:text-slate-600 transition cursor-pointer p-0.5"
+              className="text-slate-400 hover:text-slate-600 transition cursor-pointer p-0.5 shrink-0"
               aria-label="Clear Search"
             >
               <X size={14} />
@@ -398,7 +401,12 @@ export const MemberCausesPage: React.FC = () => {
           type="button"
           onClick={() => setActiveTab(activeTab === 'active' ? 'all' : 'active')}
           title="Quick Filter: Active Causes"
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#FEF9E6] border border-[#FAD465] text-[#C9971A] hover:bg-[#FAD465] hover:text-[#011F39] transition flex items-center justify-center shrink-0 cursor-pointer shadow-2xs"
+          aria-pressed={activeTab === 'active'}
+          className={`w-11 h-11 rounded-xl border transition flex items-center justify-center shrink-0 cursor-pointer shadow-2xs ${
+            activeTab === 'active'
+              ? 'bg-[#FAD465] border-[#E9B82E] text-[#011F39]'
+              : 'bg-[#FEF9E6] border-[#FAD465] text-[#C9971A] hover:bg-[#FAD465] hover:text-[#011F39]'
+          }`}
         >
           <Zap size={18} className="fill-current" />
         </button>
@@ -407,7 +415,10 @@ export const MemberCausesPage: React.FC = () => {
       {/* ════════════════════════════════════════════════════════════
           4. CATEGORY FILTER PILLS: Horizontal Scrolling
       ════════════════════════════════════════════════════════════ */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none w-full max-w-full">
+      <div
+        className="flex items-center gap-2 overflow-x-auto pb-1 w-full min-w-0 touch-pan-x"
+        style={{ scrollbarWidth: 'none' }}
+      >
         {CATEGORY_TABS.map((tab) => {
           const isActive = activeTab === tab.key;
           return (
@@ -415,7 +426,7 @@ export const MemberCausesPage: React.FC = () => {
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key)}
-              className={`whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+              className={`whitespace-nowrap shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 ${
                 isActive
                   ? 'bg-[#011F39] text-white shadow-xs border border-[#011F39]'
                   : 'bg-white text-slate-700 hover:bg-slate-50 border border-[#DCE4EC]'
@@ -431,13 +442,13 @@ export const MemberCausesPage: React.FC = () => {
       {/* ════════════════════════════════════════════════════════════
           5. SECTION HEADER: "All Social Initiatives" + Count Badge
       ════════════════════════════════════════════════════════════ */}
-      <div className="flex items-center justify-between pt-1">
-        <h2 className="text-base sm:text-lg font-serif font-black text-[#011F39]">
+      <div className="flex items-center justify-between gap-3 pt-1 w-full min-w-0">
+        <h2 className="text-base sm:text-lg font-serif font-black text-[#011F39] truncate">
           {activeTab === 'all'
             ? 'All Social Initiatives'
             : `${CATEGORY_TABS.find((t) => t.key === activeTab)?.label} Causes`}
         </h2>
-        <span className="text-xs sm:text-sm font-bold text-slate-500">
+        <span className="text-xs sm:text-sm font-bold text-slate-500 shrink-0">
           {filteredCauses.length} {filteredCauses.length === 1 ? 'cause' : 'causes'}
         </span>
       </div>
@@ -473,7 +484,7 @@ export const MemberCausesPage: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 w-full min-w-0">
           {filteredCauses.map((cause) => {
             const percentRaised = Math.min(
               100,
@@ -484,9 +495,9 @@ export const MemberCausesPage: React.FC = () => {
             return (
               <div
                 key={cause.id}
-                className="bg-white rounded-2xl border border-[#DCE4EC] overflow-hidden shadow-2xs flex flex-col justify-between hover:shadow-md transition-shadow"
+                className="bg-white rounded-2xl border border-[#DCE4EC] overflow-hidden shadow-2xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0"
               >
-                <div>
+                <div className="min-w-0">
                   {/* Top Media Banner */}
                   <div className="h-44 sm:h-48 w-full relative overflow-hidden bg-slate-800">
                     <img
@@ -496,27 +507,30 @@ export const MemberCausesPage: React.FC = () => {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
 
-                    {/* Floating Category Badge (Top-Left) */}
-                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-xs text-[#06294D] text-[11px] font-bold px-3 py-1 rounded-full shadow-xs flex items-center gap-1.5 border border-white/50">
-                      <span>{cause.categoryIcon}</span>
-                      <span>{cause.category}</span>
-                    </div>
+                    {/* Top Badges Row */}
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                      {/* Floating Category Badge */}
+                      <div className="bg-white/95 backdrop-blur-xs text-[#06294D] text-[11px] font-bold px-3 py-1 rounded-full shadow-xs flex items-center gap-1.5 border border-white/50 truncate">
+                        <span className="shrink-0">{cause.categoryIcon}</span>
+                        <span className="truncate">{cause.category}</span>
+                      </div>
 
-                    {/* Status Badge (Top-Right) */}
-                    <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-xs text-[11px] font-bold px-3 py-1 rounded-full shadow-xs flex items-center gap-1.5 border border-white/50">
-                      <span
-                        className={`w-2 h-2 rounded-full ${
-                          isCompleted ? 'bg-sky-500' : 'bg-emerald-500 animate-pulse'
-                        }`}
-                      />
-                      <span className={isCompleted ? 'text-sky-700' : 'text-emerald-700'}>
-                        {isCompleted ? 'Goal Reached' : 'Active'}
-                      </span>
+                      {/* Status Badge */}
+                      <div className="bg-white/95 backdrop-blur-xs text-[11px] font-bold px-3 py-1 rounded-full shadow-xs flex items-center gap-1.5 border border-white/50 shrink-0">
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            isCompleted ? 'bg-sky-500' : 'bg-emerald-500 animate-pulse'
+                          }`}
+                        />
+                        <span className={isCompleted ? 'text-sky-700' : 'text-emerald-700'}>
+                          {isCompleted ? 'Goal Reached' : 'Active'}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
                   {/* Card Content Area */}
-                  <div className="p-4 sm:p-5 space-y-3.5">
+                  <div className="p-4 sm:p-5 space-y-3.5 min-w-0">
                     {/* Cause Title */}
                     <h3
                       onClick={() => handleOpenDetails(cause)}
@@ -527,21 +541,21 @@ export const MemberCausesPage: React.FC = () => {
                     </h3>
 
                     {/* Location & Beneficiaries Meta Row */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="bg-[#F1F5F9] border border-[#E2E8F0] px-2.5 py-1 rounded-full flex items-center gap-1.5 text-xs text-slate-600 font-medium">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <div className="bg-[#F1F5F9] border border-[#E2E8F0] px-2.5 py-1 rounded-full flex items-center gap-1.5 text-xs text-slate-600 font-medium max-w-full min-w-0">
                         <MapPin size={12} className="text-slate-400 shrink-0" />
                         <span className="truncate max-w-[150px]">{cause.location}</span>
                       </div>
-                      <div className="bg-[#F1F5F9] border border-[#E2E8F0] px-2.5 py-1 rounded-full flex items-center gap-1.5 text-xs text-slate-600 font-medium">
+                      <div className="bg-[#F1F5F9] border border-[#E2E8F0] px-2.5 py-1 rounded-full flex items-center gap-1.5 text-xs text-slate-600 font-medium max-w-full min-w-0">
                         <Users size={12} className="text-slate-400 shrink-0" />
                         <span className="truncate max-w-[180px]">{cause.targetBeneficiaries}</span>
                       </div>
                     </div>
 
                     {/* Financial Metrics Row */}
-                    <div className="flex items-baseline justify-between pt-1">
-                      <div>
-                        <div className="text-[#06294D] font-black text-base sm:text-lg leading-tight">
+                    <div className="flex items-end justify-between gap-3 pt-1 min-w-0">
+                      <div className="min-w-0">
+                        <div className="text-[#06294D] font-black text-base sm:text-lg leading-tight truncate">
                           ₹{cause.raisedAmount.toLocaleString('en-IN')}{' '}
                           <span className="text-[11px] font-medium text-slate-500">raised</span>
                         </div>
@@ -550,7 +564,7 @@ export const MemberCausesPage: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="text-right">
+                      <div className="text-right shrink-0">
                         <div className="text-slate-600 font-bold text-sm sm:text-base leading-tight">
                           ₹{cause.targetAmount.toLocaleString('en-IN')}
                         </div>
@@ -561,7 +575,7 @@ export const MemberCausesPage: React.FC = () => {
                     </div>
 
                     {/* Progress Bar with Percentage Badge */}
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       <div className="flex-1 h-2 rounded-full bg-[#E2E8F0] overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all duration-700 ${
@@ -570,7 +584,7 @@ export const MemberCausesPage: React.FC = () => {
                           style={{ width: `${percentRaised}%` }}
                         />
                       </div>
-                      <span className="text-xs font-bold text-slate-600 min-w-[32px] text-right">
+                      <span className="text-xs font-bold text-slate-600 min-w-[32px] text-right shrink-0">
                         {percentRaised}%
                       </span>
                     </div>
@@ -578,7 +592,7 @@ export const MemberCausesPage: React.FC = () => {
                 </div>
 
                 {/* Action Buttons Row */}
-                <div className="p-4 sm:p-5 pt-0 flex items-center gap-2.5">
+                <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0 flex items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => handleOpenDetails(cause)}
@@ -648,7 +662,7 @@ export const MemberCausesPage: React.FC = () => {
                 <X size={18} />
               </button>
 
-              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-white">
+              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 flex-wrap text-white">
                 <span className="bg-white/95 text-[#06294D] text-xs font-bold px-3 py-1 rounded-full shadow-xs">
                   {selectedCauseForDetails.categoryIcon} {selectedCauseForDetails.category}
                 </span>
@@ -659,7 +673,7 @@ export const MemberCausesPage: React.FC = () => {
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-4">
+            <div className="p-4 sm:p-6 space-y-4">
               <div>
                 <h3 className="text-lg sm:text-xl font-serif font-black text-[#011F39] leading-snug">
                   {selectedCauseForDetails.title}
@@ -742,7 +756,7 @@ export const MemberCausesPage: React.FC = () => {
               </div>
 
               {/* Modal Actions */}
-              <div className="pt-2 flex items-center gap-3">
+              <div className="pt-2 flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => setSelectedCauseForDetails(null)}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Shield,
   Target,
@@ -199,12 +199,21 @@ const ABOUT_IMPACT_STATS = [
 
 export const UserAboutPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const isEmbeddedPortal =
+    location.pathname.startsWith('/member') || location.pathname.startsWith('/seeker');
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div
+      className={
+        isEmbeddedPortal
+          ? 'w-full min-w-0 space-y-5 sm:space-y-6 box-border'
+          : 'w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6 min-w-0 box-border'
+      }
+    >
       {/* 1. Hero Overview Header */}
-      <div className="relative rounded-3xl overflow-hidden bg-[#06294D] text-white p-6 sm:p-10 shadow-lg">
+      <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#06294D] text-white p-5 sm:p-10 shadow-lg">
         <div className="absolute inset-0 bg-gradient-to-r from-[#011F39]/95 via-[#06294D]/85 to-transparent z-0" />
         <img
           src="/assets/images/about-hero-rally.jpg"
@@ -212,10 +221,10 @@ export const UserAboutPage: React.FC = () => {
           className="absolute inset-0 w-full h-full object-cover object-center opacity-30 z-0"
         />
 
-        <div className="relative z-10 max-w-2xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E9B82E]/20 border border-[#E9B82E]/40 text-[#FAD465] text-xs font-bold uppercase tracking-wider">
-            <Shield size={14} />
-            <span>National Non-Governmental Mission</span>
+        <div className="relative z-10 max-w-2xl space-y-3 sm:space-y-4">
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-[#E9B82E]/20 border border-[#E9B82E]/40 text-[#FAD465] text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider max-w-full">
+            <Shield size={13} className="shrink-0" />
+            <span className="truncate">National Non-Governmental Mission</span>
           </div>
 
           <h1 className="text-2xl sm:text-4xl font-extrabold font-serif tracking-tight leading-tight text-white">
@@ -226,30 +235,30 @@ export const UserAboutPage: React.FC = () => {
             Human Rights and Social Justice Mission (HRSJM) is a nationwide civic organization dedicated to advancing constitutional literacy, protecting civil liberties, providing free legal aid, and driving grassroots community development across India.
           </p>
 
-          <div className="pt-2 flex flex-wrap gap-3">
+          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setVideoModalOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-[#011F39] bg-[#E9B82E] hover:bg-[#d8a825] transition-all shadow-md active:scale-95 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-[#011F39] bg-[#E9B82E] hover:bg-[#d8a825] transition-all shadow-md active:scale-95 cursor-pointer"
             >
-              <Play size={15} className="fill-[#011F39]" />
+              <Play size={15} className="fill-[#011F39] shrink-0" />
               <span>Watch Mission Video</span>
             </button>
 
             <button
               type="button"
               onClick={() => navigate('/what-we-do')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition-all cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition-all cursor-pointer"
             >
               <span>Explore What We Do</span>
-              <ArrowRight size={15} />
+              <ArrowRight size={15} className="shrink-0" />
             </button>
           </div>
         </div>
       </div>
 
       {/* 2. Who We Are Section */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs space-y-6">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-slate-200/90 shadow-xs space-y-5 sm:space-y-6">
         <div>
           <div className="w-8 h-1 bg-[#E9B82E] rounded-full mb-1.5" />
           <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#06294D]">
@@ -378,7 +387,7 @@ export const UserAboutPage: React.FC = () => {
       </div>
 
       {/* 5. On The Ground Section - Human Rights Monitoring */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#FFF9E6] border border-[#FDE68A] shadow-xs space-y-6">
+      <div className="p-5 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#FFF9E6] border border-[#FDE68A] shadow-xs space-y-5 sm:space-y-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
           <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shrink-0 border border-amber-300/60 shadow-xs bg-[#06294D]">
             <img
@@ -429,7 +438,7 @@ export const UserAboutPage: React.FC = () => {
       </div>
 
       {/* 6. Our Approach Section */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs space-y-6">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-slate-200/90 shadow-xs space-y-5 sm:space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1">
           <div>
             <div className="w-8 h-1 bg-[#E9B82E] rounded-full mb-1.5" />
@@ -496,7 +505,7 @@ export const UserAboutPage: React.FC = () => {
       </div>
 
       {/* 8. Our Impact Section */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs space-y-6">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-slate-200/90 shadow-xs space-y-5 sm:space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1">
           <div>
             <div className="w-8 h-1 bg-[#E9B82E] rounded-full mb-1.5" />
@@ -515,12 +524,12 @@ export const UserAboutPage: React.FC = () => {
             return (
               <div
                 key={stat.id}
-                className="p-5 sm:p-6 rounded-2xl bg-[#FFF9E6] border border-[#FDE68A] shadow-2xs flex flex-col items-center text-center hover:shadow-xs transition-shadow"
+                className="p-4 sm:p-6 rounded-2xl bg-[#FFF9E6] border border-[#FDE68A] shadow-2xs flex flex-col items-center text-center hover:shadow-xs transition-shadow min-w-0"
               >
-                <div className="w-12 h-12 rounded-full bg-white border-2 border-[#C9971A]/40 flex items-center justify-center text-[#06294D] mb-3 shadow-2xs">
-                  <Icon size={22} strokeWidth={1.8} />
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white border-2 border-[#C9971A]/40 flex items-center justify-center text-[#06294D] mb-2.5 sm:mb-3 shadow-2xs">
+                  <Icon size={20} strokeWidth={1.8} />
                 </div>
-                <div className="text-2xl sm:text-3xl font-serif font-extrabold text-[#06294D]">
+                <div className="text-xl sm:text-3xl font-serif font-extrabold text-[#06294D]">
                   {stat.value}
                 </div>
                 <div className="text-xs sm:text-sm font-semibold text-slate-600 mt-1">
@@ -533,7 +542,7 @@ export const UserAboutPage: React.FC = () => {
       </div>
 
       {/* 5. Call to Action Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#072444] text-white flex flex-col sm:flex-row items-center justify-between gap-5 shadow-lg border border-amber-400/20">
+      <div className="p-5 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#072444] text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-lg border border-amber-400/20">
         <div>
           <h3 className="text-lg sm:text-xl font-extrabold text-white mb-1">
             Join Hands With Human Rights & Social Justice Mission
@@ -543,18 +552,18 @@ export const UserAboutPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={() => navigate('/user/membership')}
-            className="px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-[#011F39] bg-[#E9B82E] hover:bg-[#d8a825] transition-all shadow-md active:scale-95 cursor-pointer"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-[#011F39] bg-[#E9B82E] hover:bg-[#d8a825] transition-all shadow-md active:scale-95 cursor-pointer"
           >
             Become a Member
           </button>
           <button
             type="button"
             onClick={() => navigate('/contact')}
-            className="px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition-all cursor-pointer"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition-all cursor-pointer"
           >
             Contact Cell
           </button>

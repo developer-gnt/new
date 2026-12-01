@@ -35,14 +35,18 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAdmin } = useAuth();
+  const { isAdmin, user } = useAuth();
   const { member } = useCurrentMember();
   const unreadCount = useMemberUnreadCount();
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const validAvatarUrl = getValidAvatarUrl(member.avatarUrl);
+  const displayName = user?.full_name || member.fullName;
+  const displayMembershipNumber =
+    (user as any)?.member_id || (user as any)?.membership_number || member.membershipNumber;
+  const badgeLabel = member.chapter?.trim() || member.categoryTitle?.trim();
+  const validAvatarUrl = getValidAvatarUrl(member.avatarUrl) || getValidAvatarUrl(user?.avatar);
 
   useEffect(() => {
     setImgError(false);
@@ -111,10 +115,10 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
   return (
     <header
       style={styles.header}
-      className="portal-header sticky top-0 z-30 bg-white border-b border-[#DCE4EC] shadow-xs flex items-center justify-between gap-2 sm:gap-4 select-none"
+      className="portal-header sticky top-0 z-30 bg-white border-b border-[#DCE4EC] shadow-xs flex items-center justify-between gap-1 min-[375px]:gap-1.5 sm:gap-4 select-none"
     >
       {/* Left Section: Menu Toggle, Brand Logo (mobile only) & Title */}
-      <div style={styles.leftSection} className="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1">
+      <div className="flex items-center gap-2 sm:gap-3.5 shrink-0 sm:shrink sm:min-w-0">
         {/* Responsive single menu toggle button */}
         <button
           type="button"
@@ -128,7 +132,7 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
           style={styles.toggleBtn}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="shrink-0"
+          className="flex items-center justify-center w-8 h-8 min-[375px]:w-9 min-[375px]:h-9 sm:w-[38px] sm:h-[38px] rounded-lg border border-[#DCE4EC] bg-[#FAF7F0] cursor-pointer transition-all shrink-0"
         >
           <Menu size={19} color="#06294D" />
         </button>
@@ -138,7 +142,7 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
           <HrsjmLogo size="sm" variant="dark" showWordmark={true} subtitle="" />
         </div>
 
-        <div style={styles.titleWrap} className="flex flex-col min-w-0 justify-center">
+        <div className="hidden sm:flex flex-col min-w-0 justify-center">
           <div style={styles.breadcrumb} className="portal-header-breadcrumb items-center gap-1.5">
             <span style={styles.breadcrumbRoot}>HRSJM Member</span>
             <span style={styles.breadcrumbSep}>/</span>
@@ -154,19 +158,18 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
       </div>
 
       {/* Right Section: Donate Now, Status, Bell & Profile */}
-      <div style={styles.rightSection} className="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div className="flex items-center gap-1 min-[375px]:gap-1.5 sm:gap-3 shrink-0">
         {/* Member Status Pill */}
         <div
           style={{
-            ...styles.statusPill,
             backgroundColor: statusBadge.bg,
             color: statusBadge.color,
             borderColor: statusBadge.border,
           }}
           title={`Valid until ${member.validUpto}`}
-          className="hidden lg:inline-flex items-center gap-1.5"
+          className="inline-flex items-center gap-1 sm:gap-1.5 px-1.5 min-[375px]:px-2 sm:px-3 py-1.5 sm:py-[5px] rounded-full text-[10px] min-[375px]:text-[10.5px] sm:text-[11.5px] font-bold tracking-[0.04em] leading-none border uppercase whitespace-nowrap shrink-0"
         >
-          <StatusIcon size={13} color={statusBadge.color} />
+          <StatusIcon className="w-3 h-3 sm:w-[13px] sm:h-[13px] shrink-0" color={statusBadge.color} />
           <span>{statusBadge.label}</span>
         </div>
 
@@ -176,9 +179,9 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
           style={styles.donateBtn}
           onClick={() => navigate('/member/donate')}
           aria-label="Donate Now to Social Causes"
-          className="hidden sm:inline-flex items-center gap-1.5"
+          className="inline-flex items-center gap-1 sm:gap-1.5 px-2 min-[375px]:px-2.5 sm:px-3.5 py-2 sm:py-[7px] rounded-lg text-[11px] min-[375px]:text-[11.5px] sm:text-[12.5px] font-bold leading-none whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <Heart size={14} color="#0B2F52" fill="#0B2F52" />
+          <Heart className="w-3 h-3 sm:w-[14px] sm:h-[14px] shrink-0" color="#0B2F52" fill="#0B2F52" />
           <span>Donate Now</span>
         </button>
 
@@ -189,7 +192,7 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
           onClick={() => navigate('/member/notifications')}
           aria-label={`Member Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
           title="Notifications & Bulletins"
-          className="shrink-0"
+          className="relative flex items-center justify-center w-8 h-8 min-[375px]:w-9 min-[375px]:h-9 sm:w-[38px] sm:h-[38px] rounded-lg border border-[#DCE4EC] bg-[#FAF7F0] cursor-pointer shrink-0"
         >
           <Bell size={18} color="#0B2F52" />
           {unreadCount > 0 && (
@@ -207,10 +210,10 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
             onClick={() => setProfileDropdownOpen((prev) => !prev)}
             aria-expanded={profileDropdownOpen}
             aria-haspopup="true"
-            className="flex items-center gap-2 cursor-pointer p-1 rounded-lg hover:bg-slate-50 transition-colors"
+            className="flex items-center md:gap-2.5 cursor-pointer p-[2px] md:py-1 md:pr-2 md:pl-1 rounded-full border border-[#E2E8F0] bg-white hover:bg-slate-50 transition-colors"
           >
             {/* Avatar */}
-            <div style={styles.avatarRing} className="shrink-0">
+            <div style={styles.avatarRing} className="w-7 h-7 min-[375px]:w-8 min-[375px]:h-8 sm:w-[34px] sm:h-[34px] rounded-full p-[1.5px] flex items-center justify-center shrink-0">
               <div style={styles.avatarCore}>
                 {validAvatarUrl && !imgError ? (
                   <img
@@ -221,14 +224,14 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
                   />
                 ) : (
                   <span style={styles.avatarInitials}>
-                    {(member.fullName || 'MB').slice(0, 2).toUpperCase()}
+                    {(displayName || 'MB').slice(0, 2).toUpperCase()}
                   </span>
                 )}
               </div>
             </div>
 
             <div style={styles.profileInfo} className="portal-header-profile-info flex-col text-left">
-              <span style={styles.profileName}>{member.fullName}</span>
+              <span style={styles.profileName}>{displayName}</span>
               <span style={styles.profileRole}>{member.categoryTitle}</span>
             </div>
 
@@ -239,11 +242,15 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
           {profileDropdownOpen && (
             <div style={styles.dropdownMenu}>
               <div style={styles.dropdownHeader}>
-                <p style={styles.dropdownMemberName}>{member.fullName}</p>
-                <p style={styles.dropdownMemberNumber}>{member.membershipNumber}</p>
-                <div style={styles.chapterBadge}>
-                  <span>{member.chapter}</span>
-                </div>
+                <p style={styles.dropdownMemberName}>{displayName}</p>
+                {displayMembershipNumber && (
+                  <p style={styles.dropdownMemberNumber}>{displayMembershipNumber}</p>
+                )}
+                {badgeLabel && (
+                  <div style={styles.chapterBadge}>
+                    <span>{badgeLabel}</span>
+                  </div>
+                )}
               </div>
 
               <div style={styles.dropdownDivider} />
@@ -251,6 +258,7 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
               <button
                 type="button"
                 style={styles.dropdownItem}
+                className="hover:bg-slate-50"
                 onClick={() => {
                   setProfileDropdownOpen(false);
                   navigate('/member/id-card#id-card', {
@@ -265,6 +273,7 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
               <button
                 type="button"
                 style={styles.dropdownItem}
+                className="hover:bg-slate-50"
                 onClick={() => {
                   setProfileDropdownOpen(false);
                   navigate('/member/certificate');
@@ -277,6 +286,7 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
               <button
                 type="button"
                 style={styles.dropdownItem}
+                className="hover:bg-slate-50"
                 onClick={() => {
                   setProfileDropdownOpen(false);
                   navigate('/member/renew');
@@ -289,6 +299,7 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
               <button
                 type="button"
                 style={styles.dropdownItem}
+                className="hover:bg-slate-50"
                 onClick={() => {
                   setProfileDropdownOpen(false);
                   navigate('/member/profile');
@@ -298,20 +309,22 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
                 <span>My Profile & KYC Vault</span>
               </button>
 
-              <div style={styles.dropdownDivider} />
-
               {isAdmin && (
-<button
-                type="button"
-                style={styles.dropdownItem}
-                onClick={() => {
-                  setProfileDropdownOpen(false);
-                  navigate('/admin/dashboard');
-                }}
-              >
-                <ExternalLink size={16} color="#06294D" />
-                <span>Switch to Admin Portal</span>
-              </button>
+                <>
+                  <div style={styles.dropdownDivider} />
+                  <button
+                    type="button"
+                    style={styles.dropdownItem}
+                    className="hover:bg-slate-50"
+                    onClick={() => {
+                      setProfileDropdownOpen(false);
+                      navigate('/admin/dashboard');
+                    }}
+                  >
+                    <ExternalLink size={16} color="#06294D" />
+                    <span>Switch to Admin Portal</span>
+                  </button>
+                </>
               )}
 
               <div style={styles.dropdownDivider} />
@@ -319,6 +332,7 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
               <button
                 type="button"
                 style={{ ...styles.dropdownItem, color: '#DC2626' }}
+                className="hover:bg-rose-50"
                 onClick={handleSignOut}
               >
                 <LogOut size={16} color="#DC2626" />
@@ -341,17 +355,7 @@ const styles: Record<string, React.CSSProperties> = {
     zIndex: 30,
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
   },
-  leftSection: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '14px',
-  },
   toggleBtn: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '38px',
-    height: '38px',
     borderRadius: '8px',
     border: '1px solid #DCE4EC',
     backgroundColor: '#FAF7F0',
@@ -361,11 +365,6 @@ const styles: Record<string, React.CSSProperties> = {
   mobileLogo: {
     display: 'none',
     alignItems: 'center',
-  },
-  titleWrap: {
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
   },
   breadcrumb: {
     alignItems: 'center',
@@ -392,60 +391,31 @@ const styles: Record<string, React.CSSProperties> = {
     letterSpacing: '-0.02em',
     lineHeight: 1.2,
   },
-  rightSection: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-  },
-  statusPill: {
-    alignItems: 'center',
-    gap: '6px',
-    padding: '5px 12px',
-    borderRadius: '999px',
-    fontSize: '11.5px',
-    fontWeight: 700,
-    letterSpacing: '0.04em',
-    border: '1px solid',
-    textTransform: 'uppercase',
-  },
   donateBtn: {
-    alignItems: 'center',
-    gap: '6px',
     backgroundColor: '#FAD465',
     color: '#0B2F52',
     border: 'none',
-    borderRadius: '8px',
-    padding: '7px 14px',
-    fontSize: '12.5px',
-    fontWeight: 700,
-    cursor: 'pointer',
     boxShadow: '0 2px 4px rgba(250, 212, 101, 0.3)',
     transition: 'all 0.15s ease',
   },
   bellBtn: {
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '38px',
-    height: '38px',
     borderRadius: '8px',
     border: '1px solid #DCE4EC',
     backgroundColor: '#FAF7F0',
-    cursor: 'pointer',
     transition: 'background-color 0.15s ease',
   },
   bellBadge: {
     position: 'absolute',
-    top: '-3px',
-    right: '-3px',
+    top: '-4px',
+    right: '-4px',
     backgroundColor: '#DC2626',
     color: '#FFFFFF',
     fontSize: '10px',
     fontWeight: 700,
-    width: '18px',
+    minWidth: '18px',
     height: '18px',
-    borderRadius: '50%',
+    padding: '0 4px',
+    borderRadius: '999px',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -455,25 +425,14 @@ const styles: Record<string, React.CSSProperties> = {
     position: 'relative',
   },
   profileTrigger: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    padding: '4px 8px 4px 4px',
     borderRadius: '24px',
     border: '1px solid #E2E8F0',
     backgroundColor: '#FFFFFF',
-    cursor: 'pointer',
     transition: 'all 0.15s ease',
   },
   avatarRing: {
-    width: '34px',
-    height: '34px',
     borderRadius: '50%',
-    padding: '1.5px',
     backgroundColor: '#FAD465',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   avatarCore: {
     width: '100%',
@@ -513,7 +472,7 @@ const styles: Record<string, React.CSSProperties> = {
     position: 'absolute',
     right: 0,
     top: 'calc(100% + 8px)',
-    width: '260px',
+    width: 'min(260px, calc(100vw - 24px))',
     backgroundColor: '#FFFFFF',
     borderRadius: '12px',
     boxShadow: '0 12px 28px rgba(1, 31, 57, 0.15), 0 2px 6px rgba(0, 0, 0, 0.05)',
@@ -531,12 +490,13 @@ const styles: Record<string, React.CSSProperties> = {
     color: '#06294D',
   },
   dropdownMemberNumber: {
-    margin: '2px 0 6px',
+    margin: '2px 0 0',
     fontSize: '11px',
     color: '#718096',
   },
   chapterBadge: {
     display: 'inline-block',
+    marginTop: '6px',
     fontSize: '10px',
     fontWeight: 600,
     padding: '2px 8px',

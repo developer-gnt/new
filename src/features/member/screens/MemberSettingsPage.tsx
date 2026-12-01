@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Pencil } from 'lucide-react';
 import { useAuth, executeSignOut } from '@/features/auth/store/authStore';
 import { useCurrentMember } from '../store/memberStore';
 import { authService } from '@/features/auth/services/authService';
+import { getValidAvatarUrl, readAndCompressAvatarFile } from '@/utils/avatar';
 
 export const MemberSettingsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -14,6 +15,13 @@ export const MemberSettingsPage: React.FC = () => {
   const effectiveEmail = user?.email || member.email || 'member@hrsjm.org';
   const effectivePhone =
     user?.mobile_number || (user as any)?.phone || member.phone || '9888880002';
+  const validAvatarUrl =
+    getValidAvatarUrl(member.avatarUrl) || getValidAvatarUrl(user?.avatar);
+
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const imgError = Boolean(validAvatarUrl && failedAvatarUrl === validAvatarUrl);
 
   // Initials for avatar
   const initials =
@@ -132,6 +140,31 @@ export const MemberSettingsPage: React.FC = () => {
     }
   };
 
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setProfileError(null);
+    setProfileSuccess(null);
+    setUploadingAvatar(true);
+    try {
+      const compressed = await readAndCompressAvatarFile(file);
+      const ok = await updateProfile({ avatar: compressed });
+      if (ok) {
+        setFailedAvatarUrl(null);
+        setProfileSuccess('Profile photo updated successfully.');
+        setTimeout(() => setProfileSuccess(null), 4000);
+      } else {
+        setProfileError('Failed to update profile photo.');
+      }
+    } catch (err: any) {
+      setProfileError(err?.message || 'Could not process selected image.');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
   const handleConfirmLogout = async () => {
     setIsLogoutModalOpen(false);
     await executeSignOut(navigate);
@@ -148,8 +181,36 @@ export const MemberSettingsPage: React.FC = () => {
 
       {/* 2. Top Identity Card */}
       <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex items-center gap-4">
-        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#EDF4FB] text-[#0C2340] font-bold text-lg sm:text-xl flex items-center justify-center shrink-0 border border-blue-100">
-          {initials}
+        <div className="relative shrink-0">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#EDF4FB] text-[#0C2340] font-bold text-lg sm:text-xl flex items-center justify-center overflow-hidden border border-blue-100">
+            {validAvatarUrl && !imgError ? (
+              <img
+                src={validAvatarUrl}
+                alt={effectiveName}
+                onError={() => setFailedAvatarUrl(validAvatarUrl)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              initials
+            )}
+          </div>
+          <input
+            ref={avatarInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleAvatarChange}
+            className="hidden"
+          />
+          <button
+            type="button"
+            disabled={uploadingAvatar}
+            onClick={() => avatarInputRef.current?.click()}
+            className="w-5 h-5 rounded-full bg-[#0C2340] border-2 border-white text-white flex items-center justify-center absolute -bottom-0.5 -right-0.5 cursor-pointer shadow-xs disabled:opacity-60"
+            title="Change profile photo"
+            aria-label="Change profile photo"
+          >
+            <Pencil size={10} />
+          </button>
         </div>
         <div className="flex-1 min-w-0">
           <h2 className="text-base sm:text-lg font-bold text-[#0C2340] truncate">

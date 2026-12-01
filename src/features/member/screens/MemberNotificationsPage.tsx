@@ -234,12 +234,13 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: '24px',
     boxShadow: '0 6px 20px rgba(1, 31, 57, 0.15)',
   },
   heroLeft: {
     flex: 1,
-    minWidth: '320px',
+    minWidth: 0,
   },
   heroBadge: {
     display: 'inline-block',

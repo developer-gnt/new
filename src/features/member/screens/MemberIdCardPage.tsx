@@ -1,5 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import React, { useState, useRef } from 'react';
 import {
   User,
   Mail,
@@ -20,77 +19,25 @@ import {
 } from 'lucide-react';
 import { useCurrentMember } from '../store/memberStore';
 import { useAuth } from '@/features/auth/store/authStore';
-import { getInitials, getValidAvatarUrl } from '@/utils/avatar';
+import { getValidAvatarUrl, readAndCompressAvatarFile } from '@/utils/avatar';
 import { MemberFlipCard } from '../components/MemberFlipCard';
 import {
   downloadMemberCardPdf,
   printMemberCardHtml,
 } from '../utils/memberDocumentGenerator';
 
-const MAX_AVATAR_BYTES = 10 * 1024 * 1024;
-const MAX_AVATAR_DIM = 360;
-
-/** Downscale and JPEG-compress an uploaded image so it stores cleanly as a profile avatar. */
-const processAvatarFile = (file: File): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Could not read the selected file.'));
-    reader.onload = () => {
-      const rawDataUrl = typeof reader.result === 'string' ? reader.result : '';
-      if (!rawDataUrl) {
-        reject(new Error('Selected image appears to be empty.'));
-        return;
-      }
-
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(1, MAX_AVATAR_DIM / Math.max(img.width, img.height));
-        const width = Math.max(1, Math.round(img.width * scale));
-        const height = Math.max(1, Math.round(img.height * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(rawDataUrl);
-          return;
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', 0.85));
-      };
-      img.onerror = () => reject(new Error('Invalid or unsupported image file.'));
-      img.src = rawDataUrl;
-    };
-    reader.readAsDataURL(file);
-  });
-
 export const MemberIdCardPage: React.FC = () => {
-  const location = useLocation();
   const { member, updateProfile } = useCurrentMember();
   const { user } = useAuth();
 
-  useEffect(() => {
-    const shouldScrollToIdCard =
-      location.hash === '#id-card' ||
-      Boolean((location.state as { scrollToIdCard?: unknown } | null)?.scrollToIdCard);
-
-    if (!shouldScrollToIdCard) return;
-
-    const timer = window.setTimeout(() => {
-      document
-        .getElementById('member-id-card-section')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 60);
-
-    return () => window.clearTimeout(timer);
-  }, [location.hash, location.state]);
-
   const [isEditPersonalOpen, setIsEditPersonalOpen] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
-  const [isSavingPersonal, setIsSavingPersonal] = useState(false);
-  const [avatarError, setAvatarError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [savingPersonal, setSavingPersonal] = useState(false);
+
+  const directAvatarInputRef = useRef<HTMLInputElement>(null);
+  const modalAvatarInputRef = useRef<HTMLInputElement>(null);
 
   // Form states
   const effectiveName = user?.full_name || member.fullName || 'SAHIL Test Member';
@@ -98,26 +45,21 @@ export const MemberIdCardPage: React.FC = () => {
   const effectivePhone =
     user?.mobile_number || (user as any)?.phone || member.phone || '9888880002';
   const effectiveDob =
-    member.dob || (user as any)?.date_of_birth || (user as any)?.dob || 'Not provided';
+    (user as any)?.date_of_birth || (user as any)?.dob || member.dob || 'Not provided';
   const effectiveId =
     (user as any)?.member_id || member.membershipNumber || 'HRSJM-47611';
+  const currentAvatarUrl =
+    getValidAvatarUrl(member.avatarUrl) || getValidAvatarUrl(user?.avatar);
   const effectiveAvatar =
-    member.avatarUrl !== undefined
-      ? getValidAvatarUrl(member.avatarUrl)
-      : getValidAvatarUrl(user?.avatar ?? user?.avatar_url);
+    currentAvatarUrl ||
+    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=300';
 
-  const [formData, setFormData] = useState<{
-    fullName: string;
-    email: string;
-    phone: string;
-    dob: string;
-    avatar: string | null;
-  }>({
+  const [formData, setFormData] = useState({
     fullName: effectiveName,
     email: effectiveEmail,
     phone: effectivePhone,
     dob: effectiveDob === 'Not provided' ? '' : effectiveDob,
-    avatar: effectiveAvatar,
+    avatar: currentAvatarUrl as string | null,
   });
 
   const [passwords, setPasswords] = useState({
@@ -131,44 +73,50 @@ export const MemberIdCardPage: React.FC = () => {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const openEditPersonalModal = () => {
+  const handleOpenEditPersonal = () => {
     setFormData({
       fullName: effectiveName,
       email: effectiveEmail,
       phone: effectivePhone,
       dob: effectiveDob === 'Not provided' ? '' : effectiveDob,
-      avatar: effectiveAvatar,
+      avatar: currentAvatarUrl,
     });
-    setAvatarError(null);
     setIsEditPersonalOpen(true);
   };
 
-  const handleAvatarFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleDirectAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setAvatarError('Please select a valid image file (PNG, JPG, or WebP).');
-      return;
-    }
-    if (file.size > MAX_AVATAR_BYTES) {
-      setAvatarError('Image size must be 10 MB or smaller.');
-      return;
-    }
-
+    setUploadingAvatar(true);
     try {
-      setAvatarError(null);
-      const dataUrl = await processAvatarFile(file);
-      setFormData((prev) => ({ ...prev, avatar: dataUrl }));
-    } catch (err) {
-      setAvatarError(err instanceof Error ? err.message : 'Unable to process image.');
+      const compressed = await readAndCompressAvatarFile(file);
+      const ok = await updateProfile({ avatar: compressed });
+      if (ok) {
+        setFormData((prev) => ({ ...prev, avatar: compressed }));
+        showToast('Profile photo updated successfully.');
+      } else {
+        showToast('Failed to update profile photo.');
+      }
+    } catch (err: any) {
+      showToast(err?.message || 'Could not process selected image.');
+    } finally {
+      setUploadingAvatar(false);
     }
   };
 
-  const handleRemoveAvatar = () => {
-    setAvatarError(null);
-    setFormData((prev) => ({ ...prev, avatar: null }));
+  const handleModalAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    try {
+      const compressed = await readAndCompressAvatarFile(file);
+      setFormData((prev) => ({ ...prev, avatar: compressed }));
+    } catch (err: any) {
+      showToast(err?.message || 'Could not process selected image.');
+    }
   };
 
   const handleSavePersonal = async (e: React.FormEvent) => {
@@ -178,23 +126,19 @@ export const MemberIdCardPage: React.FC = () => {
       showToast('Phone number must be exactly 10 digits.');
       return;
     }
-    setIsSavingPersonal(true);
+    setSavingPersonal(true);
     try {
-      const ok = await updateProfile({
+      await updateProfile({
         full_name: formData.fullName.trim(),
         email: formData.email.trim(),
         phone: cleanPhone,
+        dob: formData.dob || null,
         avatar: formData.avatar,
-        dob: formData.dob.trim() || null,
       });
-      if (ok) {
-        setIsEditPersonalOpen(false);
-        showToast('Personal information updated successfully.');
-      } else {
-        showToast('Could not save profile changes. Please try again.');
-      }
+      setIsEditPersonalOpen(false);
+      showToast('Personal information updated successfully.');
     } finally {
-      setIsSavingPersonal(false);
+      setSavingPersonal(false);
     }
   };
 
@@ -232,24 +176,27 @@ export const MemberIdCardPage: React.FC = () => {
       {/* 2. Top Identity Summary Card */}
       <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex items-center gap-4">
         <div className="relative shrink-0">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-white shadow-xs bg-[#0C2340] flex items-center justify-center">
-            {effectiveAvatar ? (
-              <img
-                src={effectiveAvatar}
-                alt={effectiveName}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <span className="font-serif font-bold text-lg sm:text-xl text-[#F6B819]">
-                {getInitials(effectiveName)}
-              </span>
-            )}
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-white shadow-xs bg-slate-100">
+            <img
+              src={effectiveAvatar}
+              alt={effectiveName}
+              className="w-full h-full object-cover"
+            />
           </div>
+          <input
+            ref={directAvatarInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleDirectAvatarChange}
+            className="hidden"
+          />
           <button
             type="button"
-            onClick={openEditPersonalModal}
-            className="w-5 h-5 rounded-full bg-[#0C2340] border-2 border-white text-white flex items-center justify-center absolute -bottom-0.5 -right-0.5 cursor-pointer shadow-xs"
-            title="Edit profile photo"
+            disabled={uploadingAvatar}
+            onClick={() => directAvatarInputRef.current?.click()}
+            className="w-5 h-5 rounded-full bg-[#0C2340] border-2 border-white text-white flex items-center justify-center absolute -bottom-0.5 -right-0.5 cursor-pointer shadow-xs disabled:opacity-60"
+            title="Change profile photo"
+            aria-label="Change profile photo"
           >
             <Pencil size={10} />
           </button>
@@ -275,7 +222,7 @@ export const MemberIdCardPage: React.FC = () => {
           </div>
           <button
             type="button"
-            onClick={openEditPersonalModal}
+            onClick={handleOpenEditPersonal}
             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer transition-colors shadow-2xs"
           >
             <Pencil size={12} />
@@ -382,10 +329,7 @@ export const MemberIdCardPage: React.FC = () => {
       </div>
 
       {/* 6. Member ID Card Section */}
-      <div
-        id="member-id-card-section"
-        className="scroll-mt-24 bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-2xs space-y-4"
-      >
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2 text-[#0C2340] font-bold text-sm sm:text-base">
             <IdCard size={18} className="text-[#0C2340]" />
@@ -433,7 +377,7 @@ export const MemberIdCardPage: React.FC = () => {
           onClick={() => setIsEditPersonalOpen(false)}
         >
           <div
-            className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4"
+            className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -450,65 +394,51 @@ export const MemberIdCardPage: React.FC = () => {
             </div>
 
             <form onSubmit={handleSavePersonal} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Profile Picture
-                </label>
-                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-3.5">
-                  <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-xs shrink-0 bg-[#0C2340] flex items-center justify-center">
-                    {formData.avatar ? (
-                      <img
-                        src={formData.avatar}
-                        alt={formData.fullName || 'Profile picture'}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span className="font-serif font-bold text-base text-[#F6B819]">
-                        {getInitials(formData.fullName || effectiveName)}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[11px] font-medium text-slate-500">
-                      {formData.avatar
-                        ? 'Profile photo selected'
-                        : 'No photo uploaded (initials shown)'}
-                    </p>
+              {/* Profile Photo Picker */}
+              <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-[#FAF7F0] border border-slate-200/80">
+                <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-xs bg-slate-200 shrink-0 flex items-center justify-center">
+                  {formData.avatar ? (
+                    <img
+                      src={formData.avatar}
+                      alt={formData.fullName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-sm font-bold text-[#0C2340]">
+                      {(formData.fullName || 'MB').slice(0, 2).toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold text-[#0C2340]">Profile Photo</p>
+                  <div className="flex flex-wrap items-center gap-2 mt-1.5">
                     <input
-                      ref={fileInputRef}
+                      ref={modalAvatarInputRef}
                       type="file"
                       accept="image/*"
-                      onChange={handleAvatarFileChange}
+                      onChange={handleModalAvatarChange}
                       className="hidden"
                     />
-                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                    <button
+                      type="button"
+                      onClick={() => modalAvatarInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0C2340] text-white text-[11px] font-semibold hover:bg-[#123A66] cursor-pointer transition-colors"
+                    >
+                      <Camera size={12} />
+                      <span>Change Photo</span>
+                    </button>
+                    {formData.avatar && (
                       <button
                         type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0C2340] hover:bg-[#091c34] text-white text-xs font-semibold cursor-pointer transition-colors"
+                        onClick={() => setFormData({ ...formData, avatar: null })}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 text-[11px] font-semibold hover:bg-rose-50 cursor-pointer transition-colors"
                       >
-                        <Camera size={13} />
-                        <span>{formData.avatar ? 'Change Photo' : 'Add Photo'}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleRemoveAvatar}
-                        disabled={!formData.avatar}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-red-50"
-                      >
-                        <Trash2 size={13} />
+                        <Trash2 size={12} />
                         <span>Remove</span>
                       </button>
-                    </div>
+                    )}
                   </div>
                 </div>
-                {avatarError && (
-                  <p className="mt-1 text-[11px] font-medium text-red-600">
-                    {avatarError}
-                  </p>
-                )}
               </div>
 
               <div>
@@ -581,10 +511,10 @@ export const MemberIdCardPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={isSavingPersonal}
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-[#F6B819] hover:bg-[#e5aa14] text-[#0C2340] cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
+                  disabled={savingPersonal}
+                  className="px-5 py-2 rounded-xl text-xs font-bold bg-[#F6B819] hover:bg-[#e5aa14] text-[#0C2340] cursor-pointer shadow-xs disabled:opacity-60"
                 >
-                  {isSavingPersonal ? 'Saving...' : 'Save Changes'}
+                  {savingPersonal ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
             </form>

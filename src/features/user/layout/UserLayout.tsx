@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { UserHeader } from './UserHeader';
 import { UserSidebar } from './UserSidebar';
-import { UserBottomNav } from './UserBottomNav';
 import { AppErrorBoundary } from '../../../components/common/AppErrorBoundary';
 
 export const UserLayout: React.FC = () => {
@@ -17,6 +16,8 @@ export const UserLayout: React.FC = () => {
         setCollapsed(true);
       } else {
         setCollapsed(false);
+      }
+      if (window.innerWidth > 1024) {
         setMobileOpen(false);
       }
     };
@@ -46,7 +47,7 @@ export const UserLayout: React.FC = () => {
       {/* Main Content Area (Dynamically margins away from fixed sidebar) */}
       <div
         className={`flex-1 flex flex-col min-w-0 min-h-screen transition-[margin] duration-300 ease-in-out ${
-          collapsed ? 'lg:ml-[74px]' : 'lg:ml-[268px]'
+          collapsed ? 'min-[1025px]:ml-[74px]' : 'min-[1025px]:ml-[268px]'
         }`}
       >
         {/* Top Header with Hamburger Toggle */}
@@ -56,15 +57,12 @@ export const UserLayout: React.FC = () => {
         />
 
         {/* Dynamic Page Outlet with Error Boundary */}
-        <main className="flex-1 pb-16 md:pb-8">
+        <main className="flex-1 min-w-0 overflow-x-hidden pb-8">
           <AppErrorBoundary key={location.pathname}>
             <Outlet key={location.pathname} />
           </AppErrorBoundary>
         </main>
       </div>
-
-      {/* Mobile Bottom Navigation Bar (Preserved for < 768px viewports) */}
-      <UserBottomNav />
     </div>
   );
 };

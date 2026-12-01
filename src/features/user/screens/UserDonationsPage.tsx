@@ -135,7 +135,13 @@ export const UserDonationsPage: React.FC<UserDonationsPageProps> = ({ isMember =
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div
+      className={
+        isMember
+          ? 'w-full min-w-0 space-y-6 box-border'
+          : 'w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 min-w-0 box-border'
+      }
+    >
       {/* 1. Hero Banner: Exact 1:1 match to APK (image of girl in sunlight) */}
       <div className="relative rounded-3xl overflow-hidden min-h-[220px] sm:min-h-[280px] flex flex-col justify-end p-6 sm:p-10 shadow-lg bg-[#06294D]">
         <img

@@ -376,14 +376,14 @@ export const UserMembershipPage: React.FC = () => {
         </div>
 
         {/* Tab Toggle */}
-        <div className="w-full md:w-auto grid grid-cols-2 md:inline-flex items-center bg-white/10 p-1 rounded-2xl border border-white/20 shrink-0 gap-1">
+        <div className="flex items-center bg-white/10 p-1 rounded-2xl border border-white/20 w-full md:w-auto shrink-0">
           <button
             type="button"
             onClick={() => {
               setActiveTab('categories');
               setViewMode('categories');
             }}
-            className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
+            className={`flex-1 md:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center ${
               activeTab === 'categories' ? 'bg-[#E9B82E] text-[#011F39] shadow-xs' : 'text-slate-200 hover:text-white'
             }`}
           >
@@ -392,7 +392,7 @@ export const UserMembershipPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('status')}
-            className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
+            className={`flex-1 md:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center ${
               activeTab === 'status' ? 'bg-[#E9B82E] text-[#011F39] shadow-xs' : 'text-slate-200 hover:text-white'
             }`}
           >
@@ -798,83 +798,66 @@ export const UserMembershipPage: React.FC = () => {
         /* 3-Step Verification Wizard */
         <div className="space-y-6">
           {/* Stepper Header Bar */}
-          <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+          <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4">
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setViewMode('categories')}
-                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
               >
                 ← Back
               </button>
-              <div>
+              <div className="min-w-0 flex-1">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
                   Applying For Official Post
                 </span>
-                <span className="text-sm font-black text-[#06294D]">
+                <span className="text-xs sm:text-sm font-black text-[#06294D] leading-snug block">
                   {selectedPost.postName} ({selectedPost.fee} • {selectedPost.validity})
                 </span>
               </div>
             </div>
 
             {/* Stepper Indicators */}
-            <div className="flex items-center gap-1.5 sm:gap-3 overflow-x-auto scrollbar-none pb-0.5 w-full md:w-auto">
-              <button
-                type="button"
-                onClick={() => setCurrentStep(1)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                  currentStep === 1
-                    ? 'bg-[#06294D] text-[#FAD465] border-[#06294D] shadow-xs'
-                    : currentStep > 1
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
-                    : 'bg-slate-50 text-slate-400 border-slate-200'
-                }`}
-              >
-                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
-                  1
-                </span>
-                <span>Personal</span>
-              </button>
-
-              <span className="text-slate-300">→</span>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setCurrentStep(2);
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                  currentStep === 2
-                    ? 'bg-[#06294D] text-[#FAD465] border-[#06294D] shadow-xs'
-                    : currentStep > 2
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
-                    : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
-                  2
-                </span>
-                <span>Address &amp; ID</span>
-              </button>
-
-              <span className="text-slate-300">→</span>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setCurrentStep(3);
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                  currentStep === 3
-                    ? 'bg-[#06294D] text-[#FAD465] border-[#06294D] shadow-xs'
-                    : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
-                  3
-                </span>
-                <span>Fee &amp; Docs</span>
-              </button>
+            <div className="flex flex-wrap items-center gap-1 sm:gap-2.5 shrink-0">
+              {(
+                [
+                  { step: 1, label: 'Personal' },
+                  { step: 2, label: 'Address & ID' },
+                  { step: 3, label: 'Fee & Docs' },
+                ] as const
+              ).map((item, idx) => {
+                const isActive = currentStep === item.step;
+                const isCompleted = currentStep > item.step;
+                return (
+                  <React.Fragment key={item.step}>
+                    {idx > 0 && <span className="text-slate-300 text-xs shrink-0">→</span>}
+                    <button
+                      type="button"
+                      onClick={() => setCurrentStep(item.step)}
+                      className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-[#06294D] text-[#FAD465] border-[#06294D] shadow-xs'
+                          : isCompleted
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+                          : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      <span
+                        className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] shrink-0 ${
+                          isActive
+                            ? 'bg-white/20 text-[#FAD465]'
+                            : isCompleted
+                            ? 'bg-emerald-200/70 text-emerald-900'
+                            : 'bg-slate-200/70 text-slate-600'
+                        }`}
+                      >
+                        {item.step}
+                      </span>
+                      <span>{item.label}</span>
+                    </button>
+                  </React.Fragment>
+                );
+              })}
             </div>
           </div>
 
@@ -927,55 +910,32 @@ export const UserMembershipPage: React.FC = () => {
         <div className="space-y-6">
           {/* Category Filter Pills */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-1">
-            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1 text-xs w-full sm:w-auto">
-              <span className="text-slate-400 font-bold uppercase text-[10px] tracking-wider mr-0.5 flex items-center gap-1 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 text-xs min-w-0">
+              <span className="text-slate-400 font-bold uppercase text-[10px] tracking-wider mr-0.5 inline-flex items-center gap-1 shrink-0">
                 <Filter size={12} />
                 Filter:
               </span>
-              <button
-                type="button"
-                onClick={() => setCategoryFilter('all')}
-                className={`px-3.5 py-2 rounded-xl font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  categoryFilter === 'all'
-                    ? 'bg-[#06294D] text-[#FAD465] shadow-xs'
-                    : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                All Posts ({ALL_MEMBERSHIP_POSTS.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setCategoryFilter('district_state')}
-                className={`px-3.5 py-2 rounded-xl font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  categoryFilter === 'district_state'
-                    ? 'bg-[#06294D] text-[#FAD465] shadow-xs'
-                    : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                District &amp; State ({DISTRICT_STATE_POSTS.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setCategoryFilter('letter_pad')}
-                className={`px-3.5 py-2 rounded-xl font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  categoryFilter === 'letter_pad'
-                    ? 'bg-[#06294D] text-[#FAD465] shadow-xs'
-                    : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                Letter Pad ({LETTER_PAD_POSTS.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setCategoryFilter('national')}
-                className={`px-3.5 py-2 rounded-xl font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  categoryFilter === 'national'
-                    ? 'bg-[#06294D] text-[#FAD465] shadow-xs'
-                    : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                National Council ({NATIONAL_LEVEL_POSTS.length})
-              </button>
+              {(
+                [
+                  { key: 'all', label: `All Posts (${ALL_MEMBERSHIP_POSTS.length})` },
+                  { key: 'district_state', label: `District & State (${DISTRICT_STATE_POSTS.length})` },
+                  { key: 'letter_pad', label: `Letter Pad (${LETTER_PAD_POSTS.length})` },
+                  { key: 'national', label: `National Council (${NATIONAL_LEVEL_POSTS.length})` },
+                ] as const
+              ).map(option => (
+                <button
+                  key={option.key}
+                  type="button"
+                  onClick={() => setCategoryFilter(option.key)}
+                  className={`px-3 py-1.5 rounded-xl font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    categoryFilter === option.key
+                      ? 'bg-[#06294D] text-[#FAD465] shadow-xs'
+                      : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
 
             <span className="text-xs text-slate-500 font-medium shrink-0">
