@@ -92,13 +92,18 @@ export const AddDonationModal: React.FC<AddDonationModalProps> = ({
       });
       handleReset();
       onClose();
-    } catch {
-      // parent handles error toast
+    } catch (err: any) {
+      setErrors({ form: err?.message || 'Failed to record donation. Please check your network and try again.' });
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-fadeIn">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-fadeIn"
+    >
       <div className="w-full max-w-lg rounded-xl bg-white shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 bg-[#011F39] px-6 py-4 text-white shrink-0">
@@ -123,12 +128,17 @@ export const AddDonationModal: React.FC<AddDonationModalProps> = ({
 
         {/* Scrollable Form */}
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4">
-          {Object.keys(errors).length > 0 && (
+          {errors.form ? (
+            <div className="flex items-center gap-2 rounded-lg bg-red-50 p-3 text-xs text-red-700 border border-red-200">
+              <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
+              <span>{errors.form}</span>
+            </div>
+          ) : Object.keys(errors).length > 0 ? (
             <div className="flex items-center gap-2 rounded-lg bg-red-50 p-3 text-xs text-red-700 border border-red-200">
               <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
               <span>Please resolve highlighted errors below before saving.</span>
             </div>
-          )}
+          ) : null}
 
           {/* Donor Name */}
           <div>

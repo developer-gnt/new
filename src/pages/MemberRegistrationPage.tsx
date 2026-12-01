@@ -165,7 +165,6 @@ export const MemberRegistrationPage: React.FC = () => {
   const identityUploadId = useId();
   const addressUploadId = useId();
   const qualificationUploadId = useId();
-  const photoUploadId = useId();
 
   // Scroll to top on step change
   useEffect(() => {
@@ -458,14 +457,6 @@ export const MemberRegistrationPage: React.FC = () => {
   // ════════════════════════════════════════
   const validateStep3 = (): boolean => {
     const errors: Record<string, string> = {};
-
-    // 1 and 2 are strictly mandatory as required
-    if (!documents.identityProof) {
-      errors.identity = 'Aadhaar Card / Identity Proof (1) is required';
-    }
-    if (!documents.addressProof) {
-      errors.address = 'Address Proof (2) is required';
-    }
 
     if (!agreeTerms) {
       errors.terms = 'Please accept the Terms & Conditions of HRSJM';
@@ -1831,15 +1822,15 @@ export const MemberRegistrationPage: React.FC = () => {
                 </p>
               </div>
 
-              {/* 4 Document Upload Cards in Responsive 2-Col Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* 1. Aadhaar Card (Required Identity Proof) */}
-                <div className={`p-4 rounded-2xl border transition ${documents.identityProof ? 'bg-emerald-50/40 border-emerald-200' : documentErrors.identity ? 'bg-rose-50/30 border-rose-200' : 'bg-slate-50 border-slate-200'}`}>
+              {/* 3 Document Upload Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* 1. Aadhaar Card (Identity Proof) */}
+                <div className={`p-4 rounded-2xl border transition ${documents.identityProof ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50 border-slate-200'}`}>
                   <div className="flex items-center justify-between mb-1">
                     <div className="flex items-center gap-2">
                       <FileCheck size={18} className={documents.identityProof ? 'text-emerald-600' : 'text-slate-400'} />
                       <span className="text-xs font-bold text-[#011F39]">
-                        1. Aadhaar Card <span className="text-rose-500 font-bold text-[10px]">*</span>
+                        1. Aadhaar Card <span className="text-slate-400 font-normal text-[10px]">(Optional)</span>
                       </span>
                     </div>
                     <span className="text-[10px] text-slate-400">Aadhaar Card (UIDAI)</span>
@@ -1867,16 +1858,15 @@ export const MemberRegistrationPage: React.FC = () => {
                       <input id={identityUploadId} type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={e => handleDocumentUpload('identity', 'Aadhaar Card', e)} className="hidden" />
                     </div>
                   )}
-                  {documentErrors.identity && <p className="text-[11px] text-rose-600 mt-1 font-medium">{documentErrors.identity}</p>}
                 </div>
 
                 {/* 2. Address Proof */}
-                <div className={`p-4 rounded-2xl border transition ${documents.addressProof ? 'bg-emerald-50/40 border-emerald-200' : documentErrors.address ? 'bg-rose-50/30 border-rose-200' : 'bg-slate-50 border-slate-200'}`}>
+                <div className={`p-4 rounded-2xl border transition ${documents.addressProof ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50 border-slate-200'}`}>
                   <div className="flex items-center justify-between mb-1">
                     <div className="flex items-center gap-2">
                       <MapPin size={18} className={documents.addressProof ? 'text-emerald-600' : 'text-slate-400'} />
                       <span className="text-xs font-bold text-[#011F39]">
-                        2. Address Proof <span className="text-rose-500 font-bold text-[10px]">*</span>
+                        2. Address Proof <span className="text-slate-400 font-normal text-[10px]">(Optional)</span>
                       </span>
                     </div>
                     <span className="text-[10px] text-slate-400">Electricity Bill, Ration Card, Bank Passbook</span>
@@ -1904,7 +1894,6 @@ export const MemberRegistrationPage: React.FC = () => {
                       <input id={addressUploadId} type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={e => handleDocumentUpload('address', 'Address Proof', e)} className="hidden" />
                     </div>
                   )}
-                  {documentErrors.address && <p className="text-[11px] text-rose-600 mt-1 font-medium">{documentErrors.address}</p>}
                 </div>
 
                 {/* 3. Qualification Proof */}
@@ -1942,45 +1931,6 @@ export const MemberRegistrationPage: React.FC = () => {
                     </div>
                   )}
                   {documentErrors.qualification && <p className="text-[11px] text-rose-600 mt-1 font-medium">{documentErrors.qualification}</p>}
-                </div>
-
-                {/* 4. Applicant Profile Photo (Captured in Step 1) */}
-                <div className={`p-4 rounded-2xl border transition ${personal.profilePhotoUri || documents.photograph ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50 border-slate-200'}`}>
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="flex items-center gap-2">
-                      <User size={18} className={personal.profilePhotoUri || documents.photograph ? 'text-emerald-600' : 'text-slate-400'} />
-                      <span className="text-xs font-bold text-[#011F39]">
-                        4. Profile Photo <span className="text-emerald-600 font-semibold text-[10px]">(From Step 1)</span>
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-slate-400">Passport Size Photograph</span>
-                  </div>
-
-                  {personal.profilePhotoUri || documents.photograph ? (
-                    <div className="flex items-center justify-between bg-white p-2.5 rounded-xl border border-emerald-200 mt-2">
-                      <div className="flex items-center gap-2.5">
-                        <img
-                          src={personal.profilePhotoUri || documents.photograph?.fileUri}
-                          alt="Profile Preview"
-                          className="w-8 h-8 rounded-full object-cover border border-emerald-300"
-                        />
-                        <span className="text-xs font-medium text-emerald-800 truncate max-w-[200px]">
-                          {personal.profilePhotoName || documents.photograph?.fileName || 'applicant_photograph.jpg'}
-                        </span>
-                      </div>
-                      <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                        Added
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="mt-2">
-                      <label htmlFor={photoUploadId} className="w-full py-2 px-3 border border-dashed border-slate-300 rounded-xl text-center block text-xs font-semibold text-slate-600 hover:border-[#011F39] hover:bg-white transition cursor-pointer">
-                        <Upload size={14} className="inline mr-1.5" />
-                        <span>Upload Photograph</span>
-                      </label>
-                      <input id={photoUploadId} type="file" accept="image/*" onChange={e => handleDocumentUpload('photo', 'Passport Photograph', e)} className="hidden" />
-                    </div>
-                  )}
                 </div>
               </div>
 

@@ -426,8 +426,7 @@ export const ExpenseDetailsPage: React.FC = () => {
 const styles: Record<string, React.CSSProperties> = {
   page: {
     width: '100%',
-    maxWidth: '1100px',
-    margin: '0 auto',
+    minWidth: 0,
     padding: '0 0 32px 0',
   },
   topBar: {

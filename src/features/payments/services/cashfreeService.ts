@@ -278,8 +278,42 @@ export const cashfreeService = {
         onClose?.();
       }
     } catch (err) {
-      console.warn('Cashfree native modal launch failed, falling back to simulation modal:', err);
-      this.launchSimulationCheckout(session, onSuccess, onClose);
+      console.warn('Cashfree native modal launch failed, falling back to hosted checkout:', err);
+      this.openHostedCashfreePage(session.payment_session_id, '_blank');
+    }
+  },
+
+  /**
+   * Directly posts to Cashfree authoritative hosted checkout without iframe embedding
+   */
+  openHostedCashfreePage(paymentSessionId: string, target = '_blank'): void {
+    if (typeof document === 'undefined') return;
+    try {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = 'https://api.cashfree.com/pg/view/sessions/checkout';
+      form.target = target;
+
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'payment_session_id';
+      input.value = paymentSessionId;
+      form.appendChild(input);
+
+      const reqInput = document.createElement('input');
+      reqInput.type = 'hidden';
+      reqInput.name = 'x_request_id';
+      reqInput.value = 'x_request_id_form_atom';
+      form.appendChild(reqInput);
+
+      document.body.appendChild(form);
+      form.submit();
+      setTimeout(() => {
+        if (form.parentNode) form.parentNode.removeChild(form);
+      }, 2000);
+    } catch (err) {
+      console.warn('Failed to submit direct Cashfree hosted form:', err);
+      window.open(`https://payments.cashfree.com/order/#${encodeURIComponent(paymentSessionId)}`, target);
     }
   },
 

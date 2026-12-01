@@ -56,10 +56,55 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
   const [stage, setStage] = useState<'details' | 'processing' | 'success' | 'error'>('details');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [verifiedReceipt, setVerifiedReceipt] = useState<PaymentReceiptDetails | null>(null);
+  const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [isVerifying, setIsVerifying] = useState<boolean>(false);
+  const [selectedMethod, setSelectedMethod] = useState<'upi' | 'card' | 'nb'>('upi');
 
   const effectiveAmount = customAmount ? parseFloat(customAmount) || 0 : amount;
   const isDonation = payload.purpose === 'donation';
   const effectiveUserId = payload.userId || user?.id;
+
+  const handleManualVerification = async () => {
+    if (!activeOrderId) return;
+    const cleanDigits = donorMobile.replace(/\D/g, '').slice(-10);
+    setIsVerifying(true);
+    setErrorMessage(null);
+    try {
+      const verifyRes = await cashfreeService.verifyOrder(activeOrderId);
+      if (verifyRes.status === 'SUCCESS' || verifyRes.verified) {
+        const receiptDetails: PaymentReceiptDetails = {
+          receiptNumber: verifyRes.receipt_number || `RCP-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+          orderId: activeOrderId,
+          transactionId: verifyRes.transaction_id || `CF-${Date.now().toString().slice(-8)}`,
+          amount: effectiveAmount,
+          purpose: payload.purpose,
+          purposeTitle: payload.title,
+          donorName: donorName.trim(),
+          donorMobile: cleanDigits,
+          donorEmail: donorEmail.trim(),
+          panNumber: panNumber.trim().toUpperCase() || undefined,
+          userId: effectiveUserId,
+          applicationId: payload.applicationId,
+          membershipNumber: verifyRes.membership?.membership_number,
+          paymentMethod: verifyRes.payment_method || 'CASHFREE',
+          paidAt: verifyRes.paid_at || new Date().toISOString(),
+          is80GEligible: isDonation,
+          status: 'SUCCESS',
+        };
+
+        setVerifiedReceipt(receiptDetails);
+        setStage('success');
+        onSuccess?.(receiptDetails);
+      } else {
+        setErrorMessage(verifyRes.message || 'Payment is awaiting bank authorization. Please complete the transaction in Cashfree and verify again.');
+      }
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Unable to check verification status right now.');
+    } finally {
+      setIsVerifying(false);
+    }
+  };
 
   const handleLaunchPayment = async () => {
     if (effectiveAmount < 10) {
@@ -104,6 +149,9 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
           membershipType: payload.title,
         });
       }
+
+      setActiveOrderId(session.order_id);
+      setActiveSessionId(session.payment_session_id);
 
       await cashfreeService.launchCashfreeCheckout(
         session,
@@ -310,6 +358,80 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
                 </div>
               </div>
 
+              {/* Connected Payment Gateways (Interactive Selector) */}
+              <div className="p-3.5 rounded-2xl bg-[#FAF7F0] border border-[#DCE4EC] space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-[#06294D] uppercase tracking-wider block">
+                    Select Payment Method
+                  </span>
+                  <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    Instant Gateway
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 text-center text-[11px] font-semibold">
+                  {/* UPI / QR Option */}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMethod('upi')}
+                    className={`relative p-2.5 rounded-xl border transition-all cursor-pointer flex flex-col items-center justify-center gap-1 select-none text-left ${
+                      selectedMethod === 'upi'
+                        ? 'bg-[#06294D] text-white border-[#06294D] shadow-md ring-2 ring-[#FAD465]'
+                        : 'bg-white border-slate-200 text-[#0B2F52] hover:border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    {selectedMethod === 'upi' && (
+                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FAD465]" />
+                    )}
+                    <span className="text-lg">⚡</span>
+                    <span className="font-bold text-[11px] leading-tight">UPI / QR</span>
+                    <span className={`text-[9.5px] leading-tight ${selectedMethod === 'upi' ? 'text-slate-300' : 'text-slate-500'}`}>
+                      GPay, PhonePe
+                    </span>
+                  </button>
+
+                  {/* Cards Option */}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMethod('card')}
+                    className={`relative p-2.5 rounded-xl border transition-all cursor-pointer flex flex-col items-center justify-center gap-1 select-none text-left ${
+                      selectedMethod === 'card'
+                        ? 'bg-[#06294D] text-white border-[#06294D] shadow-md ring-2 ring-[#FAD465]'
+                        : 'bg-white border-slate-200 text-[#0B2F52] hover:border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    {selectedMethod === 'card' && (
+                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FAD465]" />
+                    )}
+                    <span className="text-lg">💳</span>
+                    <span className="font-bold text-[11px] leading-tight">Cards</span>
+                    <span className={`text-[9.5px] leading-tight ${selectedMethod === 'card' ? 'text-slate-300' : 'text-slate-500'}`}>
+                      Visa, RuPay, MC
+                    </span>
+                  </button>
+
+                  {/* Net Banking Option */}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMethod('nb')}
+                    className={`relative p-2.5 rounded-xl border transition-all cursor-pointer flex flex-col items-center justify-center gap-1 select-none text-left ${
+                      selectedMethod === 'nb'
+                        ? 'bg-[#06294D] text-white border-[#06294D] shadow-md ring-2 ring-[#FAD465]'
+                        : 'bg-white border-slate-200 text-[#0B2F52] hover:border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    {selectedMethod === 'nb' && (
+                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FAD465]" />
+                    )}
+                    <span className="text-lg">🏛️</span>
+                    <span className="font-bold text-[11px] leading-tight">Net Banking</span>
+                    <span className={`text-[9.5px] leading-tight ${selectedMethod === 'nb' ? 'text-slate-300' : 'text-slate-500'}`}>
+                      SBI, HDFC &amp; 50+
+                    </span>
+                  </button>
+                </div>
+              </div>
+
               {/* Attribution Callout */}
               <div className="p-3.5 rounded-2xl bg-[#EDF2F7] border border-[#DBE5EE] text-xs text-[#34516D] flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -335,20 +457,68 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
                 className="w-full py-3.5 px-4 rounded-xl bg-[#FAD465] hover:bg-[#E9B82E] text-[#011F39] text-sm font-extrabold shadow-md hover:shadow-lg transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
               >
                 <Lock size={15} />
-                <span>Pay ₹{effectiveAmount.toLocaleString('en-IN')} with Cashfree Gateway</span>
+                <span>
+                  Proceed to Pay ₹{effectiveAmount.toLocaleString('en-IN')} via{' '}
+                  {selectedMethod === 'upi' ? 'UPI / QR' : selectedMethod === 'card' ? 'Debit/Credit Card' : 'Net Banking'}
+                </span>
               </button>
             </div>
           )}
 
           {/* Stage 2: Processing / Waiting for Cashfree */}
           {stage === 'processing' && (
-            <div className="py-12 text-center space-y-4">
-              <div className="w-16 h-16 rounded-full border-4 border-[#FAD465] border-t-transparent animate-spin mx-auto" />
+            <div className="py-8 text-center space-y-4 animate-in fade-in">
+              <div className="w-16 h-16 rounded-full border-4 border-[#FAD465] border-t-[#06294D] animate-spin mx-auto" />
               <div>
-                <h3 className="text-base font-bold font-serif text-[#06294D]">Connecting to Cashfree Gateway...</h3>
+                <h3 className="text-base font-bold font-serif text-[#06294D]">
+                  Cashfree Payment Gateway Active
+                </h3>
                 <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                  Authorizing transaction order for ₹{effectiveAmount.toLocaleString('en-IN')}. The secure checkout overlay is opening.
+                  Payment session initialized for ₹{effectiveAmount.toLocaleString('en-IN')}. Complete your payment via UPI, Card, or Net Banking in the Cashfree checkout window.
                 </p>
+              </div>
+
+              {activeOrderId && (
+                <div className="p-2.5 bg-[#FAF7F0] border border-[#DCE4EC] rounded-xl text-xs inline-block mx-auto max-w-sm">
+                  <span className="text-slate-500 text-[11px]">Cashfree Order ID: </span>
+                  <code className="font-mono font-bold text-[#06294D] text-[11.5px]">{activeOrderId}</code>
+                </div>
+              )}
+
+              {errorMessage && (
+                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 max-w-sm mx-auto">
+                  {errorMessage}
+                </div>
+              )}
+
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2 max-w-sm mx-auto">
+                <button
+                  type="button"
+                  onClick={handleManualVerification}
+                  disabled={isVerifying}
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#06294D] hover:bg-[#011F39] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
+                >
+                  <ShieldCheck size={14} />
+                  <span>{isVerifying ? 'Checking with Bank...' : 'Verify Payment Status'}</span>
+                </button>
+
+                {activeSessionId && (
+                  <button
+                    type="button"
+                    onClick={() => cashfreeService.openHostedCashfreePage(activeSessionId)}
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-[#DCE4EC] text-[#06294D] hover:bg-slate-50 text-xs font-bold transition cursor-pointer"
+                  >
+                    Re-open Payment Tab
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setStage('details')}
+                  className="w-full sm:w-auto px-3 py-2.5 text-xs text-slate-500 hover:text-slate-700 transition cursor-pointer"
+                >
+                  Cancel
+                </button>
               </div>
             </div>
           )}

@@ -10,13 +10,22 @@ export const RecentApplicationsTable: React.FC = () => {
     applicationsStore.subscribe,
     applicationsStore.getSnapshot
   );
-  const applications = applicationsStore.getAllApplications().slice(0, 5);
 
   useEffect(() => {
-    if (applicationsStore.getAllApplications().length === 0) {
-      applicationsStore.fetchApplications().catch(() => {});
-    }
+    applicationsStore.fetchApplications().catch(() => {});
   }, []);
+
+  const allApplications = applicationsStore.getAllApplications();
+  const pendingApplications = allApplications.filter(
+    (app) =>
+      app.status === 'submitted' ||
+      app.status === 'under_review' ||
+      (app.status as string) === 'pending'
+  );
+  const applications = (pendingApplications.length > 0 ? pendingApplications : allApplications)
+    .slice()
+    .sort((a, b) => new Date(b.submittedDate || 0).getTime() - new Date(a.submittedDate || 0).getTime())
+    .slice(0, 5);
 
   const getStatusBadge = (status: string) => {
     switch (status?.toLowerCase()) {
@@ -73,15 +82,31 @@ export const RecentApplicationsTable: React.FC = () => {
                 const badge = getStatusBadge(app.status);
                 return (
                   <tr key={app.id} style={styles.tr}>
-                    <td style={styles.td}>
+                    <td style={{ ...styles.td, whiteSpace: 'nowrap' }}>
                       <span style={styles.applicantName}>{app.applicantName}</span>
                     </td>
-                    <td style={styles.td}>
+                    <td style={{ ...styles.td, whiteSpace: 'nowrap' }}>
                       <span style={styles.codeBadge}>{app.applicationId}</span>
                     </td>
-                    <td style={styles.td}>{app.membershipType}</td>
-                    <td style={styles.td}>{app.submittedAt}</td>
-                    <td style={styles.td}>
+                    <td style={{ ...styles.td, whiteSpace: 'nowrap' }}>
+                      {app.membershipType}
+                    </td>
+                    <td style={{ ...styles.td, whiteSpace: 'nowrap' }}>
+                      {(() => {
+                        const dateStr = app.submittedAt || '';
+                        if (dateStr.includes(',')) {
+                          const [datePart, timePart] = dateStr.split(',');
+                          return (
+                            <div style={{ lineHeight: '1.3' }}>
+                              <span style={{ fontWeight: 500, color: '#1E293B', display: 'block' }}>{datePart.trim()}</span>
+                              <span style={{ fontSize: '11px', color: '#64748B', display: 'block' }}>{timePart.trim()}</span>
+                            </div>
+                          );
+                        }
+                        return <span>{dateStr || '—'}</span>;
+                      })()}
+                    </td>
+                    <td style={{ ...styles.td, whiteSpace: 'nowrap' }}>
                       <span
                         style={{
                           ...styles.statusBadge,
@@ -92,7 +117,7 @@ export const RecentApplicationsTable: React.FC = () => {
                         {badge.label}
                       </span>
                     </td>
-                    <td style={{ ...styles.td, textAlign: 'right' }}>
+                    <td style={{ ...styles.td, textAlign: 'right', whiteSpace: 'nowrap' }}>
                       <button
                         type="button"
                         onClick={() => navigate(`/admin/membership-applications/${app.id}`)}
@@ -183,6 +208,7 @@ const styles: Record<string, React.CSSProperties> = {
     color: '#64748B',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
+    whiteSpace: 'nowrap',
   },
   tr: {
     borderBottom: '1px solid #F1F5F9',
@@ -191,12 +217,16 @@ const styles: Record<string, React.CSSProperties> = {
     padding: '12px',
     fontSize: '13px',
     color: '#1E293B',
+    verticalAlign: 'middle',
   },
   applicantName: {
     fontWeight: 600,
     color: '#06294D',
+    whiteSpace: 'nowrap',
   },
   codeBadge: {
+    display: 'inline-block',
+    whiteSpace: 'nowrap',
     padding: '3px 8px',
     backgroundColor: '#F1F5F9',
     borderRadius: '4px',
@@ -207,6 +237,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   statusBadge: {
     display: 'inline-block',
+    whiteSpace: 'nowrap',
     padding: '3px 10px',
     borderRadius: '9999px',
     fontSize: '11px',
@@ -214,7 +245,7 @@ const styles: Record<string, React.CSSProperties> = {
     textTransform: 'capitalize',
   },
   reviewBtn: {
-    padding: '5px 12px',
+    padding: '5px 14px',
     backgroundColor: '#06294D',
     color: '#FFFFFF',
     border: 'none',
@@ -222,5 +253,6 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '12px',
     fontWeight: 600,
     cursor: 'pointer',
+    whiteSpace: 'nowrap',
   },
 };

@@ -13,10 +13,11 @@ export const AssistanceStatusTabs: React.FC<AssistanceStatusTabsProps> = ({
   stats,
 }) => {
   const tabs: { key: AssistanceTabKey; label: string; count: number }[] = [
-    { key: 'ALL', label: 'All Approved Causes', count: stats.total || 0 },
+    { key: 'ALL', label: 'All Causes', count: stats.total || 0 },
     { key: 'ACTIVE', label: 'Active Fundraising', count: stats.active || 0 },
+    { key: 'UNDER_REVIEW', label: 'Pending Review', count: stats.underReview || 0 },
     { key: 'URGENT', label: 'Urgent Relief', count: stats.urgent || 0 },
-    { key: 'COMPLETED', label: 'Fully Funded / Disbursed', count: stats.completed || 0 },
+    { key: 'COMPLETED', label: 'Fully Funded / Closed', count: stats.completed || 0 },
   ];
 
   return (

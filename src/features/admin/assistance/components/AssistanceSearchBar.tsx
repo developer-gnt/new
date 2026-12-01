@@ -10,7 +10,7 @@ interface AssistanceSearchBarProps {
   selectedUrgency: string;
   onUrgencyChange: (urgency: string) => void;
   onOpenFilterModal: () => void;
-  onAddSeeker: () => void;
+  onAddSeeker?: () => void;
   hasActiveFilters?: boolean;
 }
 
@@ -110,15 +110,17 @@ export const AssistanceSearchBar: React.FC<AssistanceSearchBarProps> = ({
           )}
         </button>
 
-        {/* Create Aid Cause Button */}
-        <button
-          type="button"
-          onClick={onAddSeeker}
-          className="h-10 px-4 text-xs sm:text-[13px] font-bold rounded-xl border border-transparent bg-[#011F39] hover:bg-[#06294D] text-[#FAD465] cursor-pointer shadow-xs hover:shadow transition-all flex items-center justify-center gap-1.5 w-full sm:w-auto shrink-0"
-        >
-          <Plus size={15} color="#FAD465" />
-          <span className="truncate">Create Aid Cause</span>
-        </button>
+        {/* Add Cause Button */}
+        {onAddSeeker && (
+          <button
+            type="button"
+            onClick={onAddSeeker}
+            className="h-10 px-4 text-xs sm:text-[13px] font-bold rounded-xl border border-transparent bg-[#011F39] hover:bg-[#06294D] text-[#FAD465] cursor-pointer shadow-xs hover:shadow transition-all flex items-center justify-center gap-1.5 w-full sm:w-auto shrink-0"
+          >
+            <Plus size={15} color="#FAD465" />
+            <span className="truncate">Create Aid Cause</span>
+          </button>
+        )}
       </div>
     </div>
   );

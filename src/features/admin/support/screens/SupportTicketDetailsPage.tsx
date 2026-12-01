@@ -862,8 +862,8 @@ export const SupportTicketDetailsPage: React.FC = () => {
 
 const styles: Record<string, React.CSSProperties> = {
   container: {
-    maxWidth: '1280px',
-    margin: '0 auto',
+    width: '100%',
+    minWidth: 0,
     paddingBottom: '40px',
   },
   notFoundContainer: {

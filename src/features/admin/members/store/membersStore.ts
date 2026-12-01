@@ -216,6 +216,19 @@ class MembersStore {
   }
 
   private loadPersisted(): Member[] {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        }
+      }
+    } catch {
+      // ignore
+    }
     return [];
   }
 
@@ -298,9 +311,7 @@ class MembersStore {
         const res = await membersService.list({ limit: 100 });
         const items = res?.items || (Array.isArray(res) ? res : []);
         if (Array.isArray(items) && items.length > 0) {
-          mappedMembers = items
-            .map((item: any) => mapBackendMembershipToMember(item, categories))
-            .filter((m) => m.status === 'ACTIVE' || m.status === 'EXPIRING_SOON');
+          mappedMembers = items.map((item: any) => mapBackendMembershipToMember(item, categories));
         }
       } catch (err) {
         console.warn('GET /memberships call failed, trying /users fallback:', err);
@@ -353,12 +364,16 @@ class MembersStore {
         }
       }
 
-      this.members = mappedMembers;
-      this.sortInternal();
-      this.notify();
+      if (mappedMembers.length > 0) {
+        const nonDuplicateLocal = this.members.filter(
+          (local) => local.id.startsWith('mem-') && !mappedMembers.some((m) => m.id === local.id || (local.phone && m.phone === local.phone))
+        );
+        this.members = [...nonDuplicateLocal, ...mappedMembers];
+        this.sortInternal();
+        this.notify();
+      }
     } catch {
-      this.members = [];
-      this.notify();
+      // Keep existing members on network error rather than wiping out
     }
   }
 

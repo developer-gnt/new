@@ -57,6 +57,7 @@ export interface AssistanceRequest {
   urgency?: UrgencyLevel;
   raised_amount?: number;
   donor_count?: number;
+  image_url?: string;
   documents?: AssistanceDocumentItem[];
 }
 
@@ -119,6 +120,7 @@ export interface CreateAssistanceRequestPayload {
   city?: string;
   state?: string;
   urgency?: UrgencyLevel;
+  image_url?: string;
   documents?: AttachedDocumentPayload[];
 }
 

@@ -16,7 +16,6 @@ import { UserConfirmationModal } from '../components/UserConfirmationModal';
 import { UserPasswordResetModal } from '../components/UserPasswordResetModal';
 import { UserFilterModal } from '../components/UserFilterModal';
 import {
-  UserPlus,
   ChevronLeft,
   ChevronRight,
   UserX,
@@ -191,15 +190,6 @@ export const AllUsersDirectoryPage: React.FC = () => {
           >
             <Download size={15} />
             <span>Export CSV</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate('/admin/users/add')}
-            style={styles.addBtn}
-          >
-            <UserPlus size={16} />
-            <span>Add New User</span>
           </button>
         </div>
       </div>
@@ -391,8 +381,6 @@ export const AllUsersDirectoryPage: React.FC = () => {
 const styles: Record<string, React.CSSProperties> = {
   container: {
     width: '100%',
-    maxWidth: '1440px',
-    margin: '0 auto',
     minWidth: 0,
     boxSizing: 'border-box',
   },

@@ -52,10 +52,8 @@ export const SeekerRowCard: React.FC<SeekerRowCardProps> = ({
 
   const raised = Number(request.raised_amount) || 0;
   const requested = Number(request.requested_amount) || 1;
-  const raisedPct =
-    requested > 0
-      ? Math.min(100, Math.max(0, Math.round((raised / requested) * 100)))
-      : 0;
+  const truePct = requested > 0 ? Math.round((raised / requested) * 100) : 0;
+  const progressPct = Math.min(100, Math.max(0, truePct));
 
   const formattedDate = request.created_at
     ? new Date(request.created_at).toLocaleDateString('en-GB', {
@@ -92,24 +90,39 @@ export const SeekerRowCard: React.FC<SeekerRowCardProps> = ({
       {/* Seeker Identity (Avatar, Name, ID, Age/Location) */}
       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '50%',
-              backgroundColor: '#011F39',
-              color: '#FAD465',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '15px',
-              fontWeight: 700,
-              flexShrink: 0,
-              border: '2px solid #E5E7EB',
-            }}
-          >
-            {getInitials(request.full_name)}
-          </div>
+          {request.image_url ? (
+            <img
+              src={request.image_url}
+              alt={request.full_name}
+              style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '50%',
+                objectFit: 'cover',
+                border: '2px solid #E5E7EB',
+                flexShrink: 0,
+              }}
+            />
+          ) : (
+            <div
+              style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '50%',
+                backgroundColor: '#011F39',
+                color: '#FAD465',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '15px',
+                fontWeight: 700,
+                flexShrink: 0,
+                border: '2px solid #E5E7EB',
+              }}
+            >
+              {getInitials(request.full_name)}
+            </div>
+          )}
 
           <div>
             <div
@@ -197,18 +210,18 @@ export const SeekerRowCard: React.FC<SeekerRowCardProps> = ({
         >
           <div
             style={{
-              width: `${raisedPct}%`,
+              width: `${progressPct}%`,
               height: '100%',
               borderRadius: '9999px',
-              backgroundColor: raisedPct >= 100 ? '#059669' : '#011F39',
+              backgroundColor: truePct >= 100 ? '#059669' : '#011F39',
               transition: 'width 0.4s ease',
             }}
           />
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '4px' }}>
-          <span style={{ fontSize: '11px', fontWeight: 600, color: raisedPct >= 100 ? '#059669' : '#4B5563' }}>
-            {raisedPct}% funded
+          <span style={{ fontSize: '11px', fontWeight: 600, color: truePct >= 100 ? '#059669' : '#4B5563' }}>
+            {truePct}% funded
           </span>
           {request.donor_count !== undefined && (
             <span style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '11px', color: '#6B7280' }}>

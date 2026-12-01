@@ -434,8 +434,8 @@ export const CreateExpensePage: React.FC = () => {
 const styles: Record<string, React.CSSProperties> = {
   page: {
     padding: '24px 32px',
-    maxWidth: '1240px',
-    margin: '0 auto',
+    width: '100%',
+    minWidth: 0,
   },
   topBar: {
     display: 'flex',

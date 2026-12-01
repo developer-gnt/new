@@ -70,8 +70,8 @@ class ProfileStore {
     this.notify();
   };
 
-  public changePassword = (input: ChangePasswordInput): { success: boolean; message: string } => {
-    const res = profileService.changePassword(input);
+  public changePassword = async (input: ChangePasswordInput): Promise<{ success: boolean; message: string }> => {
+    const res = await profileService.changePassword(input);
     if (res.success) {
       this.state = {
         ...this.state,
@@ -111,7 +111,7 @@ export function useProfile(): {
   updatePersonalInfo: (input: PersonalInfoInput) => void;
   updateAdminDetails: (input: AdminDetailsInput) => void;
   updateAvatar: (avatar: string | null) => void;
-  changePassword: (input: ChangePasswordInput) => { success: boolean; message: string };
+  changePassword: (input: ChangePasswordInput) => Promise<{ success: boolean; message: string }>;
   consumeStagedMessage: () => string | null;
   stageMessage: (msg: string) => void;
 } {

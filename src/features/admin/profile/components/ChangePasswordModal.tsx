@@ -5,7 +5,7 @@ import type { ChangePasswordInput } from '../types/profile.types';
 interface ChangePasswordModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (data: ChangePasswordInput) => { success: boolean; message: string };
+  onSave: (data: ChangePasswordInput) => Promise<{ success: boolean; message: string }> | { success: boolean; message: string };
 }
 
 export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
@@ -23,10 +23,18 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleClose = () => {
+    if (isSubmitting) return;
+    setErrorMsg(null);
+    setFormData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    onClose();
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
@@ -34,38 +42,50 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
       setErrorMsg('Please provide your current administrator password.');
       return;
     }
-    if (formData.newPassword.length < 6) {
-      setErrorMsg('New password must be at least 6 characters in length.');
+    if (formData.newPassword.length < 8) {
+      setErrorMsg('New password must be at least 8 characters in length.');
       return;
     }
     if (formData.newPassword !== formData.confirmPassword) {
       setErrorMsg('New password and confirm password do not match.');
       return;
     }
+    if (formData.currentPassword === formData.newPassword) {
+      setErrorMsg('New password cannot be identical to your current password.');
+      return;
+    }
 
-    const result = onSave(formData);
-    if (result.success) {
-      onClose();
-    } else {
-      setErrorMsg(result.message);
+    setIsSubmitting(true);
+    try {
+      const result = await onSave(formData);
+      if (result.success) {
+        setFormData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        onClose();
+      } else {
+        setErrorMsg(result.message);
+      }
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'An unexpected error occurred while updating password.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const hasLength = formData.newPassword.length >= 6;
+  const hasLength = formData.newPassword.length >= 8;
   const hasNumberOrSymbol = /[0-9!@#$%^&*]/.test(formData.newPassword);
   const passwordsMatch = Boolean(
     formData.newPassword && formData.newPassword === formData.confirmPassword
   );
 
   return (
-    <div style={styles.overlay} onClick={onClose}>
+    <div style={styles.overlay} onClick={handleClose}>
       <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div style={styles.header}>
           <div style={styles.headerTitleWrap}>
             <KeyRound size={18} color="#06294D" />
             <h3 style={styles.headerTitle}>Change Administrator Password</h3>
           </div>
-          <button type="button" onClick={onClose} style={styles.closeBtn} aria-label="Close">
+          <button type="button" onClick={handleClose} disabled={isSubmitting} style={styles.closeBtn} aria-label="Close">
             <X size={18} color="#64748B" />
           </button>
         </div>
@@ -90,6 +110,8 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                   onChange={(e) => setFormData({ ...formData, currentPassword: e.target.value })}
                   style={styles.input}
                   placeholder="Enter current password"
+                  disabled={isSubmitting}
+                  autoComplete="current-password"
                 />
                 <button
                   type="button"
@@ -111,7 +133,9 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                   value={formData.newPassword}
                   onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })}
                   style={styles.input}
-                  placeholder="At least 6 characters"
+                  placeholder="At least 8 characters"
+                  disabled={isSubmitting}
+                  autoComplete="new-password"
                 />
                 <button
                   type="button"
@@ -134,6 +158,8 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                   onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                   style={styles.input}
                   placeholder="Repeat new password"
+                  disabled={isSubmitting}
+                  autoComplete="new-password"
                 />
                 <button
                   type="button"
@@ -150,7 +176,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
               <div style={styles.ruleItem}>
                 <Check size={13} color={hasLength ? '#059669' : '#94A3B8'} />
                 <span style={{ color: hasLength ? '#059669' : '#64748B', fontWeight: hasLength ? 600 : 400 }}>
-                  Minimum 6 characters
+                  Minimum 8 characters
                 </span>
               </div>
               <div style={styles.ruleItem}>
@@ -169,11 +195,19 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
           </div>
 
           <div style={styles.footer}>
-            <button type="button" onClick={onClose} style={styles.cancelBtn}>
+            <button type="button" onClick={handleClose} disabled={isSubmitting} style={styles.cancelBtn}>
               Cancel
             </button>
-            <button type="submit" style={styles.submitBtn}>
-              Update Password
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              style={{
+                ...styles.submitBtn,
+                opacity: isSubmitting ? 0.7 : 1,
+                cursor: isSubmitting ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {isSubmitting ? 'Updating Password...' : 'Update Password'}
             </button>
           </div>
         </form>

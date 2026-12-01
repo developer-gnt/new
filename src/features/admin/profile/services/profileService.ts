@@ -5,6 +5,8 @@
 
 import type { AdminDetailsInput, AdminProfile, ChangePasswordInput, PersonalInfoInput } from '../types/profile.types';
 import { INITIAL_ADMIN_PROFILE } from '../data/profileFixtures';
+import { apiClient } from '@/api/client';
+import { ENDPOINTS } from '@/api/endpoints';
 
 const PROFILE_STORAGE_KEY = 'hrsjm_admin_profile_data_v1';
 
@@ -98,17 +100,38 @@ export class ProfileService {
     return updated;
   }
 
-  public changePassword(input: ChangePasswordInput): { success: boolean; message: string } {
+  public async changePassword(input: ChangePasswordInput): Promise<{ success: boolean; message: string }> {
     if (!input.currentPassword) {
       return { success: false, message: 'Please enter your current password.' };
     }
-    if (input.newPassword.length < 6) {
-      return { success: false, message: 'New password must be at least 6 characters.' };
+    if (input.newPassword.length < 8) {
+      return { success: false, message: 'New password must be at least 8 characters in length.' };
     }
     if (input.newPassword !== input.confirmPassword) {
       return { success: false, message: 'New password and confirmation do not match.' };
     }
-    return { success: true, message: 'Administrator password updated successfully.' };
+    if (input.currentPassword === input.newPassword) {
+      return { success: false, message: 'New password cannot be identical to your current password.' };
+    }
+
+    try {
+      const res = await apiClient.post<any>(ENDPOINTS.auth.changePassword, {
+        current_password: input.currentPassword,
+        new_password: input.newPassword,
+        confirm_password: input.confirmPassword,
+      });
+
+      const message = (res && typeof res === 'object' && 'message' in res)
+        ? (res as any).message
+        : 'Administrator password updated successfully.';
+      return { success: true, message };
+    } catch (err: any) {
+      const errorMsg =
+        err?.message ||
+        (err?.error && typeof err.error === 'string' ? err.error : null) ||
+        'Failed to update administrator password. Please verify your current password.';
+      return { success: false, message: errorMsg };
+    }
   }
 
   /**

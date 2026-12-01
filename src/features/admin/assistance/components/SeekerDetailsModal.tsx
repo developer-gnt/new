@@ -58,10 +58,8 @@ export const SeekerDetailsModal: React.FC<SeekerDetailsModalProps> = ({
 
   const raised = Number(request.raised_amount) || 0;
   const requested = Number(request.requested_amount) || 1;
-  const raisedPct =
-    requested > 0
-      ? Math.min(100, Math.max(0, Math.round((raised / requested) * 100)))
-      : 0;
+  const truePct = requested > 0 ? Math.round((raised / requested) * 100) : 0;
+  const progressPct = Math.min(100, Math.max(0, truePct));
 
   const urgency = request.urgency || 'NORMAL';
   const urgencyStyle = URGENCY_CONFIG[urgency] || URGENCY_CONFIG.NORMAL;
@@ -146,24 +144,39 @@ export const SeekerDetailsModal: React.FC<SeekerDetailsModalProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div
-              style={{
-                width: '52px',
-                height: '52px',
-                borderRadius: '50%',
-                backgroundColor: '#023158',
-                color: '#FAD465',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '20px',
-                fontWeight: 800,
-                border: '2px solid #FAD465',
-                flexShrink: 0,
-              }}
-            >
-              {request.full_name.charAt(0).toUpperCase()}
-            </div>
+            {request.image_url ? (
+              <img
+                src={request.image_url}
+                alt={request.full_name}
+                style={{
+                  width: '52px',
+                  height: '52px',
+                  borderRadius: '50%',
+                  objectFit: 'cover',
+                  border: '2px solid #FAD465',
+                  flexShrink: 0,
+                }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: '52px',
+                  height: '52px',
+                  borderRadius: '50%',
+                  backgroundColor: '#023158',
+                  color: '#FAD465',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '20px',
+                  fontWeight: 800,
+                  border: '2px solid #FAD465',
+                  flexShrink: 0,
+                }}
+              >
+                {request.full_name.charAt(0).toUpperCase()}
+              </div>
+            )}
 
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -382,10 +395,10 @@ export const SeekerDetailsModal: React.FC<SeekerDetailsModalProps> = ({
                       style={{
                         fontSize: '18px',
                         fontWeight: 800,
-                        color: raisedPct >= 100 ? '#059669' : '#011F39',
+                        color: truePct >= 100 ? '#059669' : '#011F39',
                       }}
                     >
-                      {raisedPct}%
+                      {truePct}%
                     </span>
                     <div style={{ fontSize: '12px', color: '#6B7280' }}>
                       {request.donor_count || 0} generous donors
@@ -406,10 +419,10 @@ export const SeekerDetailsModal: React.FC<SeekerDetailsModalProps> = ({
                 >
                   <div
                     style={{
-                      width: `${raisedPct}%`,
+                      width: `${progressPct}%`,
                       height: '100%',
                       borderRadius: '9999px',
-                      backgroundColor: raisedPct >= 100 ? '#059669' : '#011F39',
+                      backgroundColor: truePct >= 100 ? '#059669' : '#011F39',
                     }}
                   />
                 </div>

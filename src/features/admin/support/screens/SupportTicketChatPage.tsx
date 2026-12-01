@@ -97,8 +97,8 @@ export const SupportTicketChatPage: React.FC = () => {
 
 const styles: Record<string, React.CSSProperties> = {
   container: {
-    maxWidth: '1100px',
-    margin: '0 auto',
+    width: '100%',
+    minWidth: 0,
   },
   notFoundContainer: {
     padding: '48px 24px',

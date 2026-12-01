@@ -161,9 +161,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   contentInner: {
     flex: 1,
-    maxWidth: '1600px',
     width: '100%',
-    margin: '0 auto',
     display: 'flex',
     flexDirection: 'column',
     minWidth: 0,

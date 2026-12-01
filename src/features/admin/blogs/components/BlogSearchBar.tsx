@@ -97,8 +97,17 @@ export const BlogSearchBar: React.FC<BlogSearchBarProps> = ({
         )}
 
         {/* New Article CTA */}
-        <button onClick={onAddNew} style={styles.addBtn}>
-          <Plus size={18} />
+        <button
+          onClick={onAddNew}
+          style={styles.addBtn}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = '#E9B82E';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = '#FAD465';
+          }}
+        >
+          <Plus size={18} color="#011F39" strokeWidth={2.5} />
           <span>New Article</span>
         </button>
       </div>
@@ -206,13 +215,13 @@ const styles: Record<string, React.CSSProperties> = {
     gap: '8px',
     padding: '10px 18px',
     borderRadius: '10px',
-    backgroundColor: '#011F39',
-    color: '#FFFFFF',
+    backgroundColor: '#FAD465',
+    color: '#011F39',
     border: 'none',
     fontSize: '14px',
-    fontWeight: 600,
+    fontWeight: 700,
     cursor: 'pointer',
-    boxShadow: '0 2px 6px rgba(1, 31, 57, 0.2)',
+    boxShadow: '0 2px 6px rgba(250, 212, 101, 0.4)',
     height: '42px',
   },
 };

@@ -246,7 +246,7 @@ export const DonationsListPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-[#011F39] text-[#FAD465] text-xs font-semibold hover:bg-[#022c50] shadow-sm transition-colors cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5 text-[#FAD465]" />
-            <span>+ Add Donation</span>
+            <span>Add Donation</span>
           </button>
         </div>
       </div>

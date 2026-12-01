@@ -26,6 +26,9 @@ export const assistanceService = {
     if (raw.age !== undefined && raw.age !== null && String(raw.age).trim() !== '') {
       metaParts.push(`[Age: ${String(raw.age).trim()}]`);
     }
+    if (raw.image_url && String(raw.image_url).trim()) {
+      metaParts.push(`[Image: ${String(raw.image_url).trim()}]`);
+    }
 
     const baseDescription = raw.description ? String(raw.description).trim() : '';
     const combinedDescription = [baseDescription, metaParts.join(' ')].filter(Boolean).join('\n\n');
@@ -61,6 +64,9 @@ export const assistanceService = {
       }
     }
 
+    if (raw.image_url) {
+      created.image_url = raw.image_url;
+    }
     return created;
   },
 

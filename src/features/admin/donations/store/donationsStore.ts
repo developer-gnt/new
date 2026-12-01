@@ -154,7 +154,7 @@ class DonationsStore {
 
   public async addDonation(input: CreateDonationInput): Promise<Donation> {
     const created = await donationsService.createDonation(input);
-    this.donations = [created, ...this.donations];
+    this.donations = [created, ...this.donations.filter(d => d.id !== created.id)];
     this.emit();
     return created;
   }

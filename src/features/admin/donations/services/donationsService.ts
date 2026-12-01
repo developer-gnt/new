@@ -220,13 +220,32 @@ export const donationsService = {
         is_anonymous: Boolean(input.is_anonymous),
         remark: input.remark?.trim() || undefined,
         source: input.source || 'Web App',
+        status: 'SUCCESS',
       });
       const data = res?.data || res;
       if (data && data.id) {
-        // Also save to local storage
+        const mapped: Donation = {
+          id: data.id,
+          donor_name: data.donor_name || input.donor_name.trim(),
+          donor_mobile: data.donor_mobile || input.donor_mobile?.trim() || '',
+          donor_email: data.donor_email || input.donor_email?.trim() || null,
+          cause: data.cause || input.cause?.trim() || 'General Donation',
+          amount: Number(data.amount || input.amount),
+          status: 'SUCCESS',
+          remark: data.remark || input.remark?.trim() || 'Recorded from Web Admin',
+          source: data.source || input.source || 'Web App',
+          donation_type: (data.donation_type || input.donation_type || 'ONE_TIME') as any,
+          member_code: data.member_code || `MEM${Math.floor(100000 + Math.random() * 900000)}`,
+          payment_method: input.payment_method || data.payment_method || 'Offline Payment',
+          transaction_id: data.transaction_id || `TXN${Date.now()}`,
+          receipt_number: data.receipt_number || `REC-${String(data.id).slice(0, 8).toUpperCase()}`,
+          created_at: data.created_at || new Date().toISOString(),
+          updated_at: data.updated_at || new Date().toISOString(),
+        };
+
         const current = getStoredDonations();
-        saveStoredDonations([data, ...current]);
-        return data;
+        saveStoredDonations([mapped, ...current.filter(d => d.id !== mapped.id)]);
+        return mapped;
       }
     } catch (e) {
       console.warn('Backend create donation failed, creating locally:', e);
@@ -247,11 +266,12 @@ export const donationsService = {
       member_code: `MEM${Math.floor(100000 + Math.random() * 900000)}`,
       payment_method: input.payment_method || 'Online Payment',
       transaction_id: input.transaction_id || `TXN${Date.now()}`,
+      receipt_number: `REC-${Date.now().toString().slice(-6)}`,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
 
-    saveStoredDonations([newDonation, ...current]);
+    saveStoredDonations([newDonation, ...current.filter(d => d.id !== newDonation.id)]);
     return newDonation;
   },
 

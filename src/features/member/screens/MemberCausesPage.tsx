@@ -180,13 +180,15 @@ export const MemberCausesPage: React.FC = () => {
 
             const rawDesc = String(item.description || item.reason_for_aid || '');
             const locMatch = rawDesc.match(/\[Location:\s*([^\]]+)\]/i);
+            const imgMatch = rawDesc.match(/\[Image:\s*([^\]]+)\]/i);
             const parsedLocation =
               locMatch?.[1]?.trim() ||
               [item.city, item.state].filter(Boolean).join(', ') ||
               'India';
             const cleanDescription = rawDesc
-              .replace(/\s*\[(Location|Urgency|Age):[^\]]+\]/gi, '')
+              .replace(/\s*\[(Location|Urgency|Age|Image):[^\]]+\]/gi, '')
               .trim();
+            const finalImage = item.image_url || imgMatch?.[1]?.trim() || defaultImg;
 
             return {
               id: item.id || `live-cause-${idx}`,
@@ -195,7 +197,7 @@ export const MemberCausesPage: React.FC = () => {
               categoryKey,
               categoryIcon,
               location: parsedLocation,
-              imageUrl: defaultImg,
+              imageUrl: finalImage,
               description: cleanDescription || `Verified assistance cause for ${applicantName}.`,
               aboutStory:
                 cleanDescription ||

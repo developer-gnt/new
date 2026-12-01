@@ -7,7 +7,7 @@ import { StatusDonutChart } from '../components/StatusDonutChart';
 import { RecentMembersTable } from '../components/RecentMembersTable';
 import { RecentApplicationsTable } from '../components/RecentApplicationsTable';
 import { UpcomingEventsCard } from '../components/UpcomingEventsCard';
-import { FinancialSummaryCard } from '../components/FinancialSummaryCard';
+// import { FinancialSummaryCard } from '../components/FinancialSummaryCard';
 import { SkeletonCard } from '@/components/common/SkeletonCard';
 import { AppErrorState } from '@/components/common/AppErrorState';
 import { membersStore } from '@/features/admin/members/store/membersStore';
@@ -73,7 +73,7 @@ export const AdminDashboardPage: React.FC = () => {
   const allApps = applicationsStore.getAllApplications();
   const totalApps = Math.max(dashboardData?.applications?.total ?? 0, allApps.length);
   const storePendingCount = allApps.filter(
-    (a) => a.status === 'submitted' || (a.status as string) === 'pending'
+    (a) => a.status === 'submitted' || (a.status as string) === 'pending' || a.status === 'under_review'
   ).length;
   const pendingApps = Math.max(dashboardData?.memberships?.pending ?? 0, storePendingCount);
 
@@ -264,7 +264,7 @@ export const AdminDashboardPage: React.FC = () => {
           {/* Secondary Row: Complaints breakdown, Financial Summary, Upcoming events */}
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 w-full min-w-0">
             <UpcomingEventsCard />
-            <FinancialSummaryCard
+            {/* <FinancialSummaryCard
               totalCollections={dashboardData?.revenue?.donationIncome ?? dashboardData?.revenue?.total ?? 0}
               receiptsCount={dashboardData?.donations?.successful ?? dashboardData?.donations?.total ?? 0}
               averageDonation={
@@ -274,7 +274,7 @@ export const AdminDashboardPage: React.FC = () => {
                       ? Math.round((dashboardData?.revenue?.donationIncome || 0) / (dashboardData?.donations?.total || 1))
                       : 0)
               }
-            />
+            /> */}
             <StatusDonutChart
               title="Complaints Resolution"
               segments={ticketSegments}

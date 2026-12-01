@@ -86,10 +86,8 @@ export const AssistanceDetailsPage: React.FC = () => {
 
   const raised = Number(request.raised_amount) || 0;
   const requested = Number(request.requested_amount) || 1;
-  const raisedPct =
-    requested > 0
-      ? Math.min(100, Math.max(0, Math.round((raised / requested) * 100)))
-      : 0;
+  const truePct = requested > 0 ? Math.round((raised / requested) * 100) : 0;
+  const progressPct = Math.min(100, Math.max(0, truePct));
 
   const urgency = request.urgency || 'NORMAL';
   const urgencyStyle = URGENCY_CONFIG[urgency] || URGENCY_CONFIG.NORMAL;
@@ -426,8 +424,8 @@ export const AssistanceDetailsPage: React.FC = () => {
                   </div>
 
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '20px', fontWeight: 800, color: raisedPct >= 100 ? '#059669' : '#011F39' }}>
-                      {raisedPct}%
+                    <div style={{ fontSize: '20px', fontWeight: 800, color: truePct >= 100 ? '#059669' : '#011F39' }}>
+                      {truePct}%
                     </div>
                     <div style={{ fontSize: '13px', color: '#6B7280' }}>
                       {request.donor_count || 0} direct supporters
@@ -447,10 +445,10 @@ export const AssistanceDetailsPage: React.FC = () => {
                 >
                   <div
                     style={{
-                      width: `${raisedPct}%`,
+                      width: `${progressPct}%`,
                       height: '100%',
                       borderRadius: '9999px',
-                      backgroundColor: raisedPct >= 100 ? '#059669' : '#011F39',
+                      backgroundColor: truePct >= 100 ? '#059669' : '#011F39',
                     }}
                   />
                 </div>

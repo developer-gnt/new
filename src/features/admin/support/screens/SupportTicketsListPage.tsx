@@ -647,8 +647,8 @@ export const SupportTicketsListPage: React.FC = () => {
 
 const styles: Record<string, React.CSSProperties> = {
   container: {
-    maxWidth: '1440px',
-    margin: '0 auto',
+    width: '100%',
+    minWidth: 0,
   },
   header: {
     display: 'flex',

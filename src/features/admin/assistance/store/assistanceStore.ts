@@ -34,7 +34,11 @@ class AssistanceStore {
   private loadPersisted(): AssistanceRequest[] {
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
-        window.localStorage.removeItem(STORAGE_KEY);
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
       }
     } catch {
       // Ignore storage errors
@@ -86,19 +90,37 @@ class AssistanceStore {
     let approved = 0;
     let rejected = 0;
     let closed = 0;
+    let active = 0;
+    let urgent = 0;
+    let completed = 0;
     let totalAmount = 0;
+    let totalTarget = 0;
 
     for (const r of this.requests) {
+      const raised = Number(r.raised_amount) || 0;
+      const target = Number(r.requested_amount) || 0;
+      totalAmount += raised;
+      totalTarget += target;
+
+      const isCompleted = r.status === 'CLOSED' || (target > 0 && raised >= target);
       if (r.status === 'UNDER_REVIEW' || r.status === 'PENDING') {
         underReview++;
       } else if (r.status === 'APPROVED') {
         approved++;
-        totalAmount += Number(r.raised_amount || r.requested_amount || 0);
+        if (isCompleted) {
+          completed++;
+        } else {
+          active++;
+        }
       } else if (r.status === 'REJECTED') {
         rejected++;
       } else if (r.status === 'CLOSED') {
         closed++;
-        totalAmount += Number(r.raised_amount || r.requested_amount || 0);
+        completed++;
+      }
+
+      if (r.urgency === 'HIGH' || r.urgency === 'CRITICAL') {
+        urgent++;
       }
     }
 
@@ -108,29 +130,43 @@ class AssistanceStore {
       approved,
       rejected,
       closed,
+      active,
+      urgent,
+      completed,
       totalAmount,
+      totalTarget,
     };
   }
 
   public async fetchRequests(): Promise<void> {
-    const res = await assistanceService.list({ limit: 100 });
-    const remoteItems = Array.isArray(res?.items) ? res.items : [];
-    const existingMap = new Map<string, AssistanceRequest>();
-    this.requests.forEach((r) => existingMap.set(r.id, r));
+    try {
+      const res = await assistanceService.list({ limit: 100 });
+      const remoteItems = Array.isArray(res?.items) ? res.items : [];
+      const existingMap = new Map<string, AssistanceRequest>();
+      this.requests.forEach((r) => existingMap.set(r.id, r));
 
-    this.requests = remoteItems.map((remote) => {
-      const existing = existingMap.get(remote.id);
-      return {
-        ...remote,
-        age: remote.age ?? existing?.age,
-        city: remote.city ?? existing?.city,
-        state: remote.state ?? existing?.state,
-        urgency: remote.urgency ?? existing?.urgency,
-        documents: remote.documents && remote.documents.length > 0 ? remote.documents : existing?.documents,
-      };
-    });
-    this.sortInternal();
-    this.notify();
+      this.requests = remoteItems.map((remote) => {
+        const existing = existingMap.get(remote.id);
+        const desc = remote.description || '';
+        const imgMatch = desc.match(/\[Image:\s*([^\]]+)\]/i);
+        const parsedImg = imgMatch?.[1]?.trim();
+        return {
+          ...remote,
+          age: remote.age ?? existing?.age,
+          city: remote.city ?? existing?.city,
+          state: remote.state ?? existing?.state,
+          urgency: remote.urgency ?? existing?.urgency ?? 'NORMAL',
+          raised_amount: remote.raised_amount !== undefined ? Number(remote.raised_amount) : (existing?.raised_amount ?? 0),
+          donor_count: remote.donor_count !== undefined ? Number(remote.donor_count) : (existing?.donor_count ?? 0),
+          documents: remote.documents && remote.documents.length > 0 ? remote.documents : existing?.documents,
+          image_url: remote.image_url ?? existing?.image_url ?? parsedImg,
+        };
+      });
+      this.sortInternal();
+      this.notify();
+    } catch (err) {
+      console.warn('Failed to fetch assistance requests:', err);
+    }
   }
 
   public async createRequest(payload: CreateAssistanceRequestPayload): Promise<AssistanceRequest> {
@@ -141,6 +177,7 @@ class AssistanceStore {
       city: created.city ?? payload.city,
       state: created.state ?? payload.state,
       urgency: created.urgency ?? payload.urgency ?? 'NORMAL',
+      image_url: created.image_url ?? payload.image_url,
     };
 
     this.requests = [enriched, ...this.requests.filter((r) => r.id !== enriched.id)];

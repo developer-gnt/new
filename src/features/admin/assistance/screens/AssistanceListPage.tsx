@@ -1,6 +1,5 @@
 import type React from 'react';
 import { useState, useMemo, useSyncExternalStore, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import {
   HeartHandshake,
   Plus,
@@ -56,30 +55,27 @@ export const AssistanceListPage: React.FC = () => {
     assistanceStore.fetchRequests();
   }, []);
 
-  // Only approved causes appear on this page.
-  // Unapproved, under review, and pending donor seeker applications are managed in /admin/membership-applications
-  const approvedCauses = useMemo(() => {
-    return requests.filter((r) => r.status === 'APPROVED' || r.status === 'CLOSED');
-  }, [requests]);
-
-  // Compute live statistics directly from approved causes
+  // Compute live statistics directly from requests array
   const stats = useMemo(() => {
     let active = 0;
     let urgent = 0;
     let completed = 0;
+    let underReview = 0;
     let totalAmount = 0;
     let totalTarget = 0;
 
-    for (const r of approvedCauses) {
+    for (const r of requests) {
       const raised = Number(r.raised_amount) || 0;
       const target = Number(r.requested_amount) || 0;
       totalAmount += raised;
       totalTarget += target;
 
       const isCompleted = r.status === 'CLOSED' || (target > 0 && raised >= target);
-      if (isCompleted) {
+      if (r.status === 'PENDING' || r.status === 'UNDER_REVIEW') {
+        underReview++;
+      } else if (isCompleted) {
         completed++;
-      } else {
+      } else if (r.status === 'APPROVED') {
         active++;
       }
 
@@ -89,23 +85,28 @@ export const AssistanceListPage: React.FC = () => {
     }
 
     return {
-      total: approvedCauses.length,
+      total: requests.length,
       active,
       urgent,
       completed,
+      underReview,
       totalAmount,
       totalTarget,
     };
-  }, [approvedCauses]);
+  }, [requests]);
 
-  // Filtered requests list (restricted to approved donor seeker causes)
+  // Filtered requests list
   const filteredRequests = useMemo(() => {
-    let result = [...approvedCauses];
+    let result = [...requests];
 
     // Status Tab filter
     if (selectedTab === 'ACTIVE') {
       result = result.filter(
         (r) => r.status === 'APPROVED' && (Number(r.raised_amount) || 0) < Number(r.requested_amount || 0)
+      );
+    } else if (selectedTab === 'UNDER_REVIEW') {
+      result = result.filter(
+        (r) => r.status === 'UNDER_REVIEW' || r.status === 'PENDING'
       );
     } else if (selectedTab === 'URGENT') {
       result = result.filter((r) => r.urgency === 'HIGH' || r.urgency === 'CRITICAL');
@@ -113,6 +114,10 @@ export const AssistanceListPage: React.FC = () => {
       result = result.filter(
         (r) => r.status === 'CLOSED' || (Number(r.raised_amount) || 0) >= Number(r.requested_amount || 0)
       );
+    } else if (selectedTab === 'APPROVED') {
+      result = result.filter((r) => r.status === 'APPROVED');
+    } else if (selectedTab === 'REJECTED') {
+      result = result.filter((r) => r.status === 'REJECTED');
     }
 
     // Category filter
@@ -162,7 +167,7 @@ export const AssistanceListPage: React.FC = () => {
     }
 
     return result;
-  }, [approvedCauses, selectedTab, selectedCategory, selectedUrgency, filterState, searchQuery]);
+  }, [requests, selectedTab, selectedCategory, selectedUrgency, filterState, searchQuery]);
 
   // Pagination slice
   const totalPages = Math.max(1, Math.ceil(filteredRequests.length / pageSize));
@@ -216,7 +221,7 @@ export const AssistanceListPage: React.FC = () => {
     filterState.maxAmount !== undefined;
 
   return (
-    <div style={{ width: '100%', maxWidth: '1440px', minWidth: 0, margin: '0 auto' }}>
+    <div style={{ width: '100%', minWidth: 0 }}>
       {/* Page Header */}
       <div
         style={{
@@ -256,7 +261,7 @@ export const AssistanceListPage: React.FC = () => {
             </h1>
           </div>
           <p style={{ margin: '4px 0 0 40px', fontSize: '13px', color: '#6B7280' }}>
-            Fundraising, verification and disbursement of medical, education, disaster and social relief grants for approved causes
+            Fundraising, verification and disbursement of medical, education, disaster and social relief grants
           </p>
         </div>
 
@@ -307,49 +312,6 @@ export const AssistanceListPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Informational routing banner */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
-          padding: '12px 16px',
-          backgroundColor: '#EFF6FF',
-          border: '1px solid #BFDBFE',
-          borderRadius: '10px',
-          marginBottom: '20px',
-          fontSize: '13px',
-          color: '#1E40AF',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <AlertCircle size={16} color="#2563EB" style={{ flexShrink: 0 }} />
-          <span>
-            <strong>Approved Causes Only:</strong> This page manages active relief causes and aid disbursement for approved donor seeker applications. New, unreviewed applications are processed under{' '}
-            <Link to="/admin/membership-applications" style={{ color: '#1D4ED8', fontWeight: 600, textDecoration: 'underline' }}>
-              All Applications
-            </Link>.
-          </span>
-        </div>
-        <Link
-          to="/admin/membership-applications"
-          style={{
-            fontSize: '12px',
-            fontWeight: 600,
-            color: '#1D4ED8',
-            backgroundColor: '#DBEAFE',
-            padding: '4px 10px',
-            borderRadius: '6px',
-            textDecoration: 'none',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          Review Applications →
-        </Link>
-      </div>
-
       {/* Top 5 KPI Statistics Cards */}
       <AssistanceStatsCards
         stats={stats}
@@ -390,7 +352,7 @@ export const AssistanceListPage: React.FC = () => {
             setCurrentPage(1);
           }}
           onOpenFilterModal={() => setFiltersModalVisible(true)}
-          onAddSeeker={() => setAddModalVisible(true)}
+          // onAddSeeker={() => setAddModalVisible(true)}
           hasActiveFilters={hasActiveFilters}
         />
 
@@ -557,6 +519,7 @@ export const AssistanceListPage: React.FC = () => {
         request={detailsModalRequest}
         initialTab={detailsInitialTab}
         onStatusUpdated={() => {
+          assistanceStore.fetchRequests();
           if (detailsModalRequest) {
             const updated = assistanceStore.getById(detailsModalRequest.id);
             if (updated) setDetailsModalRequest(updated);
@@ -567,18 +530,27 @@ export const AssistanceListPage: React.FC = () => {
       <AddSeekerModal
         visible={addModalVisible}
         onClose={() => setAddModalVisible(false)}
+        onCreated={() => {
+          assistanceStore.fetchRequests();
+        }}
       />
 
       <ApproveAssistanceModal
         visible={Boolean(approveModalRequest)}
         onClose={() => setApproveModalRequest(null)}
         request={approveModalRequest}
+        onSuccess={() => {
+          assistanceStore.fetchRequests();
+        }}
       />
 
       <RejectAssistanceModal
         visible={Boolean(rejectModalRequest)}
         onClose={() => setRejectModalRequest(null)}
         request={rejectModalRequest}
+        onSuccess={() => {
+          assistanceStore.fetchRequests();
+        }}
       />
 
       <AssistanceFiltersModal

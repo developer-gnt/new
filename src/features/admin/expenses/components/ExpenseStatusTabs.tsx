@@ -18,7 +18,17 @@ export const ExpenseStatusTabs: React.FC<ExpenseStatusTabsProps> = ({
   ];
 
   return (
-    <div className="flex items-center border-b border-[#DBE5EE] px-4 overflow-x-auto scrollbar-none bg-[#FAF7F0]/40">
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+        overflowX: 'auto',
+        paddingBottom: '4px',
+        borderBottom: '1px solid #E5E7EB',
+        marginBottom: '16px',
+      }}
+    >
       {tabs.map((tab) => {
         const isActive = activeStatus === tab.key;
         return (
@@ -26,19 +36,33 @@ export const ExpenseStatusTabs: React.FC<ExpenseStatusTabsProps> = ({
             key={tab.key}
             type="button"
             onClick={() => onSelectStatus(tab.key)}
-            className={`inline-flex items-center gap-2 py-3.5 px-4 text-xs font-semibold whitespace-nowrap border-b-2 transition-all cursor-pointer ${
-              isActive
-                ? 'border-[#E9B82E] text-[#06294D] font-bold bg-white shadow-2xs'
-                : 'border-transparent text-[#718096] hover:text-[#0B2F52] hover:bg-white/60'
-            }`}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '10px 16px',
+              border: 'none',
+              background: 'transparent',
+              fontSize: '14px',
+              fontWeight: isActive ? 600 : 500,
+              color: isActive ? '#011F39' : '#6B7280',
+              borderBottom: isActive ? '3px solid #011F39' : '3px solid transparent',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              transition: 'all 0.15s ease',
+              marginBottom: '-1px',
+            }}
           >
             <span>{tab.label}</span>
             <span
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-full leading-tight transition-colors ${
-                isActive
-                  ? 'bg-[#06294D] text-[#FAD465]'
-                  : 'bg-[#EDF2F7] text-[#718096]'
-              }`}
+              style={{
+                fontSize: '11px',
+                fontWeight: 600,
+                padding: '2px 7px',
+                borderRadius: '9999px',
+                backgroundColor: isActive ? '#011F39' : '#F3F4F6',
+                color: isActive ? '#FFFFFF' : '#4B5563',
+              }}
             >
               {tab.count}
             </span>

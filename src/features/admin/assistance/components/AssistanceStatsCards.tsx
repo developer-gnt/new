@@ -1,5 +1,5 @@
 import type React from 'react';
-import { HeartHandshake, Clock, AlertCircle, CheckCircle2, IndianRupee } from 'lucide-react';
+import { HeartHandshake, Clock, AlertCircle, IndianRupee } from 'lucide-react';
 import type { AssistanceSummaryStats, AssistanceTabKey } from '../types/assistance.types';
 
 interface AssistanceStatsCardsProps {
@@ -16,9 +16,9 @@ export const AssistanceStatsCards: React.FC<AssistanceStatsCardsProps> = ({
   const cards = [
     {
       id: 'ALL' as AssistanceTabKey,
-      title: 'Approved Causes',
+      title: 'Total Causes',
       count: stats.total || 0,
-      description: 'Verified causes open for aid',
+      description: 'All registered relief causes',
       icon: HeartHandshake,
       color: '#011F39',
       bgColor: '#F0F4F8',
@@ -39,6 +39,18 @@ export const AssistanceStatsCards: React.FC<AssistanceStatsCardsProps> = ({
       isCurrency: false,
     },
     {
+      id: 'UNDER_REVIEW' as AssistanceTabKey,
+      title: 'Pending Review',
+      count: stats.underReview || 0,
+      description: 'Awaiting verification or triage',
+      icon: AlertCircle,
+      color: '#D97706',
+      bgColor: '#FFF9E6',
+      borderColor: '#FDE68A',
+      isActive: selectedTab === 'UNDER_REVIEW',
+      isCurrency: false,
+    },
+    {
       id: 'URGENT' as AssistanceTabKey,
       title: 'Urgent Relief',
       count: stats.urgent || 0,
@@ -48,18 +60,6 @@ export const AssistanceStatsCards: React.FC<AssistanceStatsCardsProps> = ({
       bgColor: '#FEF2F2',
       borderColor: '#FECACA',
       isActive: selectedTab === 'URGENT',
-      isCurrency: false,
-    },
-    {
-      id: 'COMPLETED' as AssistanceTabKey,
-      title: 'Fully Funded / Disbursed',
-      count: stats.completed || 0,
-      description: 'Completed humanitarian grants',
-      icon: CheckCircle2,
-      color: '#059669',
-      bgColor: '#ECFDF5',
-      borderColor: '#A7F3D0',
-      isActive: selectedTab === 'COMPLETED',
       isCurrency: false,
     },
     {
