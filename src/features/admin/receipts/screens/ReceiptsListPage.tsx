@@ -18,15 +18,39 @@ import { receiptsStore } from '../store/receiptsStore';
 import { classifyReceipt } from '../utils/receiptClassification';
 import { ReceiptStatsCards } from '../components/ReceiptStatsCards';
 import { ReceiptStatusTabs } from '../components/ReceiptStatusTabs';
-import { ReceiptSourceChips } from '../components/ReceiptSourceChips';
-import { ReceiptMethodChips } from '../components/ReceiptMethodChips';
 import { ReceiptSearchBar } from '../components/ReceiptSearchBar';
-import { ReceiptCard } from '../components/ReceiptCard';
+import { ReceiptCard, ReceiptMobileCard } from '../components/ReceiptCard';
 import {
   ReceiptFilterModal,
   type ReceiptFiltersState,
 } from '../components/ReceiptFilterModal';
 import { ReceiptCancelModal } from '../components/ReceiptCancelModal';
+
+const EmptyReceiptsState: React.FC<{
+  hasActiveFilters: boolean;
+  onResetFilters: () => void;
+}> = ({ hasActiveFilters, onResetFilters }) => (
+  <div className="flex flex-col items-center gap-2 py-14 px-4 text-center">
+    <div className="w-12 h-12 rounded-full bg-[#EDF2F7] text-[#07294E] flex items-center justify-center mb-1">
+      <AlertCircle size={24} />
+    </div>
+    <div className="font-['Playfair_Display',Georgia,serif] text-base font-bold text-[#0B2F52]">
+      No receipt vouchers found
+    </div>
+    <div className="text-xs text-[#718096] max-w-sm">
+      Try adjusting your search criteria, income stream tabs, or channel filters.
+    </div>
+    {hasActiveFilters && (
+      <button
+        type="button"
+        onClick={onResetFilters}
+        className="mt-3 px-4 py-2 text-xs font-bold rounded-lg border border-[#DBE5EE] bg-[#EDF2F7] hover:bg-[#DBE5EE] text-[#07294E] transition cursor-pointer"
+      >
+        Clear All Filters
+      </button>
+    )}
+  </div>
+);
 
 export const ReceiptsListPage: React.FC = () => {
   const navigate = useNavigate();
@@ -38,21 +62,23 @@ export const ReceiptsListPage: React.FC = () => {
   );
   const vouchers = storeSnapshot.vouchers;
 
-  // Filter & Search states
+  // Unified Filter & Search states
   const [activeCategory, setActiveCategory] = useState<string>('ALL');
   const [activeSource, setActiveSource] = useState<string>('ALL');
   const [activeMethod, setActiveMethod] = useState<string>('ALL');
+  const [activeStatus, setActiveStatus] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
 
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [cancelModalVoucher, setCancelModalVoucher] = useState<ReceiptEntryItem | null>(null);
-  const [advancedFilters, setAdvancedFilters] = useState<ReceiptFiltersState>({
-    category: 'ALL',
-    source: 'ALL',
-    method: 'ALL',
-    status: 'ALL',
+  const [advancedFilters, setAdvancedFilters] = useState<{
+    startDate: string;
+    endDate: string;
+    minAmount: string;
+    maxAmount: string;
+  }>({
     startDate: '',
     endDate: '',
     minAmount: '',
@@ -197,14 +223,13 @@ export const ReceiptsListPage: React.FC = () => {
   const filteredVouchers = useMemo(() => {
     return classifiedItems
       .filter(({ voucher, classified }) => {
-        // 1. Stream Category filter (from quick tabs or advanced modal)
-        const targetCategory = advancedFilters.category !== 'ALL' ? advancedFilters.category : activeCategory;
-        if (targetCategory !== 'ALL') {
-          if (targetCategory === 'NGO_DONATION') {
+        // 1. Stream Category filter
+        if (activeCategory !== 'ALL') {
+          if (activeCategory === 'NGO_DONATION') {
             if (classified.category !== 'NGO_DONATION' && classified.category !== 'GENERAL_DONATION') return false;
-          } else if (targetCategory === 'CAUSE_DONATION') {
+          } else if (activeCategory === 'CAUSE_DONATION') {
             if (classified.category !== 'CAUSE_DONATION') return false;
-          } else if (targetCategory === 'MEMBERSHIP') {
+          } else if (activeCategory === 'MEMBERSHIP') {
             if (
               classified.category !== 'MEMBERSHIP_PAYMENT' &&
               classified.category !== 'NEW_MEMBERSHIP' &&
@@ -213,35 +238,33 @@ export const ReceiptsListPage: React.FC = () => {
             ) {
               return false;
             }
-          } else if (targetCategory === 'MEMBERSHIP_PAYMENT') {
+          } else if (activeCategory === 'MEMBERSHIP_PAYMENT') {
             if (classified.category !== 'MEMBERSHIP_PAYMENT' && classified.category !== 'NEW_MEMBERSHIP') return false;
-          } else if (targetCategory === 'RENEWAL_PAYMENT') {
+          } else if (activeCategory === 'RENEWAL_PAYMENT') {
             if (classified.category !== 'RENEWAL_PAYMENT' && classified.category !== 'RENEW_MEMBERSHIP') return false;
-          } else if (targetCategory === 'OTHER_INCOME') {
+          } else if (activeCategory === 'OTHER_INCOME') {
             if (classified.category !== 'OTHER_INCOME') return false;
           }
         }
 
         // 2. Origin Source Channel filter
-        const targetSource = advancedFilters.source !== 'ALL' ? advancedFilters.source : activeSource;
-        if (targetSource !== 'ALL') {
-          if (classified.sourceKey !== targetSource) return false;
+        if (activeSource !== 'ALL') {
+          if (classified.sourceKey !== activeSource) return false;
         }
 
         // 3. Payment Method filter
-        const targetMethod = advancedFilters.method !== 'ALL' ? advancedFilters.method : activeMethod;
-        if (targetMethod !== 'ALL') {
+        if (activeMethod !== 'ALL') {
           const m = String(voucher.payment_method || '').toUpperCase();
-          if (targetMethod === 'UPI' && !m.includes('UPI') && !m.includes('CASHFREE') && !m.includes('ONLINE')) return false;
-          if (targetMethod === 'BANK' && !m.includes('BANK') && !m.includes('TRANSFER')) return false;
-          if (targetMethod === 'CASH' && m !== 'CASH') return false;
-          if (targetMethod === 'CHEQUE' && m !== 'CHEQUE') return false;
-          if (targetMethod === 'CARD' && m !== 'CARD') return false;
+          if (activeMethod === 'UPI' && !m.includes('UPI') && !m.includes('CASHFREE') && !m.includes('ONLINE')) return false;
+          if (activeMethod === 'BANK' && !m.includes('BANK') && !m.includes('TRANSFER')) return false;
+          if (activeMethod === 'CASH' && m !== 'CASH') return false;
+          if (activeMethod === 'CHEQUE' && m !== 'CHEQUE') return false;
+          if (activeMethod === 'CARD' && m !== 'CARD') return false;
         }
 
         // 4. Status filter
-        if (advancedFilters.status !== 'ALL') {
-          if (voucher.status !== advancedFilters.status) return false;
+        if (activeStatus !== 'ALL') {
+          if (voucher.status !== activeStatus) return false;
         }
 
         // 5. Date range
@@ -289,36 +312,37 @@ export const ReceiptsListPage: React.FC = () => {
         return true;
       })
       .map((item) => item.voucher);
-  }, [classifiedItems, activeCategory, activeSource, activeMethod, advancedFilters, searchQuery]);
+  }, [classifiedItems, activeCategory, activeSource, activeMethod, activeStatus, advancedFilters, searchQuery]);
 
   // Paginated slice
   const totalPages = Math.max(1, Math.ceil(filteredVouchers.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
   const paginatedVouchers = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
+    const start = (safePage - 1) * pageSize;
     return filteredVouchers.slice(start, start + pageSize);
-  }, [filteredVouchers, currentPage, pageSize]);
+  }, [filteredVouchers, safePage, pageSize]);
 
-  const hasActiveFilters =
-    activeCategory !== 'ALL' ||
-    activeSource !== 'ALL' ||
-    activeMethod !== 'ALL' ||
-    searchQuery.trim() !== '' ||
-    advancedFilters.status !== 'ALL' ||
+  const hasAdvancedDateOrAmount =
     advancedFilters.startDate !== '' ||
     advancedFilters.endDate !== '' ||
     advancedFilters.minAmount !== '' ||
     advancedFilters.maxAmount !== '';
 
+  const hasActiveFilters =
+    activeCategory !== 'ALL' ||
+    activeSource !== 'ALL' ||
+    activeMethod !== 'ALL' ||
+    activeStatus !== 'ALL' ||
+    searchQuery.trim() !== '' ||
+    hasAdvancedDateOrAmount;
+
   const handleResetFilters = () => {
     setActiveCategory('ALL');
     setActiveSource('ALL');
     setActiveMethod('ALL');
+    setActiveStatus('ALL');
     setSearchQuery('');
     setAdvancedFilters({
-      category: 'ALL',
-      source: 'ALL',
-      method: 'ALL',
-      status: 'ALL',
       startDate: '',
       endDate: '',
       minAmount: '',
@@ -339,25 +363,28 @@ export const ReceiptsListPage: React.FC = () => {
       'Status',
       'Description',
     ];
+    const escapeCsv = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`;
     const rows = filteredVouchers.map((v) => [
-      v.voucher_number,
-      v.receipt_date,
-      `"${v.received_from}"`,
-      `"${v.income_account?.account_name || 'Income'}"`,
-      v.payment_method,
+      escapeCsv(v.voucher_number),
+      escapeCsv(v.receipt_date),
+      escapeCsv(v.received_from),
+      escapeCsv(v.income_account?.account_name || 'Income'),
+      escapeCsv(v.payment_method),
       v.amount,
-      `"${v.reference_number || ''}"`,
-      v.status,
-      `"${(v.description || '').replace(/"/g, '""')}"`,
+      escapeCsv(v.reference_number || ''),
+      escapeCsv(v.status),
+      escapeCsv(v.description || ''),
     ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `hrsjm_receipts_${Date.now()}.csv`);
+    link.href = url;
+    link.download = `hrsjm_receipts_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const handleConfirmCancel = async (reason: string) => {
@@ -366,13 +393,24 @@ export const ReceiptsListPage: React.FC = () => {
     setCancelModalVoucher(null);
   };
 
+  const combinedModalFilters: ReceiptFiltersState = {
+    category: activeCategory,
+    source: activeSource,
+    method: activeMethod,
+    status: activeStatus,
+    startDate: advancedFilters.startDate,
+    endDate: advancedFilters.endDate,
+    minAmount: advancedFilters.minAmount,
+    maxAmount: advancedFilters.maxAmount,
+  };
+
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-6 min-w-0 overflow-x-hidden">
-      {/* Top Header Card */}
-      <div className="bg-white rounded-xl border border-[#DCE4EC] px-6 py-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 w-full min-w-0">
-        <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#718096] uppercase tracking-[0.14em] mb-1">
-            <Receipt size={14} className="text-[#06294D]" />
+    <div className="w-full max-w-7xl mx-auto space-y-5 min-w-0 overflow-x-hidden pb-10">
+      {/* Top Executive Header Card */}
+      <div className="bg-white rounded-xl border border-[#DCE4EC] px-5 py-4 sm:px-6 sm:py-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full min-w-0">
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#718096] uppercase tracking-[0.12em] mb-1">
+            <Receipt size={13} className="text-[#06294D] shrink-0" />
             <span>Inward Revenue &amp; Disbursement Ledger</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold font-['Playfair_Display',Georgia,serif] text-[#0B2F52] leading-tight">
@@ -383,31 +421,31 @@ export const ReceiptsListPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0 self-start md:self-auto">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => navigate('/admin/accounting')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-[#EDF2F7] hover:bg-[#DBE5EE] text-[#06294D] border border-[#DBE5EE] text-xs font-bold rounded-xl transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-[#EDF2F7] hover:bg-[#DBE5EE] text-[#06294D] border border-[#DBE5EE] text-xs font-bold rounded-lg transition cursor-pointer whitespace-nowrap"
           >
-            <BookOpen size={13} />
+            <BookOpen size={14} />
             <span>General Ledger</span>
           </button>
 
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white hover:bg-[#EDF2F7] text-[#06294D] border border-[#DBE5EE] text-xs font-bold rounded-xl transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-white hover:bg-[#EDF2F7] text-[#06294D] border border-[#DBE5EE] text-xs font-bold rounded-lg transition cursor-pointer whitespace-nowrap"
           >
-            <Download size={13} />
+            <Download size={14} />
             <span>Export CSV</span>
           </button>
 
           <button
             type="button"
             onClick={() => navigate('/admin/receipts/create')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#FAD465] hover:bg-[#E9B82E] active:bg-[#C9971A] text-[#011F39] shadow-xs transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-xs font-bold bg-[#FAD465] hover:bg-[#E9B82E] active:bg-[#C9971A] text-[#011F39] shadow-xs transition cursor-pointer whitespace-nowrap"
           >
-            <Plus size={16} strokeWidth={2.5} />
+            <Plus size={15} strokeWidth={2.5} />
             <span>Record Income</span>
           </button>
         </div>
@@ -435,50 +473,66 @@ export const ReceiptsListPage: React.FC = () => {
           stats={stats}
         />
 
-        {/* Origin Channel Chips */}
-        <ReceiptSourceChips
-          activeSource={activeSource}
-          onSelectSource={(source) => {
-            setActiveSource(source);
-            setCurrentPage(1);
-          }}
-          sourceCounts={sourceCounts}
-        />
-
-        {/* Payment Method Chips */}
-        <ReceiptMethodChips
-          activeMethod={activeMethod}
-          onSelectMethod={(method) => {
-            setActiveMethod(method);
-            setCurrentPage(1);
-          }}
-          methodCounts={methodCounts}
-        />
-
-        {/* Search & Action Bar */}
+        {/* Unified Search, Channel, Method & Status Toolbar */}
         <ReceiptSearchBar
           searchQuery={searchQuery}
           onSearchChange={(q) => {
             setSearchQuery(q);
             setCurrentPage(1);
           }}
+          activeSource={activeSource}
+          onSourceChange={(source) => {
+            setActiveSource(source);
+            setCurrentPage(1);
+          }}
+          sourceCounts={sourceCounts}
+          activeMethod={activeMethod}
+          onMethodChange={(method) => {
+            setActiveMethod(method);
+            setCurrentPage(1);
+          }}
+          methodCounts={methodCounts}
+          activeStatus={activeStatus}
+          onStatusChange={(status) => {
+            setActiveStatus(status);
+            setCurrentPage(1);
+          }}
           onOpenFilterModal={() => setFilterModalVisible(true)}
           onResetFilters={handleResetFilters}
           hasActiveFilters={hasActiveFilters}
+          hasAdvancedDateOrAmount={hasAdvancedDateOrAmount}
           totalFilteredCount={filteredVouchers.length}
         />
 
-        {/* Vouchers Data Table */}
-        <div className="overflow-x-auto w-full">
-          <table className="w-full min-w-[920px] text-left text-xs border-collapse table-fixed">
+        {/* Mobile & Tablet Cards View (< lg) */}
+        <div className="block lg:hidden w-full">
+          {paginatedVouchers.length > 0 ? (
+            paginatedVouchers.map((voucher) => (
+              <ReceiptMobileCard
+                key={voucher.id}
+                voucher={voucher}
+                onCancelVoucher={(v) => setCancelModalVoucher(v)}
+              />
+            ))
+          ) : (
+            <EmptyReceiptsState
+              hasActiveFilters={hasActiveFilters}
+              onResetFilters={handleResetFilters}
+            />
+          )}
+        </div>
+
+        {/* Desktop Data Table (>= lg) */}
+        <div className="hidden lg:block overflow-x-auto w-full">
+          <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-[#FAF7F0] border-b border-[#DCE4EC] text-[#06294D] text-[11px] font-bold uppercase tracking-[0.06em]">
-                <th className="py-3 px-3.5 w-[25%]">Voucher No &amp; Stream</th>
-                <th className="py-3 px-3.5 w-[21%]">Received From / Payer</th>
-                <th className="py-3 px-3.5 w-[17%]">Income Allocation</th>
-                <th className="py-3 px-3.5 w-[14%]">Payment Method</th>
-                <th className="py-3 px-3.5 w-[14%] text-right">Amount &amp; Status</th>
-                <th className="py-3 px-3.5 w-[9%] text-right whitespace-nowrap">Action</th>
+                <th className="py-3 px-4 w-[27%]">Voucher No &amp; Stream</th>
+                <th className="py-3 px-4 w-[22%]">Received From / Payer</th>
+                <th className="py-3 px-4 w-[17%]">Income Allocation</th>
+                <th className="py-3 px-4 w-[12%]">Method</th>
+                <th className="py-3 px-4 w-[13%] text-right">Amount &amp; Status</th>
+                <th className="py-3 px-4 w-[9%] text-right whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EDF2F7]">
@@ -492,27 +546,11 @@ export const ReceiptsListPage: React.FC = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="text-center py-16 px-4">
-                    <div className="flex flex-col items-center gap-2">
-                      <div className="w-12 h-12 rounded-full bg-[#EDF2F7] text-[#07294E] flex items-center justify-center mb-1">
-                        <AlertCircle size={24} />
-                      </div>
-                      <div className="font-['Playfair_Display',Georgia,serif] text-base font-bold text-[#0B2F52]">
-                        No receipt vouchers found
-                      </div>
-                      <div className="text-xs text-[#718096] max-w-sm">
-                        Try adjusting your search criteria, income stream tabs, or channel filters.
-                      </div>
-                      {hasActiveFilters && (
-                        <button
-                          type="button"
-                          onClick={handleResetFilters}
-                          className="mt-3 px-4 py-2 text-xs font-bold rounded-xl border border-[#DBE5EE] bg-[#EDF2F7] hover:bg-[#DBE5EE] text-[#07294E] transition cursor-pointer"
-                        >
-                          Clear All Filters
-                        </button>
-                      )}
-                    </div>
+                  <td colSpan={6}>
+                    <EmptyReceiptsState
+                      hasActiveFilters={hasActiveFilters}
+                      onResetFilters={handleResetFilters}
+                    />
                   </td>
                 </tr>
               )}
@@ -522,10 +560,10 @@ export const ReceiptsListPage: React.FC = () => {
 
         {/* Pagination Footer */}
         {filteredVouchers.length > 0 && (
-          <div className="flex items-center justify-between px-6 py-4 border-t border-[#EDF2F7] bg-[#FAF7F0]/30 text-xs text-[#718096]">
-            <div>
-              Showing <strong className="text-[#0B2F52]">{(currentPage - 1) * pageSize + 1}</strong> to{' '}
-              <strong className="text-[#0B2F52]">{Math.min(currentPage * pageSize, filteredVouchers.length)}</strong> of{' '}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-t border-[#EDF2F7] bg-[#FAF7F0]/40 text-xs text-[#64748B]">
+            <div className="tabular-nums">
+              Showing <strong className="text-[#0B2F52]">{(safePage - 1) * pageSize + 1}</strong> to{' '}
+              <strong className="text-[#0B2F52]">{Math.min(safePage * pageSize, filteredVouchers.length)}</strong> of{' '}
               <strong className="text-[#0B2F52]">{filteredVouchers.length}</strong> vouchers
             </div>
 
@@ -533,22 +571,22 @@ export const ReceiptsListPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#DBE5EE] bg-white hover:bg-[#EDF2F7] text-[#06294D] disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-xs transition cursor-pointer"
+                disabled={safePage === 1}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#DBE5EE] bg-white hover:bg-[#EDF2F7] text-[#06294D] disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-xs transition cursor-pointer"
               >
                 <ChevronLeft size={14} />
                 <span>Prev</span>
               </button>
 
-              <span className="px-2 font-bold text-[#0B2F52]">
-                Page {currentPage} of {totalPages}
+              <span className="px-2 font-bold text-[#0B2F52] tabular-nums">
+                Page {safePage} of {totalPages}
               </span>
 
               <button
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                disabled={currentPage === totalPages}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#DBE5EE] bg-white hover:bg-[#EDF2F7] text-[#06294D] disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-xs transition cursor-pointer"
+                disabled={safePage === totalPages}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#DBE5EE] bg-white hover:bg-[#EDF2F7] text-[#06294D] disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-xs transition cursor-pointer"
               >
                 <span>Next</span>
                 <ChevronRight size={14} />
@@ -562,9 +600,18 @@ export const ReceiptsListPage: React.FC = () => {
       <ReceiptFilterModal
         visible={filterModalVisible}
         onClose={() => setFilterModalVisible(false)}
-        filters={advancedFilters}
+        filters={combinedModalFilters}
         onApply={(f) => {
-          setAdvancedFilters(f);
+          setActiveCategory(f.category);
+          setActiveSource(f.source);
+          setActiveMethod(f.method);
+          setActiveStatus(f.status);
+          setAdvancedFilters({
+            startDate: f.startDate,
+            endDate: f.endDate,
+            minAmount: f.minAmount,
+            maxAmount: f.maxAmount,
+          });
           setCurrentPage(1);
         }}
         onReset={handleResetFilters}

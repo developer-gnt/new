@@ -21,7 +21,7 @@ export const ReceiptStatusTabs: React.FC<ReceiptStatusTabsProps> = ({
   ];
 
   return (
-    <div className="flex items-center border-b border-[#DBE5EE] px-4 overflow-x-auto scrollbar-none bg-[#FAF7F0]/40">
+    <div className="flex items-center border-b border-[#DBE5EE] px-2 sm:px-4 overflow-x-auto scrollbar-none bg-[#FAF7F0]/50">
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
         return (
@@ -29,10 +29,10 @@ export const ReceiptStatusTabs: React.FC<ReceiptStatusTabsProps> = ({
             key={tab.id}
             type="button"
             onClick={() => onSelectTab(tab.id)}
-            className={`inline-flex items-center gap-2 py-3.5 px-4 text-xs font-semibold whitespace-nowrap border-b-2 transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2 py-3 px-3.5 sm:px-4 text-xs font-semibold whitespace-nowrap border-b-2 transition-all cursor-pointer shrink-0 ${
               isActive
-                ? 'border-[#E9B82E] text-[#06294D] font-bold bg-white shadow-2xs'
-                : 'border-transparent text-[#718096] hover:text-[#0B2F52] hover:bg-white/60'
+                ? 'border-[#06294D] text-[#011F39] font-bold bg-white'
+                : 'border-transparent text-[#64748B] hover:text-[#0B2F52] hover:bg-white/60'
             }`}
           >
             {tab.dotColor && (
@@ -43,10 +43,10 @@ export const ReceiptStatusTabs: React.FC<ReceiptStatusTabsProps> = ({
             )}
             <span>{tab.label}</span>
             <span
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-full leading-tight transition-colors ${
+              className={`text-[10.5px] font-bold tabular-nums px-2 py-0.5 rounded-full leading-tight transition-colors ${
                 isActive
                   ? 'bg-[#06294D] text-[#FAD465]'
-                  : 'bg-[#EDF2F7] text-[#718096]'
+                  : 'bg-[#EDF2F7] text-[#475569]'
               }`}
             >
               {tab.count}

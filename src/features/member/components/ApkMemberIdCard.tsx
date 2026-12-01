@@ -3,6 +3,7 @@ import type { MemberProfile } from '../types/member.types';
 import { generateQrMatrix } from '@/features/admin/profile/utils/qrGenerator';
 import { BarcodeSvg } from '@/components/common/BarcodeSvg';
 import { getPublicVerificationUrl } from '@/utils/verificationUrl';
+import { getInitials, getValidAvatarUrl } from '@/utils/avatar';
 import idCardBg from '@/assets/id_card_bg.png';
 import hrsjmLogo from '@/assets/hrsjm_logo.png';
 import { Phone, X, ExternalLink, ShieldCheck } from 'lucide-react';
@@ -55,6 +56,7 @@ export const ApkMemberIdCard: React.FC<ApkMemberIdCardProps> = ({
   const joinedOn = formatCardDate(member.validFrom || member.joiningDate, '11 Sept 2026');
   const membershipType = member.categoryTitle || 'Individual Member';
   const fullName = member.fullName || 'SAHIL Test Member';
+  const avatarUrl = getValidAvatarUrl(member.avatarUrl);
   const status = member.status === 'ACTIVE' || !member.status ? 'Active' : member.status;
 
   const handleClick = (e: React.MouseEvent) => {
@@ -175,15 +177,18 @@ export const ApkMemberIdCard: React.FC<ApkMemberIdCardProps> = ({
           {/* 4. Card Body: Avatar, Member Info, QR Code */}
           <div className="absolute bottom-0 left-0 right-0 h-[67%] px-3.5 sm:px-4 pb-3 sm:pb-3.5 flex items-center justify-between gap-2.5 sm:gap-3 z-10">
             {/* Left: Member Portrait Photo Frame */}
-            <div className="w-[64px] h-[78px] sm:w-[72px] sm:h-[86px] rounded-lg overflow-hidden border-[1.5px] border-[#CAA048] bg-[#0A2550] shrink-0 shadow-md">
-              <img
-                src={
-                  member.avatarUrl ||
-                  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=300'
-                }
-                alt={fullName}
-                className="w-full h-full object-cover"
-              />
+            <div className="w-[64px] h-[78px] sm:w-[72px] sm:h-[86px] rounded-lg overflow-hidden border-[1.5px] border-[#CAA048] bg-[#0A2550] shrink-0 shadow-md flex items-center justify-center">
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt={fullName}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="font-serif font-extrabold text-lg sm:text-xl text-[#F6B819] tracking-wide">
+                  {getInitials(fullName)}
+                </span>
+              )}
             </div>
 
             {/* Middle: Member Name, Category, Key-Value Info Rows */}

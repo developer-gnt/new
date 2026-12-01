@@ -15,85 +15,7 @@ export interface MemberNotice {
 
 const STORAGE_KEY = 'hrsjm_member_notifications_v2';
 
-export const DEFAULT_MEMBER_NOTICES: MemberNotice[] = [
-  {
-    id: 'notif-1',
-    category: 'MEMBERSHIP',
-    title: 'Digital ID Card & Membership Credential Activated',
-    message: 'Your accredited membership has been verified and active. You may view your 3D digital flip card or download the credential PDF.',
-    timestamp: 'Today, 10:15 AM',
-    isRead: false,
-    priority: 'HIGH',
-    actionPath: '/member/id-card',
-    actionLabel: 'View Digital ID',
-  },
-  {
-    id: 'notif-2',
-    category: 'BULLETIN',
-    title: 'Physical Welcome Kit Dispatched via Speed Post',
-    message: 'Your official welcome kit containing embossed PVC card, badge, and constitution handbook has been processed. Tracking number: SP729104829IN.',
-    timestamp: 'Yesterday, 04:30 PM',
-    isRead: false,
-    priority: 'NORMAL',
-    actionPath: '/member/dashboard',
-    actionLabel: 'Track Kit',
-  },
-  {
-    id: 'notif-3',
-    category: 'EVENT',
-    title: 'Pass Confirmed: 44th Annual Human Rights Convention',
-    message: 'You are registered for the National Convention at Vigyan Bhawan, New Delhi on Nov 25, 2026. Please carry your digital ID card.',
-    timestamp: '2 Nov 2026',
-    isRead: false,
-    priority: 'HIGH',
-    actionPath: '/member/events',
-    actionLabel: 'View Pass',
-  },
-  {
-    id: 'notif-4',
-    category: 'RECEIPT',
-    title: '80G Tax Exemption Receipt #HRSJM-80G-2026-0842 Generated',
-    message: 'Your recent annual contribution of ₹2,500 has been reconciled. Formal tax exemption certificate is available for download in your Passbook.',
-    timestamp: '1 Nov 2026',
-    isRead: true,
-    priority: 'NORMAL',
-    actionPath: '/member/passbook',
-    actionLabel: 'Download 80G',
-  },
-  {
-    id: 'notif-5',
-    category: 'SUPPORT',
-    title: 'Helpdesk Update: Complaint #TKT-8902 in Judicial Review',
-    message: 'The legal cell has reviewed your complaint regarding arbitrary worker detention. The senior panel advocate has drafted formal representation.',
-    timestamp: '30 Oct 2026',
-    isRead: true,
-    priority: 'HIGH',
-    actionPath: '/member/support',
-    actionLabel: 'View Ticket',
-  },
-  {
-    id: 'notif-6',
-    category: 'BULLETIN',
-    title: 'National Directive: Winter Legal Literacy Clinics',
-    message: 'All district members are invited to facilitate the upcoming citizen rights outreach drives starting December 1st across 28 states.',
-    timestamp: '28 Oct 2026',
-    isRead: true,
-    priority: 'NORMAL',
-    actionPath: '/member/news',
-    actionLabel: 'Read Circular',
-  },
-  {
-    id: 'notif-7',
-    category: 'EVENT',
-    title: 'RTI Awareness Webinar Registration Open',
-    message: 'Free interactive session with former Central Information Commissioners on drafting effective Section 6(1) RTI applications.',
-    timestamp: '25 Oct 2026',
-    isRead: true,
-    priority: 'NORMAL',
-    actionPath: '/member/events',
-    actionLabel: 'Browse Events',
-  },
-];
+export const DEFAULT_MEMBER_NOTICES: MemberNotice[] = [];
 
 interface MemberNotificationsState {
   notices: MemberNotice[];
@@ -158,7 +80,7 @@ class MemberNotificationsStore {
     this.hasSynced = true;
     try {
       const liveItems = await notificationsService.fetchMyNotifications();
-      if (Array.isArray(liveItems) && liveItems.length > 0) {
+      if (Array.isArray(liveItems)) {
         const mappedLive: MemberNotice[] = liveItems.map((item) => ({
           id: item.recipient_id || item.notification.id,
           category: (item.notification.category?.toUpperCase() as any) || 'BULLETIN',

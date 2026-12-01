@@ -520,6 +520,11 @@ export const SeekerHomePage: React.FC = () => {
           </Link>
         </div>
 
+        {seekerEvents.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-[#DCE4EC] p-5 text-center text-xs text-slate-500">
+            No upcoming relief camps or events scheduled right now.
+          </div>
+        ) : (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {seekerEvents.map((evt) => (
             <div
@@ -563,6 +568,7 @@ export const SeekerHomePage: React.FC = () => {
             </div>
           ))}
         </div>
+        )}
       </section>
 
       {/* 9. STORIES OF HOPE & NEWS (Exact NewsCard component from APK) */}
@@ -580,6 +586,11 @@ export const SeekerHomePage: React.FC = () => {
           </Link>
         </div>
 
+        {seekerNews.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 text-center text-xs text-slate-500">
+            No news bulletins published for seekers yet.
+          </div>
+        ) : (
         <div className="space-y-2.5">
           {seekerNews.map((news) => (
             <Link
@@ -612,6 +623,7 @@ export const SeekerHomePage: React.FC = () => {
             </Link>
           ))}
         </div>
+        )}
       </section>
 
       {/* 10. ABOUT HRSJM SECTION (Exact AboutSection replication with media play card) */}

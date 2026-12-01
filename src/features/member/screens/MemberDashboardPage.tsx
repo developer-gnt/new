@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Calendar,
@@ -11,11 +11,15 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useCurrentMember } from '../store/memberStore';
+import { eventsStore } from '@/features/admin/events/store/eventsStore';
+import { isAdminCreatedEvent } from '@/features/admin/events/services/eventsService';
+import type { EventListItem } from '@/features/admin/events/types/events.types';
+import { filterEventsForRole } from '@/features/content';
 import { GlobalPaymentModal } from '../../payments';
 import memberHeroRally from '../../../assets/images/member-hero-rally.jpg';
 import eventLegalAwareness from '../../../assets/images/event-legal-awareness.jpg';
 
-function formatCardDate(dateVal?: string | Date | null, fallback = '15 Sep 2026'): string {
+function formatCardDate(dateVal?: string | Date | null, fallback = 'Pending'): string {
   if (!dateVal) return fallback;
   try {
     const d = new Date(dateVal);
@@ -30,21 +34,56 @@ function formatCardDate(dateVal?: string | Date | null, fallback = '15 Sep 2026'
   }
 }
 
+function getEventDayMonth(dateVal?: string): { day: string; month: string } {
+  if (!dateVal) return { day: '--', month: 'TBD' };
+  const d = new Date(dateVal);
+  if (Number.isNaN(d.getTime())) return { day: '--', month: 'TBD' };
+  return {
+    day: String(d.getDate()).padStart(2, '0'),
+    month: d.toLocaleDateString('en-IN', { month: 'short' }),
+  };
+}
+
 export const MemberDashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const { member, fetchMember, processDonation } = useCurrentMember();
+  const eventsSnapshot = useSyncExternalStore<{ events: EventListItem[]; version: number }>(
+    eventsStore.subscribe,
+    eventsStore.getSnapshot,
+  );
   const [isDonateModalOpen, setIsDonateModalOpen] = useState(false);
 
   useEffect(() => {
     fetchMember();
+    eventsStore.fetchEvents().catch(() => {});
   }, [fetchMember]);
+
+  const roleAuthorizedEvents = useMemo(
+    () => filterEventsForRole(eventsSnapshot.events.filter(isAdminCreatedEvent), 'MEMBER'),
+    [eventsSnapshot.events],
+  );
+
+  const upcomingEvents = useMemo(
+    () =>
+      roleAuthorizedEvents.filter(
+        (e) => (e.status || 'UPCOMING').toUpperCase() === 'UPCOMING',
+      ),
+    [roleAuthorizedEvents],
+  );
+
+  const featuredEvent = upcomingEvents[0] || roleAuthorizedEvents[0] || null;
+  const featuredBadge = getEventDayMonth(featuredEvent?.startAt);
+  const featuredFormatLabel =
+    featuredEvent?.eventType === 'ONLINE'
+      ? 'Online'
+      : featuredEvent?.eventType === 'HYBRID'
+        ? 'Hybrid'
+        : 'In Person';
 
   const memberSinceStr = formatCardDate(
     member.joiningDate || member.validFrom,
-    '15 Sep 2026'
+    'Pending',
   );
-
-  console.log({ member })
 
   return (
     <div className="space-y-6 font-sans pb-16">
@@ -65,7 +104,7 @@ export const MemberDashboardPage: React.FC = () => {
             Welcome,
           </div>
           <h1 className="text-[#FAD465] font-serif font-black text-2xl sm:text-3xl lg:text-4xl leading-tight tracking-tight">
-            {member.fullName || 'SAHIL Test Member'}
+            {member.fullName || 'HRSJM Member'}
           </h1>
           <p className="text-white/95 text-xs sm:text-sm max-w-2xl leading-relaxed font-normal">
             Thank you for being a valued member of HRSJM. Together, we work for a fairer,
@@ -170,7 +209,7 @@ export const MemberDashboardPage: React.FC = () => {
                 <Users size={18} />
               </div>
               <span className="text-[#011F39] font-black text-lg sm:text-xl">
-                {member.stats?.eventsAttended ?? 5}
+                {member.stats?.eventsAttended ?? 0}
               </span>
               <span className="text-slate-500 text-[10.5px] sm:text-xs font-medium leading-tight mt-0.5">
                 Events Attended
@@ -196,7 +235,7 @@ export const MemberDashboardPage: React.FC = () => {
                 <FileText size={18} />
               </div>
               <span className="text-[#011F39] font-black text-lg sm:text-xl">
-                {member.stats?.ticketsCount ?? 3}
+                {member.stats?.ticketsCount ?? 0}
               </span>
               <span className="text-slate-500 text-[10.5px] sm:text-xs font-medium leading-tight mt-0.5">
                 Complaint Submitted
@@ -221,60 +260,72 @@ export const MemberDashboardPage: React.FC = () => {
             </button>
           </div>
 
-          <div
-            onClick={() => navigate('/member/events')}
-            className="bg-white rounded-2xl border border-[#DCE4EC] p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 hover:shadow-md transition cursor-pointer"
-          >
-            {/* Event Media with Date Badge */}
-            <div className="w-full sm:w-36 h-32 sm:h-28 rounded-xl overflow-hidden relative shrink-0 bg-[#011F39]">
-              <img
-                src={eventLegalAwareness}
-                alt="Human Rights Awareness Seminar"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute top-2 left-2 bg-white rounded-lg px-2 py-1 text-center shadow-md min-w-[42px]">
-                <div className="text-[#06294D] font-bold text-base leading-none">15</div>
-                <div className="text-slate-500 text-[10px] font-bold uppercase leading-none mt-0.5">
-                  Nov
-                </div>
-              </div>
-            </div>
-
-            {/* Event Details */}
-            <div className="flex-1 flex flex-col justify-between min-h-[96px]">
-              <div>
-                <div className="flex items-center gap-1.5 mb-1.5">
-                  <span className="bg-[#FEF3C7] text-[#92400E] px-2.5 py-0.5 rounded-full text-[10.5px] font-bold">
-                    Seminar
-                  </span>
-                  <span className="bg-[#E0F2FE] text-[#0284C7] px-2.5 py-0.5 rounded-full text-[10.5px] font-bold">
-                    In Person
-                  </span>
-                </div>
-                <h3 className="text-[#0A2540] font-bold text-sm sm:text-base leading-snug line-clamp-2">
-                  Human Rights Awareness Seminar
-                </h3>
-                <div className="flex items-center gap-1 text-slate-500 text-xs mt-1">
-                  <MapPin size={13} className="text-slate-400 shrink-0" />
-                  <span>Kurla, Mumbai</span>
+          {featuredEvent ? (
+            <div
+              onClick={() => navigate('/member/events')}
+              className="bg-white rounded-2xl border border-[#DCE4EC] p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 hover:shadow-md transition cursor-pointer"
+            >
+              {/* Event Media with Date Badge */}
+              <div className="w-full sm:w-36 h-32 sm:h-28 rounded-xl overflow-hidden relative shrink-0 bg-[#011F39]">
+                <img
+                  src={featuredEvent.coverImageUrl || eventLegalAwareness}
+                  alt={featuredEvent.title}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute top-2 left-2 bg-white rounded-lg px-2 py-1 text-center shadow-md min-w-[42px]">
+                  <div className="text-[#06294D] font-bold text-base leading-none">
+                    {featuredBadge.day}
+                  </div>
+                  <div className="text-slate-500 text-[10px] font-bold uppercase leading-none mt-0.5">
+                    {featuredBadge.month}
+                  </div>
                 </div>
               </div>
 
-              <div className="flex justify-end mt-2">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate('/member/events');
-                  }}
-                  className="bg-[#EAA532] hover:bg-[#d49124] text-[#011F39] font-bold text-xs px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-xs"
-                >
-                  <span>Register Now</span>
-                  <ArrowRight size={12} />
-                </button>
+              {/* Event Details */}
+              <div className="flex-1 flex flex-col justify-between min-h-[96px]">
+                <div>
+                  <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+                    <span className="bg-[#FEF3C7] text-[#92400E] px-2.5 py-0.5 rounded-full text-[10.5px] font-bold">
+                      {featuredEvent.category || 'Event'}
+                    </span>
+                    <span className="bg-[#E0F2FE] text-[#0284C7] px-2.5 py-0.5 rounded-full text-[10.5px] font-bold">
+                      {featuredFormatLabel}
+                    </span>
+                  </div>
+                  <h3 className="text-[#0A2540] font-bold text-sm sm:text-base leading-snug line-clamp-2">
+                    {featuredEvent.title}
+                  </h3>
+                  <div className="flex items-center gap-1 text-slate-500 text-xs mt-1">
+                    <MapPin size={13} className="text-slate-400 shrink-0" />
+                    <span className="truncate">{featuredEvent.location || 'HRSJM Venue'}</span>
+                  </div>
+                </div>
+
+                <div className="flex justify-end mt-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate('/member/events');
+                    }}
+                    className="bg-[#EAA532] hover:bg-[#d49124] text-[#011F39] font-bold text-xs px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-xs"
+                  >
+                    <span>Register Now</span>
+                    <ArrowRight size={12} />
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <div className="bg-white rounded-2xl border border-[#DCE4EC] p-5 text-center space-y-2">
+              <Calendar size={24} className="mx-auto text-slate-300" />
+              <p className="text-sm font-bold text-[#011F39]">No upcoming events scheduled</p>
+              <p className="text-xs text-slate-500">
+                Events published by the Admin Secretariat will appear here automatically.
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Recommendations Row (2 cards side by side in mobile 2x2 style) */}
@@ -292,7 +343,7 @@ export const MemberDashboardPage: React.FC = () => {
                 <h4 className="font-bold text-[#06294D] text-sm">Upcoming Events</h4>
               </div>
               <p className="text-xs text-slate-500 mt-2">
-                5 events available to join.
+                {upcomingEvents.length} {upcomingEvents.length === 1 ? 'event' : 'events'} available to join.
               </p>
             </div>
             <div className="text-xs font-bold text-sky-600 hover:text-sky-700 flex items-center gap-1 mt-3">

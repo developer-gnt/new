@@ -17,8 +17,6 @@ export const UserLayout: React.FC = () => {
         setCollapsed(true);
       } else {
         setCollapsed(false);
-      }
-      if (window.innerWidth >= 768) {
         setMobileOpen(false);
       }
     };
@@ -28,7 +26,7 @@ export const UserLayout: React.FC = () => {
   }, []);
 
   const handleToggleSidebar = () => {
-    if (window.innerWidth < 768) {
+    if (window.innerWidth <= 1024) {
       setMobileOpen(prev => !prev);
     } else {
       setCollapsed(prev => !prev);
@@ -48,7 +46,7 @@ export const UserLayout: React.FC = () => {
       {/* Main Content Area (Dynamically margins away from fixed sidebar) */}
       <div
         className={`flex-1 flex flex-col min-w-0 min-h-screen transition-[margin] duration-300 ease-in-out ${
-          collapsed ? 'md:ml-[74px]' : 'md:ml-[268px]'
+          collapsed ? 'lg:ml-[74px]' : 'lg:ml-[268px]'
         }`}
       >
         {/* Top Header with Hamburger Toggle */}

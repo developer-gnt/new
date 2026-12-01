@@ -97,14 +97,14 @@ export const ReportsOverviewPage: React.FC = () => {
       {/* 2. ANALYTICS CHARTS SECTION (2-COL RESPONSIVE GRID) */}
       <div className="space-y-5 sm:space-y-6 w-full min-w-0">
         {/* Row 1: User Growth + User Distribution */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 w-full min-w-0">
-          <div className="w-full min-w-0">
+        <div className="grid grid-cols-1 lg:grid-cols-2 items-stretch gap-4 sm:gap-6 w-full min-w-0">
+          <div className="w-full min-w-0 h-full">
             <UserGrowthChart
               data={store.analytics.user_growth}
               currentPresetLabel={currentPresetLabel}
             />
           </div>
-          <div className="w-full min-w-0">
+          <div className="w-full min-w-0 h-full">
             <UserDistributionChart
               data={store.analytics.user_distribution}
               totalUsers={store.analytics.kpis?.total_users}
@@ -113,14 +113,14 @@ export const ReportsOverviewPage: React.FC = () => {
         </div>
 
         {/* Row 2: Donations Overview + Complaints Overview */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 w-full min-w-0">
-          <div className="w-full min-w-0">
+        <div className="grid grid-cols-1 lg:grid-cols-2 items-stretch gap-4 sm:gap-6 w-full min-w-0">
+          <div className="w-full min-w-0 h-full">
             <DonationsOverviewChart
               data={store.analytics.donations_overview}
               currentPresetLabel={currentPresetLabel}
             />
           </div>
-          <div className="w-full min-w-0">
+          <div className="w-full min-w-0 h-full">
             <ComplaintsOverviewChart
               data={store.analytics.complaints_overview}
               currentPresetLabel={currentPresetLabel}
@@ -129,8 +129,8 @@ export const ReportsOverviewPage: React.FC = () => {
         </div>
 
         {/* Row 3: Top Content Table + Events Overview */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 w-full min-w-0">
-          <div className="w-full min-w-0">
+        <div className="grid grid-cols-1 lg:grid-cols-2 items-stretch gap-4 sm:gap-6 w-full min-w-0">
+          <div className="w-full min-w-0 h-full">
             <TopContentTable
               rights={store.analytics.top_content.rights}
               blogs={store.analytics.top_content.blogs}
@@ -138,7 +138,7 @@ export const ReportsOverviewPage: React.FC = () => {
               currentPresetLabel={currentPresetLabel}
             />
           </div>
-          <div className="w-full min-w-0">
+          <div className="w-full min-w-0 h-full">
             <EventsOverviewChart
               data={store.analytics.events_overview}
               currentPresetLabel={currentPresetLabel}

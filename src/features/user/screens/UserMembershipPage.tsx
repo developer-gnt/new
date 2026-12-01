@@ -356,42 +356,47 @@ export const UserMembershipPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 lg:pb-12 space-y-5 sm:space-y-6 overflow-x-hidden">
       {/* Header Banner */}
-      <div className="rounded-3xl bg-[#06294D] text-white p-6 sm:p-8 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="max-w-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E9B82E]/20 text-[#FAD465] text-xs font-bold uppercase tracking-wider mb-2">
-            <CreditCard size={14} />
+      <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#011F39] via-[#06294D] to-[#0C2340] border border-[#FAD465]/25 text-white p-5 sm:p-6 md:p-8 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-5">
+        <div className="max-w-xl min-w-0">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9B82E]/20 border border-[#FAD465]/30 text-[#FAD465] text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-2.5">
+            <CreditCard size={13} className="shrink-0" />
             <span>National Membership Council</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white">Membership Categories &amp; Verification</h1>
-          <p className="text-xs sm:text-sm text-slate-200 mt-1">
+          <h1
+            className="text-xl sm:text-2xl md:text-3xl font-extrabold font-['Playfair_Display',Georgia,serif] tracking-tight text-white !text-white leading-snug"
+            style={{ color: '#FFFFFF' }}
+          >
+            Membership Categories &amp; Verification
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-200/90 mt-1.5 leading-relaxed">
             Choose your official post, undergo 3-step statutory verification, and receive your verified national appointment credentials.
           </p>
         </div>
 
         {/* Tab Toggle */}
-        <div className="flex items-center bg-white/10 p-1 rounded-2xl border border-white/20 shrink-0">
+        <div className="w-full md:w-auto grid grid-cols-2 md:inline-flex items-center bg-white/10 p-1 rounded-2xl border border-white/20 shrink-0 gap-1">
           <button
             type="button"
             onClick={() => {
               setActiveTab('categories');
               setViewMode('categories');
             }}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
               activeTab === 'categories' ? 'bg-[#E9B82E] text-[#011F39] shadow-xs' : 'text-slate-200 hover:text-white'
             }`}
           >
-            Membership Categories
+            Membership Posts
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('status')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
               activeTab === 'status' ? 'bg-[#E9B82E] text-[#011F39] shadow-xs' : 'text-slate-200 hover:text-white'
             }`}
           >
-            My Membership Status
+            My Status
           </button>
         </div>
       </div>
@@ -813,7 +818,7 @@ export const UserMembershipPage: React.FC = () => {
             </div>
 
             {/* Stepper Indicators */}
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-1.5 sm:gap-3 overflow-x-auto scrollbar-none pb-0.5 w-full md:w-auto">
               <button
                 type="button"
                 onClick={() => setCurrentStep(1)}
@@ -921,16 +926,16 @@ export const UserMembershipPage: React.FC = () => {
         /* Categories Listing View (APK clone) */
         <div className="space-y-6">
           {/* Category Filter Pills */}
-          <div className="flex items-center justify-between flex-wrap gap-3 pb-2">
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-              <span className="text-slate-400 font-bold uppercase text-[10px] tracking-wider mr-1 flex items-center gap-1">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-1">
+            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1 text-xs w-full sm:w-auto">
+              <span className="text-slate-400 font-bold uppercase text-[10px] tracking-wider mr-0.5 flex items-center gap-1 shrink-0">
                 <Filter size={12} />
                 Filter:
               </span>
               <button
                 type="button"
                 onClick={() => setCategoryFilter('all')}
-                className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 rounded-xl font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   categoryFilter === 'all'
                     ? 'bg-[#06294D] text-[#FAD465] shadow-xs'
                     : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -941,18 +946,18 @@ export const UserMembershipPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCategoryFilter('district_state')}
-                className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 rounded-xl font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   categoryFilter === 'district_state'
                     ? 'bg-[#06294D] text-[#FAD465] shadow-xs'
                     : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
               >
-                District & State ({DISTRICT_STATE_POSTS.length})
+                District &amp; State ({DISTRICT_STATE_POSTS.length})
               </button>
               <button
                 type="button"
                 onClick={() => setCategoryFilter('letter_pad')}
-                className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 rounded-xl font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   categoryFilter === 'letter_pad'
                     ? 'bg-[#06294D] text-[#FAD465] shadow-xs'
                     : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -963,7 +968,7 @@ export const UserMembershipPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCategoryFilter('national')}
-                className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 rounded-xl font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   categoryFilter === 'national'
                     ? 'bg-[#06294D] text-[#FAD465] shadow-xs'
                     : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -973,7 +978,7 @@ export const UserMembershipPage: React.FC = () => {
               </button>
             </div>
 
-            <span className="text-xs text-slate-500 font-medium">
+            <span className="text-xs text-slate-500 font-medium shrink-0">
               Showing <strong>{filteredPosts().length}</strong> available posts
             </span>
           </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   Search,
   X,
@@ -70,7 +70,9 @@ const CATEGORY_TABS: FilterTabItem[] = [
 export const MemberCausesPage: React.FC = () => {
   const { member, processDonation } = useCurrentMember();
   const { user } = useUserAuth();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
+  const isMemberPortal = location.pathname.startsWith('/member');
 
   const urlCategory = searchParams.get('category') as CauseCategoryKey | null;
   const urlCause = searchParams.get('cause') || searchParams.get('search') || '';
@@ -285,7 +287,11 @@ export const MemberCausesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 font-sans pb-16">
+    <div
+      className={`space-y-5 sm:space-y-6 font-sans pb-24 lg:pb-12 w-full overflow-x-hidden ${
+        isMemberPortal ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6'
+      }`}
+    >
       {/* ════════════════════════════════════════════════════════════
           1. TITLE SECTION: 1:1 Parity with APK
       ════════════════════════════════════════════════════════════ */}
@@ -401,7 +407,7 @@ export const MemberCausesPage: React.FC = () => {
       {/* ════════════════════════════════════════════════════════════
           4. CATEGORY FILTER PILLS: Horizontal Scrolling
       ════════════════════════════════════════════════════════════ */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none -mx-1 px-1">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none w-full max-w-full">
         {CATEGORY_TABS.map((tab) => {
           const isActive = activeTab === tab.key;
           return (

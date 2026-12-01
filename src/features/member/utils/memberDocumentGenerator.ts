@@ -3,6 +3,51 @@ import type { MemberProfile, MemberPassbookEntry } from '../types/member.types';
 import { generateQrMatrix } from '@/features/admin/profile/utils/qrGenerator';
 import { generateCode128BModules } from '@/components/common/BarcodeSvg';
 import { getPublicVerificationUrl } from '@/utils/verificationUrl';
+import { getInitials, getValidAvatarUrl } from '@/utils/avatar';
+
+/** Load an image URL and center-crop it to a JPEG data URL matching the ID card portrait ratio. */
+const loadCoverCroppedAvatarDataUrl = (
+  src: string,
+  targetW = 240,
+  targetH = 288,
+): Promise<string | null> =>
+  new Promise((resolve) => {
+    const img = new Image();
+    if (!src.startsWith('data:') && !src.startsWith('blob:')) {
+      img.crossOrigin = 'anonymous';
+    }
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(src.startsWith('data:image/') ? src : null);
+          return;
+        }
+        const imgRatio = img.width / img.height;
+        const boxRatio = targetW / targetH;
+        let sx = 0;
+        let sy = 0;
+        let sw = img.width;
+        let sh = img.height;
+        if (imgRatio > boxRatio) {
+          sw = img.height * boxRatio;
+          sx = (img.width - sw) / 2;
+        } else {
+          sh = img.width / boxRatio;
+          sy = (img.height - sh) / 2;
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+        resolve(canvas.toDataURL('image/jpeg', 0.9));
+      } catch {
+        resolve(src.startsWith('data:image/') ? src : null);
+      }
+    };
+    img.onerror = () => resolve(src.startsWith('data:image/') ? src : null);
+    img.src = src;
+  });
 
 /**
  * Generates an official HRSJM Certificate of Membership (A4 Landscape PDF).
@@ -173,7 +218,10 @@ export const downloadMemberCertificatePdf = (member: MemberProfile): void => {
 /**
  * Generates official Printable Membership Card PDF (CR80 PVC standard: 85.6 x 54 mm).
  */
-export const generateMemberCardPdf = (member: MemberProfile): jsPDF => {
+export const generateMemberCardPdf = (
+  member: MemberProfile,
+  resolvedAvatarDataUrl?: string | null,
+): jsPDF => {
   const W = 85.6;
   const H = 54.0;
 
@@ -207,21 +255,48 @@ export const generateMemberCardPdf = (member: MemberProfile): jsPDF => {
   doc.setTextColor(180, 83, 9);
   doc.text('MANAV ADHIKAR SANRAKSHAN • REG. ACT XXI OF 1860', W / 2, 9.5, { align: 'center' });
 
-  // Photo placeholder box
+  // Photo frame (embedded profile image or initials fallback)
   const photoW = 20;
   const photoH = 24;
   const photoX = 6;
   const photoY = 17;
 
-  doc.setFillColor(240, 244, 248);
+  doc.setFillColor(10, 37, 80); // #0A2550
   doc.setDrawColor(250, 212, 101);
   doc.setLineWidth(0.8);
   doc.roundedRect(photoX, photoY, photoW, photoH, 1.5, 1.5, 'FD');
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(6);
-  doc.setTextColor(100, 116, 139);
-  doc.text('PHOTO', photoX + 10, photoY + 13, { align: 'center' });
+  const validAvatar = getValidAvatarUrl(member.avatarUrl);
+  const embeddedAvatar =
+    resolvedAvatarDataUrl ??
+    (validAvatar && validAvatar.startsWith('data:image/') ? validAvatar : null);
+
+  let imageRendered = false;
+  if (embeddedAvatar) {
+    try {
+      const imgFormat = embeddedAvatar.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+      doc.addImage(
+        embeddedAvatar,
+        imgFormat,
+        photoX + 0.45,
+        photoY + 0.45,
+        photoW - 0.9,
+        photoH - 0.9,
+      );
+      imageRendered = true;
+    } catch {
+      imageRendered = false;
+    }
+  }
+
+  if (!imageRendered) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(246, 184, 25); // #F6B819
+    doc.text(getInitials(member.fullName || 'HRSJM Member'), photoX + photoW / 2, photoY + 13.5, {
+      align: 'center',
+    });
+  }
 
   // Member Information
   const infoX = 30;
@@ -342,9 +417,11 @@ export const generateMemberCardPdf = (member: MemberProfile): jsPDF => {
 /**
  * Downloads official Member Card PDF
  */
-export const downloadMemberCardPdf = (member: MemberProfile): void => {
-  const doc = generateMemberCardPdf(member);
-  const safeName = member.fullName.replace(/\s+/g, '_').toLowerCase();
+export const downloadMemberCardPdf = async (member: MemberProfile): Promise<void> => {
+  const validAvatar = getValidAvatarUrl(member.avatarUrl);
+  const croppedAvatar = validAvatar ? await loadCoverCroppedAvatarDataUrl(validAvatar) : null;
+  const doc = generateMemberCardPdf(member, croppedAvatar);
+  const safeName = (member.fullName || 'member').replace(/\s+/g, '_').toLowerCase();
   doc.save(`HRSJM_ID_Card_${safeName}_${member.membershipNumber}.pdf`);
 };
 
@@ -391,6 +468,7 @@ export const printMemberCardHtml = (member: MemberProfile): void => {
           .c-sub { font-size: 10px; color: #FAD465; margin-top: 3px; }
           .c-body { padding: 16px; display: flex; flex-direction: column; align-items: center; flex: 1; }
           .photo { width: 92px; height: 92px; border-radius: 50%; border: 3px solid #FAD465; object-fit: cover; margin-bottom: 10px; }
+          .photo-initials { background: #0A2550; color: #F6B819; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; }
           .name { font-size: 16px; font-weight: 800; color: #FFFFFF; margin-bottom: 3px; }
           .id-badge { background: #FAD465; color: #06294D; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-bottom: 12px; }
           .fields { width: 100%; font-size: 11.5px; color: #DCE4EC; line-height: 1.6; margin-bottom: 10px; }
@@ -410,7 +488,11 @@ export const printMemberCardHtml = (member: MemberProfile): void => {
               <div class="c-sub">MANAV ADHIKAR SANRAKSHAN TRUST</div>
             </div>
             <div class="c-body">
-              <img src="${member.avatarUrl || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200'}" class="photo" alt="Photo" />
+              ${
+                getValidAvatarUrl(member.avatarUrl)
+                  ? `<img src="${getValidAvatarUrl(member.avatarUrl)}" class="photo" alt="Photo" />`
+                  : `<div class="photo photo-initials">${getInitials(member.fullName || 'HRSJM Member')}</div>`
+              }
               <div class="name">${member.fullName}</div>
               <div class="id-badge">${member.membershipNumber}</div>
               <div class="fields">

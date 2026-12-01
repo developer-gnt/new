@@ -31,7 +31,16 @@ export const MemberEventsPage: React.FC = () => {
   }, []);
   const [selectedEvent, setSelectedEvent] = useState<EventListItem | null>(null);
   const [contributeEvent, setContributeEvent] = useState<EventListItem | null>(null);
-  const [registeredIds, setRegisteredIds] = useState<string[]>([]);
+  const regStorageKey = `hrsjm_member_event_regs_${member.userId || member.id || 'member'}`;
+  const [registeredIds, setRegisteredIds] = useState<string[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(regStorageKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
   const roleAuthorizedEvents = useMemo(
@@ -83,11 +92,23 @@ export const MemberEventsPage: React.FC = () => {
   const handleRegister = (event: EventListItem) => {
     if (registeredIds.includes(event.id)) {
       // Unregister
-      setRegisteredIds((prev) => prev.filter((id) => id !== event.id));
+      const next = registeredIds.filter((id) => id !== event.id);
+      setRegisteredIds(next);
+      try {
+        window.localStorage.setItem(regStorageKey, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
       setSuccessToast(`Cancelled registration for "${event.title}".`);
     } else {
       // Register
-      setRegisteredIds((prev) => [...prev, event.id]);
+      const next = [...registeredIds, event.id];
+      setRegisteredIds(next);
+      try {
+        window.localStorage.setItem(regStorageKey, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
       setSuccessToast(`Successfully registered! Pass allocated for ${member.fullName}.`);
     }
     setTimeout(() => setSuccessToast(null), 4000);

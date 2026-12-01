@@ -28,9 +28,9 @@ export const MemberSearchBar: React.FC<MemberSearchBarProps> = ({
   hasActiveFilters,
 }) => {
   return (
-    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4 w-full min-w-0">
-      {/* Search Input - Full width on mobile, max-w-md on desktop */}
-      <div className="relative w-full lg:max-w-md min-w-0">
+    <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-4 w-full min-w-0">
+      {/* Search Input */}
+      <div className="relative w-full xl:flex-1 xl:max-w-md min-w-0">
         <Search
           size={17}
           className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
@@ -54,14 +54,14 @@ export const MemberSearchBar: React.FC<MemberSearchBarProps> = ({
         )}
       </div>
 
-      {/* Filter / Sort / Actions: Clean 2x2 grid on mobile, row on tablet/desktop */}
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-nowrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto min-w-0">
-        {/* Category Dropdown */}
-        <div className="relative w-full sm:w-auto min-w-0">
+      {/* Filter / Sort / Actions: Clean 2x2 grid on mobile, wrap-safe row on tablet/laptop/desktop */}
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full xl:w-auto min-w-0">
+        {/* Category Dropdown - Explicit bounded width prevents long option labels from overlapping Sort */}
+        <div className="relative w-full sm:w-[190px] md:w-[210px] shrink-0 min-w-0">
           <select
             value={selectedCategory}
             onChange={(e) => onCategoryChange(e.target.value)}
-            className="w-full sm:w-auto h-10 px-3 pr-8 text-xs sm:text-[13px] font-medium rounded-xl border border-slate-300 bg-white text-slate-700 outline-none cursor-pointer focus:ring-2 focus:ring-[#011F39]/20 focus:border-[#011F39] transition-all appearance-none truncate"
+            className="w-full h-10 pl-3 pr-8 text-xs sm:text-[13px] font-medium rounded-xl border border-slate-300 bg-white text-slate-700 outline-none cursor-pointer focus:ring-2 focus:ring-[#011F39]/20 focus:border-[#011F39] transition-all appearance-none truncate box-border"
           >
             <option value="ALL">All Categories</option>
             {categories.map((cat) => (
@@ -77,11 +77,11 @@ export const MemberSearchBar: React.FC<MemberSearchBarProps> = ({
         </div>
 
         {/* Sort Selector */}
-        <div className="relative w-full sm:w-auto min-w-0">
+        <div className="relative w-full sm:w-[158px] shrink-0 min-w-0">
           <select
             value={sortOption}
             onChange={(e) => onSortChange(e.target.value as MemberSortOption)}
-            className="w-full sm:w-auto h-10 pl-8 pr-8 text-xs sm:text-[13px] font-medium rounded-xl border border-slate-300 bg-white text-slate-700 outline-none cursor-pointer focus:ring-2 focus:ring-[#011F39]/20 focus:border-[#011F39] transition-all appearance-none truncate"
+            className="w-full h-10 pl-8 pr-8 text-xs sm:text-[13px] font-medium rounded-xl border border-slate-300 bg-white text-slate-700 outline-none cursor-pointer focus:ring-2 focus:ring-[#011F39]/20 focus:border-[#011F39] transition-all appearance-none truncate box-border"
           >
             <option value="default">Sort: Default</option>
             <option value="name_asc">Name (A-Z)</option>
@@ -102,7 +102,7 @@ export const MemberSearchBar: React.FC<MemberSearchBarProps> = ({
         <button
           type="button"
           onClick={onOpenFilterModal}
-          className={`h-10 px-3.5 text-xs sm:text-[13px] font-medium rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1.5 w-full sm:w-auto ${
+          className={`h-10 px-3.5 text-xs sm:text-[13px] font-medium rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1.5 w-full sm:w-auto shrink-0 whitespace-nowrap ${
             hasActiveFilters
               ? 'border-[#011F39] bg-[#011F39]/5 text-[#011F39] font-bold'
               : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
@@ -119,10 +119,10 @@ export const MemberSearchBar: React.FC<MemberSearchBarProps> = ({
         <button
           type="button"
           onClick={onAddMember}
-          className="h-10 px-4 text-xs sm:text-[13px] font-bold rounded-xl border border-transparent bg-[#011F39] hover:bg-[#06294D] text-[#FAD465] cursor-pointer shadow-xs hover:shadow transition-all flex items-center justify-center gap-1.5 w-full sm:w-auto shrink-0"
+          className="h-10 px-4 text-xs sm:text-[13px] font-bold rounded-xl border border-transparent bg-[#011F39] hover:bg-[#06294D] text-[#FAD465] cursor-pointer shadow-xs hover:shadow transition-all flex items-center justify-center gap-1.5 w-full sm:w-auto shrink-0 whitespace-nowrap"
         >
           <UserPlus size={15} color="#FAD465" />
-          <span className="truncate">Add Member</span>
+          <span>Add Member</span>
         </button>
       </div>
     </div>

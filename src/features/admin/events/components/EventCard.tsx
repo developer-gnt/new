@@ -102,25 +102,25 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onPress, onEdit, on
         )}
 
         {/* Top Badges Overlay */}
-        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 pointer-events-none">
+        <div className="absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-start justify-between gap-1.5 pointer-events-none">
           {/* Status Badge */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border shadow-2xs backdrop-blur-xs ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`}
+              className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border shadow-2xs backdrop-blur-xs whitespace-nowrap ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`}
             >
               <span className={`w-1.5 h-1.5 rounded-full ${statusCfg.dot}`} />
               {statusCfg.label}
             </span>
 
             {event.isEnabled === false && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300 shadow-2xs">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300 shadow-2xs whitespace-nowrap">
                 <span>Disabled</span>
               </span>
             )}
           </div>
 
           {/* Right Tags & Featured Toggle */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
             {onToggleFeatured && (
               <button
                 type="button"
@@ -128,7 +128,7 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onPress, onEdit, on
                   e.stopPropagation();
                   onToggleFeatured(event);
                 }}
-                className={`pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold transition-all shadow-xs cursor-pointer ${
+                className={`pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap ${
                   isFeatured
                     ? 'bg-[#FAD465] hover:bg-[#f5c738] text-[#011F39] border border-amber-400'
                     : 'bg-black/40 hover:bg-black/60 text-white/90 hover:text-white backdrop-blur-xs border border-white/25'
@@ -148,7 +148,7 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onPress, onEdit, on
               </button>
             )}
 
-            <span className="text-[10px] font-bold px-2 py-1 rounded-md bg-[#011F39]/90 text-white shadow-2xs">
+            <span className="text-[10px] font-bold px-2 py-1 rounded-md bg-[#011F39]/90 text-white shadow-2xs truncate max-w-[120px]">
               {event.category}
             </span>
           </div>

@@ -38,7 +38,7 @@ export const DonationsOverviewChart: React.FC<DonationsOverviewChartProps> = ({
   const barWidth = 22;
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between w-full min-w-0 overflow-hidden">
+    <div className="h-full bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col w-full min-w-0 overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between gap-2 mb-4 w-full min-w-0">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -87,10 +87,10 @@ export const DonationsOverviewChart: React.FC<DonationsOverviewChartProps> = ({
       </div>
 
       {/* Bar Chart SVG */}
-      <div className="w-full min-w-0 overflow-hidden relative">
+      <div className="w-full min-w-0 overflow-hidden relative flex-1 flex items-end mt-auto">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-36 select-none"
+          className="w-full h-40 select-none"
           preserveAspectRatio="none"
         >
           {/* Grid lines */}

@@ -66,6 +66,17 @@ export const LoginPage: React.FC = () => {
             }
 
             const destination = resolveUserDestination(user);
+            if (roleParam === 'user' && destination !== '/user/dashboard') {
+              // Stay on login page so user can sign into a General User account
+              return;
+            }
+            if (roleParam === 'member' && destination !== '/member/dashboard') {
+              return;
+            }
+            if (roleParam === 'seeker' && destination !== '/seeker/home') {
+              return;
+            }
+
             navigate(destination, { replace: true });
           } else {
             authService.clearSession();
@@ -75,7 +86,7 @@ export const LoginPage: React.FC = () => {
           authService.clearSession();
         });
     }
-  }, [navigate]);
+  }, [navigate, roleParam]);
 
   /**
    * Client-side validation mirroring APK's auth.schemas.ts
@@ -151,18 +162,18 @@ export const LoginPage: React.FC = () => {
       }
 
       // Check if user specified a role parameter and has credentials for it
-      if (
-        roleParam === 'seeker' &&
-        (session.user.account_type === 'seeker' ||
-          session.user.roles?.some((r: any) => (r.name || r) === 'DONATION_SEEKER'))
-      ) {
+      const hasSeekerRole =
+        session.user.account_type === 'seeker' ||
+        session.user.assistance_status === 'APPROVED' ||
+        session.user.roles?.some((r: any) => ['DONATION_SEEKER', 'SEEKER'].includes((r.name || r).toUpperCase()));
+      if (roleParam === 'seeker' && hasSeekerRole) {
         navigate('/seeker/home', { replace: true });
         return;
       }
       if (
         roleParam === 'member' &&
         (session.user.account_type === 'member' ||
-          session.user.roles?.some((r: any) => (r.name || r) === 'MEMBER'))
+          session.user.roles?.some((r: any) => (r.name || r).toUpperCase() === 'MEMBER'))
       ) {
         navigate('/member/dashboard', { replace: true });
         return;

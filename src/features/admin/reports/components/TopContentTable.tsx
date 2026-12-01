@@ -23,7 +23,7 @@ export const TopContentTable: React.FC<TopContentTableProps> = ({
     activeTab === 'Rights' ? rights : activeTab === 'Blogs' ? blogs : news;
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between w-full min-w-0 overflow-hidden">
+    <div className="h-full bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col w-full min-w-0 overflow-hidden">
       {/* Header */}
       <div>
         <div className="flex items-center justify-between gap-2 mb-3 w-full min-w-0">
@@ -61,7 +61,7 @@ export const TopContentTable: React.FC<TopContentTableProps> = ({
       </div>
 
       {/* Table */}
-      <div className="w-full min-w-0 overflow-x-auto border border-slate-100 rounded-lg">
+      <div className="w-full min-w-0 overflow-x-auto border border-slate-100 rounded-lg flex-1">
         <table className="w-full text-left text-xs table-fixed">
           <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase tracking-wider">
             <tr>

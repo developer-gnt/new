@@ -114,7 +114,7 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
       className="portal-header sticky top-0 z-30 bg-white border-b border-[#DCE4EC] shadow-xs flex items-center justify-between gap-2 sm:gap-4 select-none"
     >
       {/* Left Section: Menu Toggle, Brand Logo (mobile only) & Title */}
-      <div style={styles.leftSection} className="flex items-center gap-2 sm:gap-3.5 min-w-0">
+      <div style={styles.leftSection} className="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1">
         {/* Responsive single menu toggle button */}
         <button
           type="button"
@@ -253,7 +253,9 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
                 style={styles.dropdownItem}
                 onClick={() => {
                   setProfileDropdownOpen(false);
-                  navigate('/member/id-card');
+                  navigate('/member/id-card#id-card', {
+                    state: { scrollToIdCard: Date.now() },
+                  });
                 }}
               >
                 <IdCard size={16} color="#06294D" />
@@ -396,7 +398,6 @@ const styles: Record<string, React.CSSProperties> = {
     gap: '12px',
   },
   statusPill: {
-    display: 'inline-flex',
     alignItems: 'center',
     gap: '6px',
     padding: '5px 12px',
@@ -408,7 +409,6 @@ const styles: Record<string, React.CSSProperties> = {
     textTransform: 'uppercase',
   },
   donateBtn: {
-    display: 'inline-flex',
     alignItems: 'center',
     gap: '6px',
     backgroundColor: '#FAD465',

@@ -129,13 +129,13 @@ export const SeekerProfilePage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 font-sans pb-16">
+    <div className="space-y-4 sm:space-y-6 font-sans pb-24 lg:pb-12">
       {/* 1. Signature Member-Style Profile Header Card */}
-      <div className="bg-gradient-to-r from-[#011F39] via-[#06294D] to-[#011F39] text-white p-6 md:p-8 rounded-2xl shadow-md border border-[#FAD465]/30 relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row items-center md:items-start gap-6 text-center md:text-left">
+      <div className="bg-gradient-to-r from-[#011F39] via-[#06294D] to-[#011F39] text-white p-4 sm:p-6 md:p-8 rounded-2xl shadow-md border border-[#FAD465]/30 relative overflow-hidden">
+        <div className="relative z-10 flex flex-col md:flex-row items-center md:items-start gap-4 sm:gap-6 text-center md:text-left">
           {/* Avatar with Camera Overlay */}
           <div className="relative group shrink-0">
-            <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden border-2 border-[#FAD465] shadow-lg bg-slate-800 flex items-center justify-center">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden border-2 border-[#FAD465] shadow-lg bg-slate-800 flex items-center justify-center">
               {user?.avatar_url ? (
                 <img
                   src={user.avatar_url}
@@ -220,58 +220,58 @@ export const SeekerProfilePage: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Tabs Bar (Exact Member tabs layout) */}
-      <div className="bg-white p-2 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center gap-2 text-xs">
+      {/* 2. Tabs Bar (2x2 compact grid on mobile, inline on desktop) */}
+      <div className="bg-white p-1.5 sm:p-2 rounded-2xl border border-slate-200/80 shadow-xs grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
         <button
           type="button"
           onClick={() => setActiveTab('PERSONAL')}
-          className={`px-4 py-2.5 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-2 ${
+          className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 min-w-0 ${
             activeTab === 'PERSONAL'
               ? 'bg-[#06294D] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <User className="w-4 h-4" />
-          Personal &amp; Family Identity
+          <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="truncate">Personal Identity</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('ADDRESS')}
-          className={`px-4 py-2.5 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-2 ${
+          className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 min-w-0 ${
             activeTab === 'ADDRESS'
               ? 'bg-[#06294D] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <MapPin className="w-4 h-4" />
-          Address &amp; Residential Details
+          <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="truncate">Address Details</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('DOCS')}
-          className={`px-4 py-2.5 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-2 ${
+          className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 min-w-0 ${
             activeTab === 'DOCS'
               ? 'bg-[#06294D] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <FileText className="w-4 h-4" />
-          KYC &amp; Welfare Documents
+          <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="truncate">KYC Documents</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('SECURITY')}
-          className={`px-4 py-2.5 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-2 ${
+          className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 min-w-0 ${
             activeTab === 'SECURITY'
               ? 'bg-[#06294D] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <Lock className="w-4 h-4" />
-          Security &amp; Password
+          <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="truncate">Security</span>
         </button>
       </div>
 
@@ -284,7 +284,7 @@ export const SeekerProfilePage: React.FC = () => {
       )}
 
       {/* 3. Tab Panels Container */}
-      <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200/80 shadow-xs">
+      <div className="bg-white rounded-2xl p-4 sm:p-6 md:p-8 border border-slate-200/80 shadow-xs">
         {/* Tab 1: Personal & Family Identity */}
         {activeTab === 'PERSONAL' && (
           <form onSubmit={handleSaveProfile} className="space-y-6">

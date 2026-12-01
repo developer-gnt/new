@@ -20,10 +20,22 @@ import type { RenewalPackageOption, MemberPassbookEntry } from '../types/member.
 import { generateMemberCertificatePdf } from '../utils/memberDocumentGenerator';
 import { GlobalPaymentModal, cashfreeService } from '../../payments';
 
+function formatSafeDate(dateStr?: string, fallback = 'Pending Activation'): string {
+  if (!dateStr) return fallback;
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return fallback;
+  return d.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
 export const MemberRenewalPage: React.FC = () => {
   const { member, processRenewal, setDevMemberState } = useCurrentMember();
 
   const [selectedPackageId, setSelectedPackageId] = useState<string>('standard_1yr');
+  const [referenceTime] = useState(() => Date.now());
   const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'NET_BANKING' | 'CREDIT_CARD' | 'CASHFREE'>('CASHFREE');
   const [copiedVpa, setCopiedVpa] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -42,16 +54,24 @@ export const MemberRenewalPage: React.FC = () => {
   const selectedPackage: RenewalPackageOption =
     MEMBER_RENEWAL_PACKAGES.find((p) => p.id === selectedPackageId) || MEMBER_RENEWAL_PACKAGES[0];
 
-  // Calculate new proposed expiration based on member's validity
+  const hasValidExpiry = Boolean(
+    member.validUpto && !Number.isNaN(new Date(member.validUpto).getTime())
+  );
+
+  // Calculate new proposed expiration based on member's validity (or today if expired/unset)
   const proposedExpiryStr = React.useMemo(() => {
-    const baseDate = new Date(member.validUpto);
-    baseDate.setFullYear(baseDate.getFullYear() + selectedPackage.durationYears);
-    return baseDate.toLocaleDateString('en-IN', {
+    const parsed = member.validUpto ? new Date(member.validUpto) : null;
+    const now = new Date(referenceTime);
+    const baseDate =
+      parsed && !Number.isNaN(parsed.getTime()) && parsed > now ? parsed : now;
+    const target = new Date(baseDate);
+    target.setFullYear(target.getFullYear() + selectedPackage.durationYears);
+    return target.toLocaleDateString('en-IN', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
     });
-  }, [member.validUpto, selectedPackage.durationYears]);
+  }, [member.validUpto, selectedPackage.durationYears, referenceTime]);
 
   const handleCopyVpa = () => {
     navigator.clipboard.writeText('hrsjm.central@icici');
@@ -117,11 +137,11 @@ export const MemberRenewalPage: React.FC = () => {
             <Clock className="w-3.5 h-3.5 text-slate-500" />
             <span>Interactive Expiry Simulation:</span>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => setDevMemberState('active')}
-              className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors ${
                 member.status === 'ACTIVE'
                   ? 'bg-emerald-600 text-white'
                   : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-300'
@@ -132,7 +152,7 @@ export const MemberRenewalPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setDevMemberState('expiring')}
-              className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors ${
                 member.status === 'EXPIRING_SOON'
                   ? 'bg-amber-600 text-white'
                   : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-300'
@@ -143,7 +163,7 @@ export const MemberRenewalPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setDevMemberState('expired')}
-              className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors ${
                 member.status === 'EXPIRED'
                   ? 'bg-rose-600 text-white'
                   : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-300'
@@ -155,76 +175,92 @@ export const MemberRenewalPage: React.FC = () => {
         </div>
       )}
 
-      {/* Hero: Current Validity Status Banner */}
+      {/* Hero: Current Validity Status Banner (HRSJM Navy & Gold) */}
       <div
-        className={`rounded-2xl p-6 md:p-8 text-white shadow-md relative overflow-hidden border ${
+        className={`rounded-2xl sm:rounded-3xl p-5 sm:p-6 md:p-8 text-white shadow-md relative overflow-hidden border bg-gradient-to-br from-[#011F39] via-[#06294D] to-[#0C2340] ${
           member.isExpired
-            ? 'bg-gradient-to-r from-rose-950 via-rose-900 to-rose-950 border-rose-500/40'
+            ? 'border-rose-400/40'
             : member.isExpiringSoon
-            ? 'bg-gradient-to-r from-amber-950 via-amber-900 to-amber-950 border-amber-500/40'
-            : 'bg-gradient-to-r from-[#011F39] via-[#06294D] to-[#011F39] border-[#FAD465]/30'
+            ? 'border-amber-400/40'
+            : 'border-[#FAD465]/30'
         }`}
       >
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/10 backdrop-blur-sm border border-white/20">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-6">
+          <div className="space-y-3 min-w-0">
+            <div
+              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider backdrop-blur-sm border ${
+                member.isExpired
+                  ? 'bg-rose-500/20 border-rose-400/40 text-rose-200'
+                  : member.isExpiringSoon
+                  ? 'bg-amber-400/20 border-amber-300/40 text-amber-200'
+                  : 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
+              }`}
+            >
               {member.isExpired ? (
                 <>
-                  <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
-                  <span className="text-rose-300">Membership Term Expired</span>
+                  <AlertTriangle className="w-3.5 h-3.5 text-rose-300 shrink-0" />
+                  <span>Membership Term Expired</span>
                 </>
               ) : member.isExpiringSoon ? (
                 <>
-                  <Clock className="w-3.5 h-3.5 text-amber-300" />
-                  <span className="text-amber-200">Renewal Window Open (Grace Period Active)</span>
+                  <Clock className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                  <span>Renewal Window Open</span>
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-emerald-200">Active Membership Status</span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+                  <span>Active Membership Status</span>
                 </>
               )}
             </div>
 
-            <h1 className="text-2xl md:text-3xl font-bold font-['Playfair_Display',Georgia,serif] tracking-tight text-white !text-white" style={{ color: '#FFFFFF' }}>
-              Membership Renewal & Extension Center
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold font-['Playfair_Display',Georgia,serif] tracking-tight text-white !text-white leading-snug" style={{ color: '#FFFFFF' }}>
+              Membership Renewal &amp; Extension Center
             </h1>
 
-            <p className="text-xs md:text-sm text-slate-200 max-w-xl leading-relaxed">
+            <p className="text-xs md:text-sm text-slate-200/90 max-w-xl leading-relaxed">
               Maintain unbroken human rights credentials, preserve your voting delegation, and extend your official photo ID card validity online.
             </p>
 
-            <div className="pt-2 flex flex-wrap items-center gap-4 text-xs">
-              <div>
-                <span className="text-slate-300 block text-[11px]">Member ID:</span>
-                <span className="font-mono font-bold text-white">{member.membershipNumber}</span>
+            <div className="pt-3 mt-1 border-t border-white/10 grid grid-cols-2 sm:flex sm:flex-wrap items-start sm:items-center gap-3 sm:gap-5 text-xs">
+              <div className="min-w-0">
+                <span className="text-slate-300/80 block text-[11px]">Member ID</span>
+                <span className="font-mono font-bold text-white break-all sm:break-normal">
+                  {member.membershipNumber || 'PENDING VERIFICATION'}
+                </span>
               </div>
-              <div className="border-l border-white/20 pl-4">
-                <span className="text-slate-300 block text-[11px]">Designation:</span>
-                <span className="font-semibold text-white">{member.categoryTitle}</span>
+              <div className="sm:border-l sm:border-white/20 sm:pl-5 min-w-0">
+                <span className="text-slate-300/80 block text-[11px]">Designation</span>
+                <span className="font-semibold text-white truncate block">
+                  {member.categoryTitle || 'Member'}
+                </span>
               </div>
-              <div className="border-l border-white/20 pl-4">
-                <span className="text-slate-300 block text-[11px]">Current Expiration Date:</span>
+              <div className="col-span-2 sm:col-span-1 sm:border-l sm:border-white/20 sm:pl-5 min-w-0">
+                <span className="text-slate-300/80 block text-[11px]">Current Expiration Date</span>
                 <span className="font-bold text-[#FAD465]">
-                  {new Date(member.validUpto).toLocaleDateString('en-IN', {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })}
+                  {formatSafeDate(member.validUpto)}
                 </span>
               </div>
             </div>
           </div>
 
           {/* Countdown & Grace Notice */}
-          <div className="bg-white/10 backdrop-blur-md border border-white/15 p-5 rounded-2xl text-center md:min-w-[200px] shrink-0">
-            <div className="text-3xl md:text-4xl font-black text-[#FAD465] font-mono">
-              {member.daysRemaining > 0 ? member.daysRemaining : Math.abs(member.daysRemaining)}
+          <div className="bg-white/10 backdrop-blur-md border border-white/15 p-4 sm:p-5 rounded-2xl text-center md:min-w-[210px] shrink-0">
+            <div className="text-2xl sm:text-3xl md:text-4xl font-black text-[#FAD465] font-mono">
+              {!hasValidExpiry
+                ? '—'
+                : member.daysRemaining > 0
+                  ? member.daysRemaining
+                  : Math.abs(member.daysRemaining)}
             </div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-300 mt-1">
-              {member.daysRemaining > 0 ? 'Days Remaining' : 'Days Overdue'}
+            <div className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-200 mt-1">
+              {!hasValidExpiry
+                ? 'Renewal Ready'
+                : member.daysRemaining > 0
+                  ? 'Days Remaining'
+                  : 'Days Overdue'}
             </div>
-            <div className="mt-3 text-[11px] text-slate-300 border-t border-white/15 pt-2">
+            <div className="mt-2.5 text-[11px] text-slate-300 border-t border-white/15 pt-2">
               30-day grace period without identity re-verification
             </div>
           </div>
@@ -259,10 +295,10 @@ export const MemberRenewalPage: React.FC = () => {
                   }`}
                 >
                   {/* Badges */}
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       <div
-                        className={`w-5 h-5 rounded-full border flex items-center justify-center ${
+                        className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
                           isSelected
                             ? 'border-[#06294D] bg-[#06294D] text-white'
                             : 'border-slate-300 bg-white'
@@ -270,27 +306,27 @@ export const MemberRenewalPage: React.FC = () => {
                       >
                         {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                       </div>
-                      <h3 className="font-extrabold text-[#06294D] text-base">{pkg.name}</h3>
+                      <h3 className="font-extrabold text-[#06294D] text-sm sm:text-base">{pkg.name}</h3>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       {pkg.recommended && (
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#FAD465] text-[#06294D] flex items-center gap-1">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-[#FAD465] text-[#06294D] flex items-center gap-1">
                           <Sparkles className="w-3 h-3" /> Recommended
                         </span>
                       )}
                       {pkg.discountBadge && (
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
                           {pkg.discountBadge}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-600 ml-7 leading-relaxed">{pkg.description}</p>
+                  <p className="text-xs text-slate-600 ml-0 sm:ml-7 leading-relaxed">{pkg.description}</p>
 
                   {/* Features List */}
-                  <div className="mt-3 ml-7 grid grid-cols-1 md:grid-cols-2 gap-1.5 text-xs text-slate-700">
+                  <div className="mt-3 ml-0 sm:ml-7 grid grid-cols-1 md:grid-cols-2 gap-1.5 text-xs text-slate-700">
                     {pkg.features.map((feat, idx) => (
                       <div key={idx} className="flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -300,7 +336,7 @@ export const MemberRenewalPage: React.FC = () => {
                   </div>
 
                   {/* Fee Footer */}
-                  <div className="mt-4 pt-3 ml-7 border-t border-slate-200/60 flex items-center justify-between">
+                  <div className="mt-4 pt-3 ml-0 sm:ml-7 border-t border-slate-200/60 flex items-center justify-between">
                     <span className="text-xs font-semibold text-slate-500">Total Contribution:</span>
                     <div className="flex items-baseline gap-2">
                       {pkg.originalFee && (
@@ -322,15 +358,15 @@ export const MemberRenewalPage: React.FC = () => {
         {/* Right Column: Checkout & Payment Gateway Simulation (5 Cols) */}
         <div className="lg:col-span-5 space-y-6">
           <div>
-            <h2 className="text-lg font-bold text-[#06294D] tracking-tight">
-              2. Payment & Extension Summary
+            <h2 className="text-lg font-bold font-['Playfair_Display',Georgia,serif] text-[#06294D] tracking-tight">
+              2. Payment &amp; Extension Summary
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Secure 256-bit encrypted statutory payment gateway with instant 80G tax receipt.
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-5">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-5">
             {/* Calculation summary */}
             <div className="space-y-2.5 text-xs border-b border-slate-100 pb-4">
               <div className="flex justify-between items-center text-slate-600">

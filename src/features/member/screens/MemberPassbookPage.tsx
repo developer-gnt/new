@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   FileText,
   Download,
@@ -16,7 +16,11 @@ import { generate80GReceiptPdf } from '../utils/memberDocumentGenerator';
 import { GlobalPaymentModal } from '../../payments';
 
 export const MemberPassbookPage: React.FC = () => {
-  const { member, passbook, processDonation } = useCurrentMember();
+  const { member, passbook, fetchMember, processDonation } = useCurrentMember();
+
+  useEffect(() => {
+    fetchMember(true);
+  }, [fetchMember]);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'ALL' | TransactionType>('ALL');
@@ -71,26 +75,29 @@ export const MemberPassbookPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8 font-sans pb-16">
+    <div className="space-y-6 sm:space-y-8 font-sans pb-16">
       {/* Top Banner / Metrics Overview */}
-      <div className="bg-gradient-to-r from-[#011F39] via-[#06294D] to-[#011F39] text-white p-6 md:p-8 rounded-2xl shadow-md border border-[#FAD465]/30 relative overflow-hidden">
-        <div className="relative z-10 space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#FAD465]/20 text-[#FAD465] border border-[#FAD465]/30 mb-2">
-                <FileText className="w-3.5 h-3.5" />
-                Statutory Financial Ledger & Tax Exemption Vault
+      <div className="bg-gradient-to-br from-[#011F39] via-[#06294D] to-[#0C2340] text-white p-5 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl shadow-md border border-[#FAD465]/30 relative overflow-hidden">
+        <div className="relative z-10 space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl sm:rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-[#FAD465]/15 text-[#FAD465] border border-[#FAD465]/30 mb-2.5 max-w-full">
+                <FileText className="w-3.5 h-3.5 shrink-0" />
+                <span className="leading-snug">Statutory Financial Ledger &amp; Tax Vault</span>
               </div>
-              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white !text-white" style={{ color: '#FFFFFF' }}>
-                Member Passbook & Receipts
+              <h1
+                className="text-xl sm:text-2xl md:text-3xl font-extrabold font-['Playfair_Display',Georgia,serif] tracking-tight text-white !text-white leading-snug"
+                style={{ color: '#FFFFFF' }}
+              >
+                Member Passbook &amp; Receipts
               </h1>
-              <p className="text-xs md:text-sm text-slate-200 max-w-xl mt-1">
+              <p className="text-xs md:text-sm text-slate-200/90 max-w-xl mt-1.5 leading-relaxed">
                 Complete verifiable audit trail of your membership contributions and humanitarian relief donations with instant 80G IT deductions.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="bg-white/10 backdrop-blur-sm border border-white/20 px-4 py-2.5 rounded-xl text-right">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto shrink-0">
+              <div className="bg-white/10 backdrop-blur-sm border border-white/20 px-4 py-2.5 rounded-xl flex items-center justify-between sm:block sm:text-right">
                 <span className="text-[11px] text-slate-300 block">Registered Donor PAN</span>
                 <span className="text-sm font-mono font-bold text-[#FAD465]">ABCDE1234F</span>
               </div>
@@ -98,31 +105,31 @@ export const MemberPassbookPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsContributeModalOpen(true)}
-                className="bg-[#FAD465] hover:bg-[#E9B82E] text-[#06294D] font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                className="bg-[#FAD465] hover:bg-[#E9B82E] text-[#06294D] font-bold text-xs px-4 py-3 sm:py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer w-full sm:w-auto"
               >
-                <Heart className="w-3.5 h-3.5 fill-[#06294D]" />
+                <Heart className="w-3.5 h-3.5 fill-[#06294D] shrink-0" />
                 <span>Contribute via Cashfree (80G)</span>
               </button>
             </div>
           </div>
 
           {/* Metric Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-            <div className="bg-white/10 backdrop-blur-md border border-white/15 p-4 rounded-xl">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-1">
+            <div className="bg-white/10 backdrop-blur-md border border-white/15 p-3.5 sm:p-4 rounded-xl">
               <span className="text-xs text-slate-300 block font-medium">Cumulative Contributions</span>
-              <span className="text-2xl font-black text-white font-mono mt-1 block">
+              <span className="text-xl sm:text-2xl font-black text-white font-mono mt-1 block">
                 ₹{totalAmount.toLocaleString('en-IN')}
               </span>
-              <span className="text-[11px] text-slate-400 mt-1 block">
+              <span className="text-[11px] text-slate-300/80 mt-1 block">
                 Across {passbook.length} total transactions
               </span>
             </div>
 
-            <div className="bg-white/10 backdrop-blur-md border border-white/15 p-4 rounded-xl">
-              <span className="text-xs text-[#FAD465] block font-bold flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5" /> 80G Tax Deductible Total
+            <div className="bg-white/10 backdrop-blur-md border border-white/15 p-3.5 sm:p-4 rounded-xl">
+              <span className="text-xs text-[#FAD465] font-bold flex items-center gap-1">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" /> 80G Tax Deductible Total
               </span>
-              <span className="text-2xl font-black text-[#FAD465] font-mono mt-1 block">
+              <span className="text-xl sm:text-2xl font-black text-[#FAD465] font-mono mt-1 block">
                 ₹{total80GEligible.toLocaleString('en-IN')}
               </span>
               <span className="text-[11px] text-slate-300 mt-1 block">
@@ -130,12 +137,12 @@ export const MemberPassbookPage: React.FC = () => {
               </span>
             </div>
 
-            <div className="bg-white/10 backdrop-blur-md border border-white/15 p-4 rounded-xl">
+            <div className="bg-white/10 backdrop-blur-md border border-white/15 p-3.5 sm:p-4 rounded-xl">
               <span className="text-xs text-slate-300 block font-medium">Form 10BD Compliance</span>
-              <span className="text-lg font-bold text-emerald-400 mt-1 block flex items-center gap-1.5">
-                <CheckCircle2 className="w-5 h-5" /> Reconciled & Reported
+              <span className="text-base sm:text-lg font-bold text-emerald-400 mt-1 flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" /> Reconciled &amp; Reported
               </span>
-              <span className="text-[11px] text-slate-400 mt-1 block">
+              <span className="text-[11px] text-slate-300/80 mt-1 block">
                 Synced with Income Tax e-filing portal
               </span>
             </div>
@@ -144,7 +151,7 @@ export const MemberPassbookPage: React.FC = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
         {/* Search */}
         <div className="relative w-full md:w-80">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -218,8 +225,87 @@ export const MemberPassbookPage: React.FC = () => {
             <p className="text-xs text-slate-400">Try resetting the filter or entering another search term.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+          <>
+            {/* Mobile Card List */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {filteredEntries.map((entry) => (
+                <div key={entry.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${getBadgeColor(
+                          entry.type
+                        )}`}
+                      >
+                        {entry.type.replace('_', ' ')}
+                      </span>
+                      {entry.has80GReceipt ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <CheckCircle2 className="w-2.5 h-2.5" /> 80G Eligible
+                        </span>
+                      ) : (
+                        <span className="text-[10px] text-slate-400 font-medium">Standard</span>
+                      )}
+                    </div>
+                    <span className="font-black text-base text-emerald-700 shrink-0 tabular-nums">
+                      ₹{entry.amount.toLocaleString('en-IN')}
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="font-bold text-slate-800 text-xs">{entry.title}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">
+                      {entry.description}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 text-[11px] bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                    <div className="min-w-0">
+                      <span className="text-slate-400 block text-[10px]">Receipt #</span>
+                      <span className="font-mono font-bold text-[#06294D] truncate block">
+                        {entry.receiptNumber}
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-slate-400 block text-[10px]">Date</span>
+                      <span className="font-medium text-slate-700">
+                        {new Date(entry.date).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </span>
+                    </div>
+                    <div className="col-span-2 min-w-0 pt-1 border-t border-slate-200/60 flex items-center justify-between gap-2">
+                      <span className="text-slate-500 font-medium">{entry.paymentMethod}</span>
+                      <span className="font-mono text-slate-500 truncate">{entry.transactionId}</span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedReceipt(entry)}
+                      className="py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
+                    >
+                      View Voucher
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadPdf(entry)}
+                      className="py-2 rounded-xl bg-[#06294D] hover:bg-[#083a6b] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                    >
+                      <Download className="w-3.5 h-3.5 text-[#FAD465]" />
+                      <span>80G PDF</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Ledger Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                   <th className="py-3 px-4">Date & Time</th>
@@ -318,7 +404,8 @@ export const MemberPassbookPage: React.FC = () => {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 
@@ -349,15 +436,15 @@ export const MemberPassbookPage: React.FC = () => {
             </div>
 
             {/* Voucher Details */}
-            <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3 pb-3 border-b border-slate-200/80">
-                <div>
+            <div className="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pb-3 border-b border-slate-200/80">
+                <div className="min-w-0">
                   <span className="text-slate-400 block text-[11px]">Receipt Number</span>
-                  <span className="font-mono font-bold text-slate-800 text-sm">
+                  <span className="font-mono font-bold text-slate-800 text-sm break-all">
                     {selectedReceipt.receiptNumber}
                   </span>
                 </div>
-                <div className="text-right">
+                <div className="sm:text-right">
                   <span className="text-slate-400 block text-[11px]">Date of Receipt</span>
                   <span className="font-medium text-slate-700">
                     {new Date(selectedReceipt.date).toLocaleDateString('en-IN', {
@@ -383,14 +470,14 @@ export const MemberPassbookPage: React.FC = () => {
                 <p className="text-slate-500 text-[11px] mt-0.5">{selectedReceipt.description}</p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200/80">
-                <div>
-                  <span className="text-slate-400 block text-[11px]">Payment Mode & Ref</span>
-                  <span className="font-medium text-slate-700">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pt-2 border-t border-slate-200/80">
+                <div className="min-w-0">
+                  <span className="text-slate-400 block text-[11px]">Payment Mode &amp; Ref</span>
+                  <span className="font-medium text-slate-700 break-all">
                     {selectedReceipt.paymentMethod} • <span className="font-mono text-[11px]">{selectedReceipt.transactionId}</span>
                   </span>
                 </div>
-                <div className="text-right">
+                <div className="sm:text-right">
                   <span className="text-slate-400 block text-[11px]">Amount Received</span>
                   <span className="text-xl font-black text-emerald-700">
                     ₹{selectedReceipt.amount.toLocaleString('en-IN')}
@@ -409,7 +496,7 @@ export const MemberPassbookPage: React.FC = () => {
             </div>
 
             {/* Voucher Actions */}
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <button
                 type="button"
                 onClick={() => handleDownloadPdf(selectedReceipt)}

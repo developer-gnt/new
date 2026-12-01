@@ -71,7 +71,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   return (
     <header
       style={styles.header}
-      className="portal-header sticky top-0 z-30 bg-white border-b border-[#DCE4EC] shadow-xs flex items-center justify-between gap-2 sm:gap-4 select-none"
+      className="portal-header relative bg-white border-b border-[#DCE4EC] shadow-xs flex items-center justify-between gap-2 sm:gap-4 select-none"
     >
       {/* Left Section: Mobile Menu Button & Title / Breadcrumb */}
       <div style={styles.leftSection} className="flex items-center gap-2 sm:gap-3.5 min-w-0">

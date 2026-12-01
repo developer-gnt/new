@@ -12,6 +12,7 @@ import {
   INITIAL_MEMBER_PASSBOOK,
 } from '../data/memberFixtures';
 import { memberService, type UpdateProfilePayload } from '../services/memberService';
+import { authStore } from '@/features/auth/store/authStore';
 
 const STORAGE_KEY = 'hrsjm_active_member';
 const PASSBOOK_STORAGE_KEY = 'hrsjm_member_passbook_data';
@@ -64,6 +65,8 @@ class MemberStore {
           if (u.full_name) base.fullName = u.full_name;
           if (u.email) base.email = u.email;
           if (u.mobile_number) base.phone = u.mobile_number;
+          if ('avatar' in u) base.avatarUrl = u.avatar || '';
+          if (u.dob || u.date_of_birth) base.dob = u.dob || u.date_of_birth;
           base.membershipNumber = u.membership_number || 'PENDING VERIFICATION';
           if (u.state || u.city) {
             base.address = {
@@ -180,10 +183,11 @@ class MemberStore {
     this.error = null;
 
     try {
-      const [membershipRes, userRes, impactRes] = await Promise.allSettled([
+      const [membershipRes, userRes, impactRes, receiptsRes] = await Promise.allSettled([
         memberService.getOwnMembership(),
         memberService.getOwnProfile(),
         memberService.getOwnImpact(),
+        memberService.getMyReceipts(100),
       ]);
 
       let changed = false;
@@ -224,12 +228,20 @@ class MemberStore {
       if (userRes.status === 'fulfilled' && userRes.value) {
         const uData = userRes.value.data || userRes.value;
         if (uData) {
+          const hasExplicitAvatar = 'avatar' in uData || 'avatar_url' in uData;
+          const resolvedAvatar = hasExplicitAvatar
+            ? (uData.avatar ?? uData.avatar_url ?? '')
+            : this.member.avatarUrl;
+          const resolvedDob =
+            uData.dob ?? uData.date_of_birth ?? this.member.dob;
+
           this.member = {
             ...this.member,
             fullName: uData.full_name || this.member.fullName,
             email: uData.email || this.member.email,
             phone: uData.mobile_number || uData.phone || this.member.phone,
-            avatarUrl: uData.avatar || uData.avatar_url || this.member.avatarUrl,
+            avatarUrl: resolvedAvatar,
+            dob: resolvedDob,
             bloodGroup: uData.blood_group || this.member.bloodGroup,
           };
           changed = true;
@@ -253,6 +265,82 @@ class MemberStore {
         }
       }
 
+      if (receiptsRes.status === 'fulfilled' && receiptsRes.value) {
+        const rawPayload = receiptsRes.value.data || receiptsRes.value;
+        const receiptItems: any[] = Array.isArray(rawPayload?.items)
+          ? rawPayload.items
+          : Array.isArray(rawPayload)
+            ? rawPayload
+            : [];
+
+        const mappedPassbook: MemberPassbookEntry[] = receiptItems.map((r: any) => {
+          const rawType = String(r.receipt_type || '').toUpperCase();
+          const mappedType: MemberPassbookEntry['type'] =
+            rawType === 'DONATION' || r.donation_payment_id
+              ? 'DONATION'
+              : rawType === 'RENEWAL'
+                ? 'MEMBERSHIP_RENEWAL'
+                : rawType === 'EVENT'
+                  ? 'EVENT_FEE'
+                  : 'MEMBERSHIP_FEE';
+
+          const rawMethod = String(
+            r.payment_method ||
+              r.donation_payment?.payment_method ||
+              r.membership_payment?.payment_method ||
+              'CASHFREE',
+          ).toUpperCase();
+          const paymentMethod: MemberPassbookEntry['paymentMethod'] =
+            rawMethod === 'UPI' ||
+            rawMethod === 'NET_BANKING' ||
+            rawMethod === 'CREDIT_CARD' ||
+            rawMethod === 'DEBIT_CARD' ||
+            rawMethod === 'CASH'
+              ? rawMethod
+              : 'CASHFREE';
+
+          const title =
+            r.cause ||
+            r.cause_name ||
+            (mappedType === 'DONATION'
+              ? 'Humanitarian Aid Contribution'
+              : mappedType === 'MEMBERSHIP_RENEWAL'
+                ? 'Membership Renewal Fee'
+                : 'Annual Membership Fee');
+
+          const txnId =
+            r.transaction_id ||
+            r.donation_payment?.gateway_payment_id ||
+            r.donation_payment?.gateway_order_id ||
+            r.membership_payment?.gateway_payment_id ||
+            r.membership_payment?.gateway_order_id ||
+            r.receipt_number ||
+            r.id;
+
+          return {
+            id: String(r.id || r.receipt_number),
+            receiptNumber: String(r.receipt_number || 'HRSJM-REC'),
+            date: String(r.receipt_date || r.created_at || new Date().toISOString()),
+            type: mappedType,
+            title,
+            description:
+              r.notes ||
+              r.donation_payment?.donation?.notes ||
+              `Official ${mappedType.replace('_', ' ').toLowerCase()} receipt`,
+            amount: Number(r.amount || 0),
+            paymentMethod,
+            transactionId: String(txnId),
+            status: 'SUCCESS',
+            has80GReceipt: Boolean(r.is_80g_eligible ?? mappedType === 'DONATION'),
+            donorPan: r.pan_number || r.donation_payment?.donation?.pan_number || undefined,
+            section80GRef: r.section_80g_ref || r.receipt_number || undefined,
+          };
+        });
+
+        this.passbook = mappedPassbook;
+        changed = true;
+      }
+
       this.hasFetched = true;
       if (changed) {
         this.notify();
@@ -272,20 +360,59 @@ class MemberStore {
    */
   public updateProfile = async (payload: UpdateProfilePayload): Promise<boolean> => {
     try {
+      let updatedUser: Record<string, any> | null = null;
       try {
-        await memberService.updateOwnProfile(payload);
+        const res = await memberService.updateOwnProfile(payload);
+        updatedUser = res?.data || res || null;
       } catch {
         // Fallback for offline simulation
       }
 
+      const nextFullName =
+        updatedUser?.full_name ??
+        (payload.full_name !== undefined ? payload.full_name : this.member.fullName);
+      const nextEmail =
+        updatedUser?.email ??
+        (payload.email !== undefined ? payload.email : this.member.email);
+      const nextPhone =
+        updatedUser?.mobile_number ??
+        updatedUser?.phone ??
+        (payload.phone !== undefined ? payload.phone : this.member.phone);
+      const hasServerAvatar =
+        updatedUser && ('avatar' in updatedUser || 'avatar_url' in updatedUser);
+      const nextAvatar = hasServerAvatar
+        ? (updatedUser?.avatar ?? updatedUser?.avatar_url ?? '')
+        : payload.avatar !== undefined
+          ? (payload.avatar ?? '')
+          : this.member.avatarUrl;
+      const nextDob =
+        updatedUser && ('dob' in updatedUser || 'date_of_birth' in updatedUser)
+          ? (updatedUser?.dob ?? updatedUser?.date_of_birth ?? '')
+          : payload.dob !== undefined
+            ? (payload.dob ?? '')
+            : this.member.dob;
+
       this.member = {
         ...this.member,
-        fullName: payload.full_name !== undefined ? payload.full_name : this.member.fullName,
-        email: payload.email !== undefined ? payload.email : this.member.email,
-        phone: payload.phone !== undefined ? payload.phone : this.member.phone,
-        avatarUrl: payload.avatar !== undefined ? payload.avatar : this.member.avatarUrl,
+        fullName: nextFullName,
+        email: nextEmail,
+        phone: nextPhone,
+        avatarUrl: nextAvatar,
+        dob: nextDob,
         bloodGroup: payload.blood_group !== undefined ? payload.blood_group : this.member.bloodGroup,
       };
+
+      authStore.updateUserState({
+        ...(nextFullName ? { full_name: nextFullName } : {}),
+        ...(nextEmail ? { email: nextEmail } : {}),
+        ...(nextPhone ? { mobile_number: nextPhone } : {}),
+        ...(payload.avatar !== undefined || hasServerAvatar
+          ? { avatar: nextAvatar || null, avatar_url: nextAvatar || null }
+          : {}),
+        ...(payload.dob !== undefined || (updatedUser && ('dob' in updatedUser || 'date_of_birth' in updatedUser))
+          ? { date_of_birth: nextDob || null }
+          : {}),
+      });
 
       this.notify();
       return true;

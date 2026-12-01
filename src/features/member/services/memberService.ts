@@ -4,7 +4,8 @@ export interface UpdateProfilePayload {
   full_name?: string;
   email?: string;
   phone?: string;
-  avatar?: string;
+  avatar?: string | null;
+  dob?: string | null;
   address?: string;
   blood_group?: string;
 }
@@ -95,6 +96,21 @@ export const memberService = {
     if (!getAuthToken()) return null;
     try {
       return await apiClient.get<any>('/donation-payments');
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * Fetches all official receipts (membership, renewal, donations) for the logged-in user
+   * GET /api/v1/receipts/my
+   */
+  async getMyReceipts(limit = 50) {
+    if (!getAuthToken()) return null;
+    try {
+      return await apiClient.get<any>(ENDPOINTS.receipts.my, {
+        params: { page: 1, limit },
+      });
     } catch {
       return null;
     }

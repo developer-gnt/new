@@ -8,9 +8,6 @@ import {
   GUEST_QUICK_ACTIONS,
   RIGHTS_CATEGORIES,
   WHAT_WE_DO_ITEMS,
-  UPCOMING_EVENTS,
-  LATEST_NEWS,
-  DEFAULT_HOME_BLOGS,
 } from '../data/userDashboardData';
 import type {
   AboutVideoData,
@@ -45,12 +42,12 @@ export const UserDashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, getMatchedSeekerApplication, updateAssistanceStatus } = useUserAuth();
 
-  // Dynamic Content States - initialized with APK source of truth defaults
+  // Dynamic Content States
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(DEFAULT_HERO_SLIDES);
   const [aboutVideo, setAboutVideo] = useState<AboutVideoData>(DEFAULT_ABOUT_VIDEO);
-  const [upcomingEvents, setUpcomingEvents] = useState<HomeEvent[]>(UPCOMING_EVENTS);
-  const [latestNews, setLatestNews] = useState<HomeNewsItem[]>(LATEST_NEWS);
-  const [blogs, setBlogs] = useState<HomeBlogItem[]>(DEFAULT_HOME_BLOGS);
+  const [upcomingEvents, setUpcomingEvents] = useState<HomeEvent[]>([]);
+  const [latestNews, setLatestNews] = useState<HomeNewsItem[]>([]);
+  const [blogs, setBlogs] = useState<HomeBlogItem[]>([]);
   const [impactStats] = useState<ImpactStats>(userHomeService.getImpactStats());
 
   // Modal States
@@ -99,9 +96,9 @@ export const UserDashboardPage: React.FC = () => {
           userHomeService.fetchHeroSlides(),
         ]);
         if (isMounted) {
-          if (events && events.length > 0) setUpcomingEvents(events);
-          if (news && news.length > 0) setLatestNews(news);
-          if (blogList && blogList.length > 0) setBlogs(blogList);
+          setUpcomingEvents(Array.isArray(events) ? events : []);
+          setLatestNews(Array.isArray(news) ? news : []);
+          setBlogs(Array.isArray(blogList) ? blogList : []);
           if (video) setAboutVideo(video);
           if (slides && slides.length > 0) setHeroSlides(slides);
         }
@@ -347,25 +344,31 @@ export const UserDashboardPage: React.FC = () => {
       <ImpactSection stats={impactStats} onDetailsPress={() => navigate('/about')} />
 
       {/* 9. Upcoming Events Section */}
-      <UpcomingEventsCarousel
-        events={upcomingEvents}
-        onViewAll={() => navigate('/events')}
-        onEventClick={() => navigate('/events')}
-      />
+      {upcomingEvents.length > 0 && (
+        <UpcomingEventsCarousel
+          events={upcomingEvents}
+          onViewAll={() => navigate('/events')}
+          onEventClick={() => navigate('/events')}
+        />
+      )}
 
       {/* 10. Latest News Section */}
-      <LatestNewsList
-        news={latestNews}
-        onViewAll={() => navigate('/news')}
-        onNewsClick={() => navigate('/news')}
-      />
+      {latestNews.length > 0 && (
+        <LatestNewsList
+          news={latestNews}
+          onViewAll={() => navigate('/news')}
+          onNewsClick={() => navigate('/news')}
+        />
+      )}
 
       {/* 11. Articles and Blogs Section */}
-      <ArticlesCarousel
-        blogs={blogs}
-        onViewAll={() => navigate('/blogs')}
-        onBlogClick={() => navigate('/blogs')}
-      />
+      {blogs.length > 0 && (
+        <ArticlesCarousel
+          blogs={blogs}
+          onViewAll={() => navigate('/blogs')}
+          onBlogClick={() => navigate('/blogs')}
+        />
+      )}
 
       {/* 12. Full-Width Community Donation Banner */}
       <DonationBanner onPress={() => navigate('/donations')} />

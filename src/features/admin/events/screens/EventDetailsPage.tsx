@@ -37,6 +37,7 @@ export const EventDetailsPage: React.FC = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [failedCoverUrl, setFailedCoverUrl] = useState<string | null>(null);
 
   if (!event) {
     return (
@@ -157,34 +158,34 @@ export const EventDetailsPage: React.FC = () => {
   const StatusIcon = currentStatus.icon;
 
   return (
-    <div className="w-full px-2 sm:px-4 py-4 space-y-6">
+    <div className="w-full min-w-0 px-1 sm:px-4 py-4 space-y-6">
       {/* Top Header & Breadcrumbs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-        <div>
+      <div className="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-4 pb-4 border-b border-slate-200 min-w-0">
+        <div className="space-y-2.5 min-w-0">
           <button
             onClick={() => navigate('/admin/events')}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#011F39] transition mb-2"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#011F39] transition cursor-pointer"
           >
             <ArrowLeft size={16} /> Back to Events Management
           </button>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${currentStatus.bg}`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border whitespace-nowrap shrink-0 ${currentStatus.bg}`}
             >
               <StatusIcon size={13} />
               {currentStatus.label}
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap shrink-0">
               {event.category}
             </span>
             {isEventFeatured(event.tags) && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400 text-slate-950 border border-amber-300 shadow-2xs font-sans">
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400 text-slate-950 border border-amber-300 shadow-2xs font-sans whitespace-nowrap shrink-0">
                 <Star size={11} fill="currentColor" />
                 Featured Event
               </span>
             )}
             {event.eventType && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#011F39]/10 text-[#011F39]">
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#011F39]/10 text-[#011F39] whitespace-nowrap shrink-0">
                 {event.eventType === 'IN_PERSON' ? '📍 In-Person' : event.eventType === 'ONLINE' ? '🌐 Online' : '🔄 Hybrid'}
               </span>
             )}
@@ -192,8 +193,8 @@ export const EventDetailsPage: React.FC = () => {
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="inline-flex rounded-lg shadow-sm border border-slate-300 overflow-hidden bg-white">
+        <div className="flex items-center gap-2 flex-wrap min-w-0">
+          <div className="inline-flex rounded-lg shadow-sm border border-slate-300 overflow-hidden bg-white shrink-0">
             <select
               value={event.targetAudience === 'MEMBERS' || event.targetAudience === 'SEEKERS' || event.targetAudience === 'USERS' ? event.targetAudience : 'ALL'}
               onChange={(e) => eventsStore.updateEvent(event.id, { targetAudience: e.target.value })}
@@ -206,7 +207,7 @@ export const EventDetailsPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="inline-flex rounded-lg shadow-sm border border-slate-300 overflow-hidden bg-white">
+          <div className="inline-flex rounded-lg shadow-sm border border-slate-300 overflow-hidden bg-white shrink-0">
             <select
               value={event.status}
               disabled={statusUpdating}
@@ -221,8 +222,9 @@ export const EventDetailsPage: React.FC = () => {
           </div>
 
           <button
+            type="button"
             onClick={() => eventsStore.setFeaturedEvent(event.id, !isEventFeatured(event.tags))}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold shadow-xs transition border cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold shadow-xs transition border cursor-pointer whitespace-nowrap shrink-0 ${
               isEventFeatured(event.tags)
                 ? 'bg-amber-100 hover:bg-amber-200 text-amber-900 border-amber-300'
                 : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'
@@ -240,7 +242,7 @@ export const EventDetailsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsPreviewOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#011F39] bg-white border border-[#011F39] rounded-lg hover:bg-slate-50 transition shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#011F39] bg-white border border-[#011F39] rounded-lg hover:bg-slate-50 transition shadow-sm cursor-pointer whitespace-nowrap shrink-0"
             title="Preview how users see this event"
           >
             <Eye size={14} /> Preview User View
@@ -249,7 +251,7 @@ export const EventDetailsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsEditModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#011F39] bg-[#FAD465] hover:bg-[#E9B82E] border border-[#E9B82E] rounded-lg transition shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#011F39] bg-[#FAD465] hover:bg-[#E9B82E] border border-[#E9B82E] rounded-lg transition shadow-sm cursor-pointer whitespace-nowrap shrink-0"
           >
             <FileEdit size={14} /> Edit Event
           </button>
@@ -257,15 +259,16 @@ export const EventDetailsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setShareModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-sm cursor-pointer whitespace-nowrap shrink-0"
           >
             <Share2 size={14} />
             <span>Share</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setShowDeleteConfirm(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition shadow-sm cursor-pointer whitespace-nowrap shrink-0"
           >
             <Trash2 size={14} /> Delete
           </button>
@@ -273,41 +276,41 @@ export const EventDetailsPage: React.FC = () => {
       </div>
 
       {/* Hero Cover Card */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        {event.coverImageUrl ? (
-          <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-slate-900">
-            <img
-              src={event.coverImageUrl}
-              alt={event.title}
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                (e.target as HTMLElement).style.display = 'none';
-              }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent flex flex-col justify-end p-6 sm:p-8">
-              <span className="text-xs font-bold text-[#FAD465] tracking-wider uppercase mb-1">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden min-w-0">
+        {event.coverImageUrl && failedCoverUrl !== event.coverImageUrl ? (
+          <>
+            <div className="w-full h-56 sm:h-72 md:h-80 overflow-hidden bg-slate-900">
+              <img
+                src={event.coverImageUrl}
+                alt={event.title}
+                className="w-full h-full object-cover"
+                onError={() => setFailedCoverUrl(event.coverImageUrl || null)}
+              />
+            </div>
+            <div className="p-5 sm:p-7 bg-white border-t border-slate-100">
+              <span className="text-xs font-bold text-[#B45309] tracking-wider uppercase mb-1.5 block">
                 {event.category} • {event.eventType || 'Event'}
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight drop-shadow-sm">
+              <h1 className="font-serif text-xl sm:text-2xl md:text-3xl font-bold text-[#011F39] tracking-tight break-words leading-snug">
                 {event.title}
               </h1>
               {event.shortInformation && (
-                <p className="text-slate-200 text-sm sm:text-base mt-2 line-clamp-2 max-w-3xl">
+                <p className="text-slate-600 text-sm sm:text-base mt-2 max-w-4xl leading-relaxed break-words">
                   {event.shortInformation}
                 </p>
               )}
             </div>
-          </div>
+          </>
         ) : (
           <div className="p-6 sm:p-8 bg-gradient-to-br from-[#011F39] to-[#043b6c] text-white">
-            <span className="text-xs font-bold text-[#FAD465] tracking-wider uppercase mb-1 block">
+            <span className="text-xs font-bold text-[#FAD465] tracking-wider uppercase mb-1.5 block">
               {event.category} • {event.eventType || 'Event'}
             </span>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-white tracking-tight break-words leading-snug">
               {event.title}
             </h1>
             {event.shortInformation && (
-              <p className="text-slate-200 text-sm sm:text-base mt-2 max-w-3xl">
+              <p className="text-slate-200 text-sm sm:text-base mt-2 max-w-4xl leading-relaxed break-words">
                 {event.shortInformation}
               </p>
             )}
@@ -316,45 +319,45 @@ export const EventDetailsPage: React.FC = () => {
       </div>
 
       {/* Main Grid: Details (Left) + Logistics Card (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 min-w-0">
         {/* Left Column (2 cols) */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-6 min-w-0">
           {/* Key Schedule & Venue Quick Banner */}
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-lg bg-[#011F39]/5 text-[#011F39]">
+          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="p-2.5 rounded-lg bg-[#011F39]/5 text-[#011F39] shrink-0">
                 <Calendar size={20} />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Date & Time</p>
-                <p className="text-sm font-bold text-slate-900 mt-0.5">{formattedDate}</p>
+                <p className="text-sm font-bold text-slate-900 mt-0.5 break-words">{formattedDate}</p>
                 <div className="flex items-center gap-1.5 text-xs text-slate-600 mt-0.5">
-                  <Clock size={13} className="text-slate-400" />
-                  <span>{timeDisplay}</span>
+                  <Clock size={13} className="text-slate-400 shrink-0" />
+                  <span className="break-words">{timeDisplay}</span>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-lg bg-[#011F39]/5 text-[#011F39]">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="p-2.5 rounded-lg bg-[#011F39]/5 text-[#011F39] shrink-0">
                 <MapPin size={20} />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Venue Location</p>
-                <p className="text-sm font-bold text-slate-900 mt-0.5">{event.location}</p>
+                <p className="text-sm font-bold text-slate-900 mt-0.5 break-words">{event.location}</p>
                 {event.address && (
-                  <p className="text-xs text-slate-600 mt-0.5 leading-snug">{event.address}</p>
+                  <p className="text-xs text-slate-600 mt-0.5 leading-snug break-words">{event.address}</p>
                 )}
               </div>
             </div>
           </div>
 
           {/* About / Description */}
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm min-w-0">
             <h3 className="text-lg font-bold text-slate-900 mb-3 pb-2 border-b border-slate-100">
               About This Event
             </h3>
-            <div className="prose prose-slate max-w-none text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+            <div className="prose prose-slate max-w-none text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words">
               {event.description || 'No detailed description provided.'}
             </div>
 
@@ -403,12 +406,12 @@ export const EventDetailsPage: React.FC = () => {
         </div>
 
         {/* Right Column: Attendance & Organizer Sidecard */}
-        <div className="space-y-6">
+        <div className="space-y-6 min-w-0">
           {/* Delegate Capacity & Registrations Card */}
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <h3 className="text-base font-bold text-slate-900 flex items-center justify-between">
+          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4 min-w-0">
+            <h3 className="text-base font-bold text-slate-900 flex items-center justify-between gap-2 flex-wrap">
               <span>Registrations</span>
-              <span className="text-xs font-bold text-slate-500">
+              <span className="text-xs font-bold text-slate-500 whitespace-nowrap">
                 {registrations} / {capacity} seats
               </span>
             </h3>
@@ -518,7 +521,7 @@ export const EventDetailsPage: React.FC = () => {
               </div>
               <div>
                 <span className="font-medium text-slate-600">Event ID:</span>{' '}
-                <code className="text-[11px] text-slate-700 bg-slate-100 px-1 py-0.5 rounded">{event.id}</code>
+                <code className="text-[11px] text-slate-700 bg-slate-100 px-1 py-0.5 rounded break-all">{event.id}</code>
               </div>
             </div>
           </div>

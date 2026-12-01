@@ -77,7 +77,7 @@ export const AssistanceStatsCards: React.FC<AssistanceStatsCardsProps> = ({
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-3.5 mb-5 w-full min-w-0">
+    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-3.5 mb-5 w-full min-w-0">
       {cards.map((card, idx) => {
         const Icon = card.icon;
         const isLast = idx === cards.length - 1;
@@ -90,7 +90,7 @@ export const AssistanceStatsCards: React.FC<AssistanceStatsCardsProps> = ({
               }
             }}
             className={`min-w-0 flex flex-col justify-between rounded-xl sm:rounded-2xl p-3 sm:p-3.5 transition-all duration-200 ${
-              isLast ? 'col-span-2 lg:col-span-1' : ''
+              isLast ? 'col-span-2 md:col-span-2 xl:col-span-1' : ''
             }`}
             style={{
               backgroundColor: '#FFFFFF',
