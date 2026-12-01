@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   User,
   ShieldCheck,
@@ -32,6 +32,9 @@ import { MemberFlipCard } from '../components/MemberFlipCard';
 
 export const MemberMembershipDetailsPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const isEmbeddedPortal =
+    location.pathname.startsWith('/member') || location.pathname.startsWith('/seeker');
   const { member, fetchMember } = useCurrentMember();
   const { user } = useAuth();
 
@@ -163,7 +166,13 @@ export const MemberMembershipDetailsPage: React.FC = () => {
   ];
 
   return (
-    <div className="w-full text-slate-800 font-sans pb-16">
+    <div
+      className={
+        isEmbeddedPortal
+          ? 'w-full min-w-0 text-slate-800 font-sans pb-16 box-border'
+          : 'w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16 text-slate-800 font-sans min-w-0 box-border'
+      }
+    >
       {/* ════════════════════════════════════════════════════════════
           MAIN FULL-WIDTH CONTAINER
       ════════════════════════════════════════════════════════════ */}
@@ -381,7 +390,7 @@ export const MemberMembershipDetailsPage: React.FC = () => {
             Membership Benefits
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-33 gap-3 sm:gap-4 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 w-full">
             {benefitsList.map((b) => {
               const IconComp = b.icon;
               return (
@@ -484,7 +493,7 @@ export const MemberMembershipDetailsPage: React.FC = () => {
 
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs divide-y divide-slate-100 overflow-hidden w-full">
             {/* Doc 1: Membership Certificate */}
-            <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-[#FFF9E6] border border-[#FDE68A] flex items-center justify-center text-[#06294D] shrink-0">
                   <Award size={20} />
@@ -499,7 +508,7 @@ export const MemberMembershipDetailsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
                 <button
                   type="button"
                   onClick={() => navigate('/member/certificate')}
@@ -521,7 +530,7 @@ export const MemberMembershipDetailsPage: React.FC = () => {
             </div>
 
             {/* Doc 2: Membership Card PDF */}
-            <div className="p-4 sm:p-5 flex items-center justify-between gap-3 border-b border-slate-100">
+            <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-[#FFF9E6] border border-[#FDE68A] flex items-center justify-center text-[#06294D] shrink-0">
                   <IdCard size={20} />
@@ -536,7 +545,7 @@ export const MemberMembershipDetailsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
                 <button
                   type="button"
                   onClick={() => setActiveModal('idcard')}
@@ -558,7 +567,7 @@ export const MemberMembershipDetailsPage: React.FC = () => {
             </div>
 
             {/* Doc 3: Membership Guidelines */}
-            <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-[#FFF9E6] border border-[#FDE68A] flex items-center justify-center text-[#06294D] shrink-0">
                   <FileText size={20} />
@@ -573,7 +582,7 @@ export const MemberMembershipDetailsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
                 <button
                   type="button"
                   onClick={() => setActiveModal('guidelines')}

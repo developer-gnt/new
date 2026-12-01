@@ -77,7 +77,7 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-slate-200/90 shadow-xs select-none">
       {/* Primary Top Header */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-[68px] flex items-center justify-between gap-2 sm:gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[68px] flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Hamburger Menu & Brand Logo & Wordmark */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           {onToggleSidebar && (

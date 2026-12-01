@@ -58,7 +58,7 @@ export const UserLayout: React.FC = () => {
         />
 
         {/* Dynamic Page Outlet with Error Boundary */}
-        <main className="flex-1 pb-16 md:pb-8">
+        <main className="flex-1 min-w-0 overflow-x-hidden pb-20 md:pb-8">
           <AppErrorBoundary key={location.pathname}>
             <Outlet key={location.pathname} />
           </AppErrorBoundary>

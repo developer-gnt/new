@@ -435,7 +435,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   heroLeft: {
     flex: 1,
-    minWidth: '320px',
+    minWidth: 0,
   },
   heroPill: {
     display: 'inline-block',
@@ -569,7 +569,7 @@ const styles: Record<string, React.CSSProperties> = {
   /* Events Grid */
   eventsGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
     gap: '20px',
   },
   card: {

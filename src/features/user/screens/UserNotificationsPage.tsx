@@ -285,7 +285,7 @@ export const UserNotificationsPage: React.FC = () => {
   }, [notifications, filter, searchQuery]);
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 min-w-0 box-border">
       {/* Editorial Hero Header Banner */}
       <div className="rounded-2xl border border-[#123F68] bg-gradient-to-r from-[#06294D] via-[#0B2F52] to-[#123F68] text-white p-6 sm:p-7 shadow-sm relative overflow-hidden">
         {/* Subtle decorative glow watermark */}

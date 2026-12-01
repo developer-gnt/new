@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Search,
   Filter,
@@ -44,6 +44,8 @@ const CATEGORY_TABS: { label: string; value: TransactionCategoryCode }[] = [
 export const UserTransactionsPage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isEmbeddedMemberPortal = location.pathname.startsWith('/member');
 
   // Filters State
   const [selectedCategory, setSelectedCategory] = useState<TransactionCategoryCode>('ALL');
@@ -183,7 +185,13 @@ export const UserTransactionsPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 font-sans">
+    <div
+      className={
+        isEmbeddedMemberPortal
+          ? 'w-full min-w-0 space-y-6 font-sans box-border'
+          : 'w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 font-sans min-w-0 box-border'
+      }
+    >
       {/* Top Banner Header */}
       <div className="bg-gradient-to-r from-[#011F39] via-[#06294D] to-[#011F39] text-white p-6 sm:p-8 rounded-2xl shadow-md border border-[#FAD465]/30 relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">

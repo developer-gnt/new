@@ -276,7 +276,7 @@ export const UserRightDetailsPage: React.FC<UserRightDetailsPageProps> = ({
   const remainingWords = titleWords.slice(1).join(' ');
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 space-y-6 pt-3 md:pt-4">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 min-w-0 box-border">
       {/* Top Navigation Bar with Back Button */}
       <div className="flex items-center justify-between gap-3">
         <button
