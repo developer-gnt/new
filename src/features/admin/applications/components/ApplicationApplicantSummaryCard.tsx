@@ -48,21 +48,7 @@ export const ApplicationApplicantSummaryCard: React.FC<ApplicationApplicantSumma
 
   return (
     <div
-      style={{
-        backgroundColor: '#FFFFFF',
-        borderRadius: '20px',
-        border: '1px solid #E2E8F0',
-        padding: '24px 28px',
-        boxShadow: '0 4px 20px rgba(6, 41, 77, 0.05)',
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '24px',
-        marginBottom: '24px',
-        position: 'relative',
-        overflow: 'hidden',
-      }}
+      className="p-4 sm:p-6 md:px-7 flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-6 mb-6 relative overflow-hidden bg-white rounded-[20px] border border-slate-200 shadow-[0_4px_20px_rgba(6,41,77,0.05)]"
     >
       {/* Top golden accent line */}
       <div
@@ -77,7 +63,7 @@ export const ApplicationApplicantSummaryCard: React.FC<ApplicationApplicantSumma
       />
 
       {/* Left Column: Avatar + Identity */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '20px', minWidth: '320px', flex: 1 }}>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 min-w-0 flex-1">
         <div style={{ position: 'relative', flexShrink: 0 }}>
           {application.avatarUrl && !imgError ? (
             <img
@@ -271,15 +257,7 @@ export const ApplicationApplicantSummaryCard: React.FC<ApplicationApplicantSumma
       </div>
 
       {/* Right Column: Fee Box & Review Status */}
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-end',
-          gap: '12px',
-          minWidth: '220px',
-        }}
-      >
+      <div className="flex flex-col items-start md:items-end gap-3 w-full md:w-auto md:min-w-[220px] shrink-0">
         {/* Status Pill */}
         <div>
           <span
@@ -314,13 +292,12 @@ export const ApplicationApplicantSummaryCard: React.FC<ApplicationApplicantSumma
 
         {/* Fee & Payment Card */}
         <div
+          className="text-left md:text-right w-full"
           style={{
-            textAlign: 'right',
             backgroundColor: '#FAF7F0',
             padding: '10px 16px',
             borderRadius: '12px',
             border: '1px solid #E2E8F0',
-            width: '100%',
           }}
         >
           <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>

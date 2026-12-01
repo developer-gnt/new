@@ -13,7 +13,7 @@ import {
 import { ADMIN_NAV_GROUPS } from './adminNavItems';
 import { useProfile } from '@/features/admin/profile/store/profileStore';
 import { useUnreadCount } from '@/features/admin/notifications/store/notificationsStore';
-import { getValidAvatarUrl } from '@/utils/avatar';
+import { getValidAvatarUrl, getInitials } from '@/utils/avatar';
 
 interface AdminHeaderProps {
   onToggleMobileSidebar: () => void;
@@ -134,7 +134,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
             style={styles.profileBtn}
             aria-expanded={profileDropdownOpen}
             aria-haspopup="true"
-            className="flex items-center gap-2 cursor-pointer p-1 rounded-lg hover:bg-slate-50 transition-colors"
+            className="flex items-center justify-center md:gap-2.5 cursor-pointer p-0.5 md:px-2 md:py-1 rounded-full md:rounded-lg hover:bg-slate-50 transition-colors"
           >
             {/* Avatar with Navy & Gold Ring */}
             <div style={styles.avatarRing} className="shrink-0">
@@ -148,7 +148,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                   />
                 ) : (
                   <span style={styles.avatarInitials}>
-                    {(profile.fullName || 'AD').slice(0, 2).toUpperCase()}
+                    {getInitials(profile.fullName, 'AD')}
                   </span>
                 )}
               </div>
@@ -274,7 +274,6 @@ const styles: Record<string, React.CSSProperties> = {
   rightSection: {
     display: 'flex',
     alignItems: 'center',
-    gap: '14px',
   },
   iconBtn: {
     position: 'relative',
@@ -317,12 +316,9 @@ const styles: Record<string, React.CSSProperties> = {
   profileBtn: {
     display: 'flex',
     alignItems: 'center',
-    gap: '10px',
     background: 'none',
     border: 'none',
     cursor: 'pointer',
-    padding: '4px 6px',
-    borderRadius: '8px',
     transition: 'background-color 0.15s',
   },
   avatarRing: {
@@ -331,6 +327,10 @@ const styles: Record<string, React.CSSProperties> = {
     borderRadius: '50%',
     padding: '2px',
     background: 'linear-gradient(135deg, #FAD465, #06294D)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxSizing: 'border-box',
   },
   avatarCore: {
     width: '100%',
@@ -340,12 +340,14 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   avatarInitials: {
     fontSize: '12px',
     fontWeight: 700,
     color: '#FAD465',
     letterSpacing: '0.04em',
+    lineHeight: 1,
   },
   profileInfo: {
     flexDirection: 'column',
@@ -367,6 +369,7 @@ const styles: Record<string, React.CSSProperties> = {
     right: 0,
     top: 'calc(100% + 8px)',
     width: '230px',
+    maxWidth: 'calc(100vw - 24px)',
     backgroundColor: '#FFFFFF',
     borderRadius: '10px',
     border: '1px solid #DCE4EC',

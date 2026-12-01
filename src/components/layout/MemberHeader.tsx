@@ -20,7 +20,7 @@ import { MEMBER_NAV_GROUPS } from './memberNavItems';
 import { useCurrentMember } from '../../features/member/store/memberStore';
 import { useMemberUnreadCount } from '../../features/member/store/memberNotificationsStore';
 import { HrsjmLogo } from '../common/HrsjmLogo';
-import { getValidAvatarUrl } from '@/utils/avatar';
+import { getValidAvatarUrl, getInitials } from '@/utils/avatar';
 
 interface MemberHeaderProps {
   onToggleMobileSidebar: () => void;
@@ -207,7 +207,7 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
             onClick={() => setProfileDropdownOpen((prev) => !prev)}
             aria-expanded={profileDropdownOpen}
             aria-haspopup="true"
-            className="flex items-center gap-2 cursor-pointer p-1 rounded-lg hover:bg-slate-50 transition-colors"
+            className="flex items-center justify-center md:gap-2.5 cursor-pointer p-0.5 md:pl-1 md:pr-2.5 md:py-1 rounded-full hover:bg-slate-50 transition-colors"
           >
             {/* Avatar */}
             <div style={styles.avatarRing} className="shrink-0">
@@ -221,7 +221,7 @@ export const MemberHeader: React.FC<MemberHeaderProps> = ({
                   />
                 ) : (
                   <span style={styles.avatarInitials}>
-                    {(member.fullName || 'MB').slice(0, 2).toUpperCase()}
+                    {getInitials(member.fullName, 'MB')}
                   </span>
                 )}
               </div>
@@ -395,7 +395,6 @@ const styles: Record<string, React.CSSProperties> = {
   rightSection: {
     display: 'flex',
     alignItems: 'center',
-    gap: '12px',
   },
   statusPill: {
     alignItems: 'center',
@@ -457,23 +456,22 @@ const styles: Record<string, React.CSSProperties> = {
   profileTrigger: {
     display: 'flex',
     alignItems: 'center',
-    gap: '10px',
-    padding: '4px 8px 4px 4px',
-    borderRadius: '24px',
+    borderRadius: '9999px',
     border: '1px solid #E2E8F0',
     backgroundColor: '#FFFFFF',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
   },
   avatarRing: {
-    width: '34px',
-    height: '34px',
+    width: '36px',
+    height: '36px',
     borderRadius: '50%',
-    padding: '1.5px',
-    backgroundColor: '#FAD465',
+    padding: '2px',
+    background: 'linear-gradient(135deg, #FAD465, #06294D)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
+    boxSizing: 'border-box',
   },
   avatarCore: {
     width: '100%',
@@ -489,6 +487,8 @@ const styles: Record<string, React.CSSProperties> = {
     color: '#FAD465',
     fontWeight: 700,
     fontSize: '12px',
+    letterSpacing: '0.04em',
+    lineHeight: 1,
   },
   profileInfo: {
     flexDirection: 'column',
@@ -514,6 +514,7 @@ const styles: Record<string, React.CSSProperties> = {
     right: 0,
     top: 'calc(100% + 8px)',
     width: '260px',
+    maxWidth: 'calc(100vw - 24px)',
     backgroundColor: '#FFFFFF',
     borderRadius: '12px',
     boxShadow: '0 12px 28px rgba(1, 31, 57, 0.15), 0 2px 6px rgba(0, 0, 0, 0.05)',

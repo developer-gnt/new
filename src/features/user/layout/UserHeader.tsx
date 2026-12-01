@@ -4,7 +4,7 @@ import { useUserAuth } from '../store/userAuthStore';
 import { executeSignOut } from '@/features/auth/store/authStore';
 import { Bell, User, LogOut, ChevronDown, Heart, Menu } from 'lucide-react';
 import { HrsjmLogo } from '@/components/common/HrsjmLogo';
-import { getValidAvatarUrl } from '@/utils/avatar';
+import { getValidAvatarUrl, getInitials } from '@/utils/avatar';
 
 interface UserHeaderProps {
   onToggleSidebar?: () => void;
@@ -45,13 +45,7 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
-  const initials = (user?.full_name ?? user?.email ?? 'Member')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part: string) => part[0]?.toUpperCase())
-    .join('') || 'U';
+  const initials = getInitials(user?.full_name || user?.email || undefined, 'U');
 
   const handleDonate = () => {
     if (onOpenDonate) {
@@ -145,28 +139,30 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
             <button
               type="button"
               onClick={() => setDropdownOpen(prev => !prev)}
-              className="flex items-center gap-1 p-1 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
+              className="flex items-center justify-center sm:gap-1.5 p-0.5 sm:pr-1.5 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
               aria-label="User Account Menu"
               aria-expanded={dropdownOpen}
             >
-              <div className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-xs font-bold ring-2 ring-slate-100 overflow-hidden">
-                {validAvatarUrl && !imgError ? (
-                  <img
-                    src={validAvatarUrl}
-                    alt=""
-                    onError={() => setImgError(true)}
-                    className="w-full h-full rounded-full object-cover"
-                  />
-                ) : (
-                  <span>{initials}</span>
-                )}
+              <div className="w-9 h-9 rounded-full p-[2px] bg-gradient-to-br from-[#FAD465] to-[#06294D] flex items-center justify-center shrink-0">
+                <div className="w-full h-full rounded-full bg-[#06294D] text-[#FAD465] flex items-center justify-center text-xs font-bold tracking-wider leading-none overflow-hidden">
+                  {validAvatarUrl && !imgError ? (
+                    <img
+                      src={validAvatarUrl}
+                      alt=""
+                      onError={() => setImgError(true)}
+                      className="w-full h-full rounded-full object-cover"
+                    />
+                  ) : (
+                    <span>{initials}</span>
+                  )}
+                </div>
               </div>
-              <ChevronDown size={14} className="text-slate-500" />
+              <ChevronDown size={14} className="hidden sm:block text-slate-500 shrink-0" />
             </button>
 
             {/* Profile Dropdown Menu */}
             {dropdownOpen && (
-              <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-24px)] bg-white rounded-2xl shadow-xl border border-slate-200/90 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                 <div className="px-4 py-2.5 border-b border-slate-100">
                   <p className="text-xs font-extrabold text-[#06294D] truncate">
                     {user?.full_name || 'HRSJM Member'}

@@ -134,16 +134,13 @@ export const SeekerDetailsModal: React.FC<SeekerDetailsModalProps> = ({
       >
         {/* Header Banner */}
         <div
+          className="px-4 py-3.5 sm:px-6 sm:py-5 flex items-start sm:items-center justify-between gap-2"
           style={{
-            padding: '20px 24px',
             backgroundColor: '#011F39',
             color: '#FFFFFF',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
             {request.image_url ? (
               <img
                 src={request.image_url}
@@ -178,14 +175,14 @@ export const SeekerDetailsModal: React.FC<SeekerDetailsModalProps> = ({
               </div>
             )}
 
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#FFFFFF' }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 8px' }}>
+                <h2 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#FFFFFF', lineHeight: 1.25 }}>
                   {request.full_name}
                 </h2>
                 <AssistanceStatusBadge status={request.status} size="sm" />
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px', marginTop: '6px' }}>
                 <span
                   style={{
                     fontFamily: 'monospace',
@@ -225,6 +222,7 @@ export const SeekerDetailsModal: React.FC<SeekerDetailsModalProps> = ({
               color: '#FFFFFF',
               cursor: 'pointer',
               padding: '6px',
+              flexShrink: 0,
             }}
           >
             <X size={20} />
@@ -233,12 +231,15 @@ export const SeekerDetailsModal: React.FC<SeekerDetailsModalProps> = ({
 
         {/* Tab Navigation */}
         <div
+          className="scrollbar-none"
           style={{
             display: 'flex',
             alignItems: 'center',
+            overflowX: 'auto',
+            flexShrink: 0,
             borderBottom: '1px solid #E5E7EB',
             backgroundColor: '#F9FAFB',
-            padding: '0 16px',
+            padding: '0 12px',
           }}
         >
           {[
@@ -257,15 +258,17 @@ export const SeekerDetailsModal: React.FC<SeekerDetailsModalProps> = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  padding: '12px 18px',
+                  padding: '12px 14px',
                   border: 'none',
                   background: 'transparent',
-                  fontSize: '13.5px',
+                  fontSize: '13px',
                   fontWeight: isActive ? 600 : 500,
                   color: isActive ? '#011F39' : '#6B7280',
                   borderBottom: isActive ? '3px solid #011F39' : '3px solid transparent',
                   cursor: 'pointer',
                   marginBottom: '-1px',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
                 }}
               >
                 <Icon size={15} color={isActive ? '#011F39' : '#6B7280'} />
