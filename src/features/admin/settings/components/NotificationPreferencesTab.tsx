@@ -392,7 +392,7 @@ const styles: Record<string, React.CSSProperties> = {
     gap: '12px',
     paddingBottom: '14px',
     borderBottom: '1px solid #F1F5F9',
-    marginBottom: '14px',
+    marginBottom: '16px',
     minWidth: 0,
   },
   iconWrap: {

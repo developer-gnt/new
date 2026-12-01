@@ -195,6 +195,7 @@ export const SecuritySettingsTab: React.FC<SecuritySettingsTabProps> = ({
             type="button"
             onClick={() => navigate('/admin/profile')}
             style={styles.profileBtn}
+            className="w-full sm:w-auto justify-center"
           >
             <span>Open Profile & Security</span>
             <ExternalLink size={14} color="#011F39" />

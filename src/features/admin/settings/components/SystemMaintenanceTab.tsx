@@ -35,153 +35,166 @@ export const SystemMaintenanceTab: React.FC<SystemMaintenanceTabProps> = ({
   };
 
   return (
-    <div style={styles.container}>
+    <div className="space-y-4 sm:space-y-6 w-full min-w-0">
       {/* Platform & Cluster Health Overview */}
-      <div style={styles.card}>
-        <div style={styles.cardHeader}>
-          <div style={styles.iconWrap}>
-            <Server size={18} color="#06294D" />
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-4 sm:p-6 shadow-xs w-full min-w-0 overflow-hidden box-border">
+        <div className="flex items-start sm:items-center gap-3 pb-3 sm:pb-4 border-b border-slate-100 mb-4 sm:mb-5 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-[#EEF2F6] flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 text-[#06294D]">
+            <Server size={18} />
           </div>
-          <div>
-            <h3 style={styles.cardTitle}>Platform Cluster & Infrastructure Health</h3>
-            <p style={styles.cardSubtitle}>
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-bold text-[#011F39] truncate">
+              Platform Cluster & Infrastructure Health
+            </h3>
+            <p className="text-xs text-slate-500 break-words mt-0.5">
               Live application status, database operational integrity, and software releases.
             </p>
           </div>
         </div>
 
-        <div style={styles.statsGrid}>
-          <div style={styles.statBox}>
-            <span style={styles.statLabel}>Database Status</span>
-            <div style={styles.healthRow}>
-              <CheckCircle2 size={15} color="#059669" />
-              <strong style={{ color: '#059669', fontSize: '14px' }}>{system.databaseStatus}</strong>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full min-w-0">
+          <div className="bg-slate-50/80 rounded-xl border border-slate-200/80 p-3.5 sm:p-4 flex flex-col gap-1 min-w-0">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+              Database Status
+            </span>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+              <strong className="text-sm font-bold text-emerald-600 truncate">{system.databaseStatus}</strong>
             </div>
-            <span style={styles.statSub}>PostgreSQL 16 Cluster</span>
+            <span className="text-[11px] text-slate-400 truncate">PostgreSQL 16 Cluster</span>
           </div>
 
-          <div style={styles.statBox}>
-            <span style={styles.statLabel}>Platform Release</span>
-            <strong style={styles.statVal}>{system.appVersion}</strong>
-            <span style={styles.statSub}>{system.buildNumber}</span>
+          <div className="bg-slate-50/80 rounded-xl border border-slate-200/80 p-3.5 sm:p-4 flex flex-col gap-1 min-w-0">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+              Platform Release
+            </span>
+            <strong className="text-sm font-bold text-[#011F39] truncate">{system.appVersion}</strong>
+            <span className="text-[11px] text-slate-400 truncate">{system.buildNumber}</span>
           </div>
 
-          <div style={styles.statBox}>
-            <span style={styles.statLabel}>Environment</span>
-            <strong style={styles.statVal}>{system.environment}</strong>
-            <span style={styles.statSub}>AWS Mumbai (ap-south-1)</span>
+          <div className="bg-slate-50/80 rounded-xl border border-slate-200/80 p-3.5 sm:p-4 flex flex-col gap-1 min-w-0">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+              Environment
+            </span>
+            <strong className="text-sm font-bold text-[#011F39] truncate">{system.environment}</strong>
+            <span className="text-[11px] text-slate-400 truncate">AWS Mumbai (ap-south-1)</span>
           </div>
 
-          <div style={styles.statBox}>
-            <span style={styles.statLabel}>Last System Backup</span>
-            <strong style={{ ...styles.statVal, fontSize: '12.5px' }}>{system.lastBackupDate}</strong>
-            <span style={styles.statSub}>Encrypted Cloud Storage</span>
+          <div className="bg-slate-50/80 rounded-xl border border-slate-200/80 p-3.5 sm:p-4 flex flex-col gap-1 min-w-0">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+              Last System Backup
+            </span>
+            <strong className="text-xs sm:text-[13px] font-bold text-[#011F39] truncate">{system.lastBackupDate}</strong>
+            <span className="text-[11px] text-slate-400 truncate">Encrypted Cloud Storage</span>
           </div>
         </div>
       </div>
 
       {/* Maintenance Mode Governance */}
       <div
-        style={{
-          ...styles.card,
-          borderColor: system.maintenanceMode ? '#F87171' : '#E2E8F0',
-          backgroundColor: system.maintenanceMode ? '#FEF2F2' : '#FFFFFF',
-        }}
+        className={`rounded-xl sm:rounded-2xl border p-4 sm:p-6 shadow-xs w-full min-w-0 overflow-hidden box-border transition-colors ${
+          system.maintenanceMode
+            ? 'bg-red-50/60 border-red-300'
+            : 'bg-white border-slate-200/90'
+        }`}
       >
-        <div style={styles.cardHeader}>
-          <div
-            style={{
-              ...styles.iconWrap,
-              backgroundColor: system.maintenanceMode ? '#FEE2E2' : '#EEF2F6',
-            }}
-          >
-            <AlertOctagon
-              size={18}
-              color={system.maintenanceMode ? '#DC2626' : '#06294D'}
-            />
-          </div>
-          <div style={{ flex: 1 }}>
-            <h3 style={styles.cardTitle}>Emergency Platform Maintenance Mode</h3>
-            <p style={styles.cardSubtitle}>
-              When activated, public member portals and external applications display a maintenance banner.
-            </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-slate-100 mb-4 sm:mb-5 min-w-0">
+          <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+            <div
+              className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 ${
+                system.maintenanceMode ? 'bg-red-100 text-red-600' : 'bg-[#EEF2F6] text-[#06294D]'
+              }`}
+            >
+              <AlertOctagon size={18} />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-base font-bold text-[#011F39] truncate">
+                Emergency Platform Maintenance Mode
+              </h3>
+              <p className="text-xs text-slate-500 break-words mt-0.5">
+                When activated, public member portals and external applications display a maintenance banner.
+              </p>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={onOpenMaintenanceModal}
-            style={{
-              ...styles.maintenanceBtn,
-              backgroundColor: system.maintenanceMode ? '#DC2626' : '#06294D',
-            }}
+            className={`inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-lg text-white text-xs sm:text-sm font-semibold shrink-0 cursor-pointer shadow-sm transition-colors w-full sm:w-auto ${
+              system.maintenanceMode
+                ? 'bg-red-600 hover:bg-red-700'
+                : 'bg-[#06294D] hover:bg-[#083866]'
+            }`}
           >
-            <Wrench size={14} color="#FFFFFF" />
+            <Wrench size={14} />
             <span>
               {system.maintenanceMode ? 'Disable Maintenance' : 'Enable Maintenance'}
             </span>
           </button>
         </div>
 
-        <div style={styles.messageBox}>
-          <label style={styles.label}>Public Maintenance Banner Message</label>
+        <div className="flex flex-col gap-1.5 w-full min-w-0">
+          <label className="text-xs font-semibold text-slate-700">Public Maintenance Banner Message</label>
           <textarea
             rows={2}
             value={maintenanceMsg}
             onChange={(e) => setMaintenanceMsg(e.target.value)}
             onBlur={handleSaveMessage}
             placeholder="Enter public notification text shown during downtime..."
-            style={styles.textarea}
+            className="w-full min-w-0 px-3 py-2 text-xs sm:text-sm text-slate-800 bg-white border border-slate-300 rounded-lg outline-none focus:border-[#06294D] transition-colors resize-y box-border"
           />
         </div>
       </div>
 
       {/* Backup & Cache Management */}
-      <div style={styles.card}>
-        <div style={styles.cardHeader}>
-          <div style={styles.iconWrap}>
-            <Database size={18} color="#06294D" />
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-4 sm:p-6 shadow-xs w-full min-w-0 overflow-hidden box-border">
+        <div className="flex items-start sm:items-center gap-3 pb-3 sm:pb-4 border-b border-slate-100 mb-4 sm:mb-5 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-[#EEF2F6] flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 text-[#06294D]">
+            <Database size={18} />
           </div>
-          <div>
-            <h3 style={styles.cardTitle}>Configuration Backup & Client Storage</h3>
-            <p style={styles.cardSubtitle}>
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-bold text-[#011F39] truncate">
+              Configuration Backup & Client Storage
+            </h3>
+            <p className="text-xs text-slate-500 break-words mt-0.5">
               Export system settings JSON backups or reset temporary client browser cache.
             </p>
           </div>
         </div>
 
-        <div style={styles.dualActionsGrid}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 w-full min-w-0">
           {/* Export JSON */}
-          <div style={styles.actionBlock}>
-            <div>
-              <strong style={styles.actionTitle}>Download Configuration Backup</strong>
-              <p style={styles.actionDesc}>
+          <div className="bg-slate-50/80 p-4 sm:p-5 rounded-xl border border-slate-200/80 flex flex-col justify-between gap-3.5 min-w-0">
+            <div className="min-w-0">
+              <strong className="text-xs sm:text-sm font-bold text-[#011F39] block mb-1 truncate">Download Configuration Backup</strong>
+              <p className="text-xs text-slate-500 leading-relaxed">
                 Export a full JSON backup of legal information, dispatch policies, and administrative security rules.
               </p>
             </div>
             <button
               type="button"
               onClick={() => settingsService.exportBackup()}
-              style={styles.backupBtn}
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 sm:py-2.5 rounded-lg bg-white border border-slate-300 text-[#06294D] text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors cursor-pointer w-full"
             >
-              <Download size={15} color="#06294D" />
+              <Download size={15} />
               <span>Download JSON Backup</span>
             </button>
           </div>
 
           {/* Clear Cache */}
-          <div style={styles.actionBlock}>
-            <div>
-              <strong style={styles.actionTitle}>Clear Local Platform Cache</strong>
-              <p style={styles.actionDesc}>
+          <div className="bg-slate-50/80 p-4 sm:p-5 rounded-xl border border-slate-200/80 flex flex-col justify-between gap-3.5 min-w-0">
+            <div className="min-w-0">
+              <strong className="text-xs sm:text-sm font-bold text-[#011F39] block mb-1 truncate">Clear Local Platform Cache</strong>
+              <p className="text-xs text-slate-500 leading-relaxed">
                 Flush temporary view caches and reload latest central API schemas without affecting user sessions.
               </p>
             </div>
             <button
               type="button"
               onClick={onOpenClearCacheModal}
-              style={styles.clearCacheBtn}
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 sm:py-2.5 rounded-lg bg-white border border-rose-300 text-rose-600 text-xs sm:text-sm font-semibold hover:bg-rose-50 transition-colors cursor-pointer w-full"
             >
-              <Trash2 size={15} color="#DC2626" />
+              <Trash2 size={15} />
               <span>Clear Local Cache</span>
             </button>
           </div>
@@ -189,174 +202,4 @@ export const SystemMaintenanceTab: React.FC<SystemMaintenanceTabProps> = ({
       </div>
     </div>
   );
-};
-
-const styles: Record<string, React.CSSProperties> = {
-  container: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '20px',
-  },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '14px',
-    border: '1px solid #E2E8F0',
-    padding: '24px',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
-  },
-  cardHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    paddingBottom: '16px',
-    borderBottom: '1px solid #F1F5F9',
-    marginBottom: '16px',
-    flexWrap: 'wrap',
-  },
-  iconWrap: {
-    width: '36px',
-    height: '36px',
-    borderRadius: '8px',
-    backgroundColor: '#EEF2F6',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardTitle: {
-    fontSize: '16px',
-    fontWeight: 700,
-    color: '#011F39',
-    margin: 0,
-  },
-  cardSubtitle: {
-    fontSize: '12px',
-    color: '#64748B',
-    margin: '3px 0 0 0',
-  },
-  statsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-    gap: '16px',
-  },
-  statBox: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: '10px',
-    border: '1px solid #E2E8F0',
-    padding: '16px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
-  },
-  statLabel: {
-    fontSize: '11px',
-    fontWeight: 600,
-    color: '#64748B',
-    textTransform: 'uppercase',
-    letterSpacing: '0.4px',
-  },
-  statVal: {
-    fontSize: '15px',
-    fontWeight: 700,
-    color: '#011F39',
-  },
-  healthRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '6px',
-    marginTop: '2px',
-  },
-  statSub: {
-    fontSize: '11px',
-    color: '#94A3B8',
-  },
-  maintenanceBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '9px 18px',
-    borderRadius: '8px',
-    color: '#FFFFFF',
-    border: 'none',
-    fontSize: '13px',
-    fontWeight: 700,
-    cursor: 'pointer',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
-  },
-  messageBox: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-    marginTop: '6px',
-  },
-  label: {
-    fontSize: '12px',
-    fontWeight: 600,
-    color: '#334155',
-  },
-  textarea: {
-    padding: '10px 12px',
-    borderRadius: '8px',
-    border: '1px solid #CBD5E1',
-    fontSize: '13px',
-    color: '#0F172A',
-    outline: 'none',
-    backgroundColor: '#FFFFFF',
-    fontFamily: 'inherit',
-    resize: 'vertical',
-  },
-  dualActionsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-    gap: '20px',
-  },
-  actionBlock: {
-    backgroundColor: '#F8FAFC',
-    padding: '18px 20px',
-    borderRadius: '10px',
-    border: '1px solid #E2E8F0',
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'space-between',
-    gap: '14px',
-  },
-  actionTitle: {
-    fontSize: '14px',
-    color: '#011F39',
-    display: 'block',
-    marginBottom: '4px',
-  },
-  actionDesc: {
-    fontSize: '12px',
-    color: '#64748B',
-    lineHeight: 1.45,
-    margin: 0,
-  },
-  backupBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '8px',
-    padding: '9px 16px',
-    borderRadius: '8px',
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #CBD5E1',
-    color: '#06294D',
-    fontSize: '13px',
-    fontWeight: 600,
-    cursor: 'pointer',
-  },
-  clearCacheBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '8px',
-    padding: '9px 16px',
-    borderRadius: '8px',
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #FCA5A5',
-    color: '#DC2626',
-    fontSize: '13px',
-    fontWeight: 600,
-    cursor: 'pointer',
-  },
 };
