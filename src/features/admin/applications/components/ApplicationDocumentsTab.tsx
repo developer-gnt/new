@@ -318,7 +318,7 @@ export const ApplicationDocumentsTab: React.FC<ApplicationDocumentsTabProps> = (
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
           gap: '16px',
         }}
       >

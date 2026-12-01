@@ -7,7 +7,14 @@ import {
   AlertCircle,
   ChevronLeft,
   ChevronRight,
+  Phone,
+  Mail,
+  IdCard,
+  Eye,
+  Edit,
 } from 'lucide-react';
+import { MemberStatusBadge } from '../components/MemberStatusBadge';
+import { getInitials, getValidAvatarUrl } from '@/utils/avatar';
 import type {
   Member,
   MemberFilterTab,
@@ -381,9 +388,105 @@ export const MembersListPage: React.FC = () => {
           hasActiveFilters={selectedCategory !== 'ALL' || sortOption !== 'default'}
         />
 
-        {/* Data Table */}
+        {/* Mobile Card List (< md) */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {paginatedMembers.length > 0 ? (
+            paginatedMembers.map((member) => {
+              const avatar = getValidAvatarUrl(member.photo);
+              return (
+                <div
+                  key={member.id}
+                  onClick={() => handleView(member)}
+                  className="py-3.5 space-y-2.5 cursor-pointer"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-10 h-10 rounded-full overflow-hidden bg-[#011F39] text-[#FAD465] flex items-center justify-center font-bold text-xs shrink-0 border border-slate-200">
+                        {avatar ? (
+                          <img src={avatar} alt={member.name} className="w-full h-full object-cover" />
+                        ) : (
+                          getInitials(member.name)
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-bold text-sm text-[#011F39] truncate">
+                          {member.name}
+                        </div>
+                        <div className="font-mono text-[11px] font-semibold text-slate-500">
+                          {member.membershipId}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="shrink-0">
+                      <MemberStatusBadge status={member.status} size="sm" />
+                    </div>
+                  </div>
+
+                  <div className="text-xs text-slate-600 space-y-1 bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                    <div className="font-semibold text-[#06294D] truncate">
+                      {member.categoryName || 'District Active Member'}
+                      {member.amount ? ` • ₹${Number(member.amount).toLocaleString('en-IN')}` : ''}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                      {member.phone && (
+                        <span className="inline-flex items-center gap-1">
+                          <Phone size={11} /> {member.phone}
+                        </span>
+                      )}
+                      {member.email && (
+                        <span className="inline-flex items-center gap-1 break-all">
+                          <Mail size={11} /> {member.email}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div
+                    className="flex items-center gap-2 pt-0.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleView(member)}
+                      className="flex-1 py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white text-[#011F39] text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <Eye size={13} />
+                      <span>View</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleViewIdCard(member)}
+                      className="flex-1 py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white text-[#011F39] text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <IdCard size={13} />
+                      <span>ID Card</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(member)}
+                      className="py-1.5 px-2.5 rounded-lg bg-[#011F39] text-[#FAD465] text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <Edit size={13} />
+                      <span>Edit</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="py-10 text-center space-y-2">
+              <AlertCircle size={28} className="mx-auto text-slate-400" />
+              <div className="text-sm font-semibold text-slate-700">No members found</div>
+              <div className="text-xs text-slate-500">
+                Try adjusting your search criteria, category filters or lifecycle tabs.
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Data Table (>= md) */}
         <div
-          className="-mx-3.5 sm:-mx-5 w-[calc(100%+28px)] sm:w-[calc(100%+40px)] overflow-x-auto touch-pan-x"
+          className="hidden md:block -mx-3.5 sm:-mx-5 w-[calc(100%+28px)] sm:w-[calc(100%+40px)] overflow-x-auto touch-pan-x"
           style={{
             WebkitOverflowScrolling: 'touch',
           }}
@@ -471,18 +574,7 @@ export const MembersListPage: React.FC = () => {
 
         {/* Pagination Footer */}
         {filteredMembers.length > 0 && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingTop: '16px',
-              borderTop: '1px solid #E5E7EB',
-              marginTop: '12px',
-              fontSize: '13px',
-              color: '#4B5563',
-            }}
-          >
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-200 mt-3 text-[13px] text-slate-600">
             <div>
               Showing{' '}
               <b>{(currentPage - 1) * pageSize + 1}</b> to{' '}

@@ -193,85 +193,89 @@ export const EventDetailsPage: React.FC = () => {
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2 flex-wrap min-w-0">
-          <div className="inline-flex rounded-lg shadow-sm border border-slate-300 overflow-hidden bg-white shrink-0">
-            <select
-              value={event.targetAudience === 'MEMBERS' || event.targetAudience === 'SEEKERS' || event.targetAudience === 'USERS' ? event.targetAudience : 'ALL'}
-              onChange={(e) => eventsStore.updateEvent(event.id, { targetAudience: e.target.value })}
-              className="px-3 py-2 text-xs font-semibold text-slate-700 bg-transparent focus:outline-none cursor-pointer"
-            >
-              <option value="ALL">Visibility: All Portals</option>
-              <option value="MEMBERS">Visibility: Members Only</option>
-              <option value="SEEKERS">Visibility: Seekers Only</option>
-              <option value="USERS">Visibility: General Users Only</option>
-            </select>
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 min-w-0 w-full 2xl:w-auto">
+          <div className="grid grid-cols-1 xs:grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+            <div className="inline-flex rounded-lg shadow-sm border border-slate-300 overflow-hidden bg-white w-full sm:w-auto">
+              <select
+                value={event.targetAudience === 'MEMBERS' || event.targetAudience === 'SEEKERS' || event.targetAudience === 'USERS' ? event.targetAudience : 'ALL'}
+                onChange={(e) => eventsStore.updateEvent(event.id, { targetAudience: e.target.value })}
+                className="w-full px-3 py-2 text-xs font-semibold text-slate-700 bg-transparent focus:outline-none cursor-pointer"
+              >
+                <option value="ALL">Visibility: All Portals</option>
+                <option value="MEMBERS">Visibility: Members Only</option>
+                <option value="SEEKERS">Visibility: Seekers Only</option>
+                <option value="USERS">Visibility: General Users Only</option>
+              </select>
+            </div>
+
+            <div className="inline-flex rounded-lg shadow-sm border border-slate-300 overflow-hidden bg-white w-full sm:w-auto">
+              <select
+                value={event.status}
+                disabled={statusUpdating}
+                onChange={(e) => handleStatusChange(e.target.value as EventUiStatus)}
+                className="w-full px-3 py-2 text-xs font-semibold text-slate-700 bg-transparent focus:outline-none cursor-pointer"
+              >
+                <option value="UPCOMING">Status: Upcoming (Published)</option>
+                <option value="COMPLETED">Status: Completed</option>
+                <option value="CANCELLED">Status: Cancelled</option>
+                <option value="DRAFT">Status: Draft (Admin Only)</option>
+              </select>
+            </div>
           </div>
 
-          <div className="inline-flex rounded-lg shadow-sm border border-slate-300 overflow-hidden bg-white shrink-0">
-            <select
-              value={event.status}
-              disabled={statusUpdating}
-              onChange={(e) => handleStatusChange(e.target.value as EventUiStatus)}
-              className="px-3 py-2 text-xs font-semibold text-slate-700 bg-transparent focus:outline-none cursor-pointer"
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => eventsStore.setFeaturedEvent(event.id, !isEventFeatured(event.tags))}
+              className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold shadow-xs transition border cursor-pointer whitespace-nowrap ${
+                isEventFeatured(event.tags)
+                  ? 'bg-amber-100 hover:bg-amber-200 text-amber-900 border-amber-300'
+                  : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'
+              }`}
+              title={isEventFeatured(event.tags) ? 'Currently featured on website top banner. Click to turn off.' : 'Set as sole Featured Event on website'}
             >
-              <option value="UPCOMING">Status: Upcoming (Published)</option>
-              <option value="COMPLETED">Status: Completed</option>
-              <option value="CANCELLED">Status: Cancelled</option>
-              <option value="DRAFT">Status: Draft (Admin Only)</option>
-            </select>
+              <Star
+                size={13}
+                fill={isEventFeatured(event.tags) ? 'currentColor' : 'none'}
+                className={isEventFeatured(event.tags) ? 'text-amber-600' : 'text-slate-400'}
+              />
+              <span>{isEventFeatured(event.tags) ? 'Featured' : 'Set Featured'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsPreviewOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#011F39] bg-white border border-[#011F39] rounded-lg hover:bg-slate-50 transition shadow-sm cursor-pointer whitespace-nowrap"
+              title="Preview how users see this event"
+            >
+              <Eye size={14} /> Preview
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsEditModalOpen(true)}
+              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-[#011F39] bg-[#FAD465] hover:bg-[#E9B82E] border border-[#E9B82E] rounded-lg transition shadow-sm cursor-pointer whitespace-nowrap"
+            >
+              <FileEdit size={14} /> Edit Event
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShareModalOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-sm cursor-pointer whitespace-nowrap"
+            >
+              <Share2 size={14} />
+              <span>Share</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowDeleteConfirm(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition shadow-sm cursor-pointer whitespace-nowrap"
+            >
+              <Trash2 size={14} /> Delete
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={() => eventsStore.setFeaturedEvent(event.id, !isEventFeatured(event.tags))}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold shadow-xs transition border cursor-pointer whitespace-nowrap shrink-0 ${
-              isEventFeatured(event.tags)
-                ? 'bg-amber-100 hover:bg-amber-200 text-amber-900 border-amber-300'
-                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'
-            }`}
-            title={isEventFeatured(event.tags) ? 'Currently featured on website top banner. Click to turn off.' : 'Set as sole Featured Event on website'}
-          >
-            <Star
-              size={13}
-              fill={isEventFeatured(event.tags) ? 'currentColor' : 'none'}
-              className={isEventFeatured(event.tags) ? 'text-amber-600' : 'text-slate-400'}
-            />
-            <span>{isEventFeatured(event.tags) ? 'Featured' : 'Set as Featured'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsPreviewOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#011F39] bg-white border border-[#011F39] rounded-lg hover:bg-slate-50 transition shadow-sm cursor-pointer whitespace-nowrap shrink-0"
-            title="Preview how users see this event"
-          >
-            <Eye size={14} /> Preview User View
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsEditModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#011F39] bg-[#FAD465] hover:bg-[#E9B82E] border border-[#E9B82E] rounded-lg transition shadow-sm cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <FileEdit size={14} /> Edit Event
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShareModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-sm cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Share2 size={14} />
-            <span>Share</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowDeleteConfirm(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition shadow-sm cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Trash2 size={14} /> Delete
-          </button>
         </div>
       </div>
 
@@ -279,11 +283,11 @@ export const EventDetailsPage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden min-w-0">
         {event.coverImageUrl && failedCoverUrl !== event.coverImageUrl ? (
           <>
-            <div className="w-full h-56 sm:h-72 md:h-80 overflow-hidden bg-slate-900">
+            <div className="w-full sm:h-72 md:h-80 overflow-hidden bg-slate-950 flex items-center justify-center">
               <img
                 src={event.coverImageUrl}
                 alt={event.title}
-                className="w-full h-full object-cover"
+                className="w-full h-auto max-h-72 sm:h-full sm:max-h-none object-contain sm:object-cover"
                 onError={() => setFailedCoverUrl(event.coverImageUrl || null)}
               />
             </div>

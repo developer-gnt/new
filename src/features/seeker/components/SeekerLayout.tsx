@@ -24,6 +24,7 @@ import { authService } from '../../auth/services/authService';
 import { Navigate } from 'react-router-dom';
 import { useSeekerStore } from '../store/seekerStore';
 import { SeekerBottomNav } from './SeekerBottomNav';
+import { getValidAvatarUrl, getInitials } from '../../../utils/avatar';
 
 interface NavItem {
   name: string;
@@ -55,7 +56,10 @@ export const SeekerLayout: React.FC = () => {
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const validAvatarUrl = getValidAvatarUrl(user?.avatar);
+  const imgError = Boolean(validAvatarUrl && failedAvatarUrl === validAvatarUrl);
 
   useEffect(() => {
     loadAll();
@@ -132,7 +136,7 @@ export const SeekerLayout: React.FC = () => {
     return <Navigate to={safeDestination} replace />;
   }
 
-  const userInitial = user?.full_name?.charAt(0)?.toUpperCase() || 'S';
+  const userInitial = getInitials(user?.full_name, 'S');
 
   return (
     <div className="min-h-screen bg-[#FAF7F0] flex flex-col font-['Inter',sans-serif]">
@@ -396,15 +400,27 @@ export const SeekerLayout: React.FC = () => {
                 </NavLink>
 
                 {/* Profile Avatar & Dropdown (APK AdminHeader style) */}
-                <div className="relative" ref={dropdownRef}>
+                <div className="relative shrink-0" ref={dropdownRef}>
                   <button
                     type="button"
                     onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                    className="flex items-center gap-2 p-1 rounded-xl hover:bg-[#EDF2F7] transition cursor-pointer"
+                    className="flex items-center justify-center lg:gap-2 p-0.5 lg:pr-2.5 rounded-full hover:bg-[#EDF2F7] transition cursor-pointer"
+                    aria-label="Seeker Account Menu"
                     aria-expanded={profileDropdownOpen}
                   >
-                    <div className="w-8 h-8 rounded-full bg-[#06294D] text-[#FAD465] flex items-center justify-center font-bold text-xs shadow-xs border border-[#FAD465]/40">
-                      {userInitial}
+                    <div className="w-9 h-9 rounded-full p-[2px] bg-gradient-to-br from-[#FAD465] to-[#06294D] flex items-center justify-center shrink-0">
+                      <div className="w-full h-full rounded-full bg-[#06294D] text-[#FAD465] flex items-center justify-center font-bold text-xs tracking-wider leading-none overflow-hidden">
+                        {validAvatarUrl && !imgError ? (
+                          <img
+                            src={validAvatarUrl}
+                            alt=""
+                            onError={() => setFailedAvatarUrl(validAvatarUrl)}
+                            className="w-full h-full rounded-full object-cover"
+                          />
+                        ) : (
+                          <span>{userInitial}</span>
+                        )}
+                      </div>
                     </div>
                     <span className="text-xs font-semibold text-[#0B2F52] hidden lg:block max-w-[120px] truncate">
                       {user?.full_name || 'Seeker'}
@@ -412,7 +428,7 @@ export const SeekerLayout: React.FC = () => {
                   </button>
 
                   {profileDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-[#DCE4EC] py-2 z-50 text-xs">
+                    <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-24px)] bg-white rounded-2xl shadow-xl border border-[#DCE4EC] py-2 z-50 text-xs">
                       <div className="px-4 py-3 border-b border-[#DBE5EE]">
                         <div className="font-bold text-[#0B2F52] text-sm truncate">
                           {user?.full_name || 'HRSJM Seeker'}

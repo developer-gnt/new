@@ -368,16 +368,13 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({
         >
           {/* Header Banner */}
           <div
+            className="px-4 py-3.5 sm:px-6 sm:py-5 flex items-start sm:items-center justify-between gap-2"
             style={{
-              padding: '20px 24px',
               backgroundColor: '#011F39',
               color: '#FFFFFF',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
               {validPhotoUrl && !photoError ? (
                 <img
                   src={validPhotoUrl}
@@ -414,14 +411,14 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({
                 </div>
               )}
 
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#FFFFFF' }}>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 8px' }}>
+                  <h2 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#FFFFFF', lineHeight: 1.25 }}>
                     {member.name}
                   </h2>
                   <MemberStatusBadge status={member.status} size="sm" />
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px', marginTop: '6px' }}>
                   <span
                     style={{
                       fontFamily: 'monospace',
@@ -440,7 +437,7 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
               <button
                 type="button"
                 onClick={() => onEdit(member)}
@@ -479,12 +476,15 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({
 
           {/* Tab Navigation */}
           <div
+            className="scrollbar-none"
             style={{
               display: 'flex',
               alignItems: 'center',
+              overflowX: 'auto',
+              flexShrink: 0,
               borderBottom: '1px solid #E5E7EB',
               backgroundColor: '#F9FAFB',
-              padding: '0 16px',
+              padding: '0 12px',
             }}
           >
             {[
@@ -504,15 +504,17 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
-                    padding: '12px 16px',
+                    padding: '12px 14px',
                     border: 'none',
                     background: 'transparent',
-                    fontSize: '13.5px',
+                    fontSize: '13px',
                     fontWeight: isActive ? 600 : 500,
                     color: isActive ? '#011F39' : '#6B7280',
                     borderBottom: isActive ? '3px solid #011F39' : '3px solid transparent',
                     cursor: 'pointer',
                     marginBottom: '-1px',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
                   }}
                 >
                   <Icon size={15} color={isActive ? '#011F39' : '#6B7280'} />
@@ -632,7 +634,7 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({
                 </div>
 
                 {/* Personal & Membership Grid */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                   {/* Personal Information */}
                   <div
                     style={{
@@ -710,9 +712,9 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({
                           ₹{typeof member.amount === 'number' ? member.amount.toLocaleString('en-IN') : member.amount || '1,300'}
                         </span>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: '#6B7280' }}>Category ID:</span>
-                        <span style={{ fontFamily: 'monospace', fontWeight: 600, color: '#4B5563' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', alignItems: 'flex-start' }}>
+                        <span style={{ color: '#6B7280', flexShrink: 0 }}>Category ID:</span>
+                        <span style={{ fontFamily: 'monospace', fontWeight: 600, color: '#4B5563', wordBreak: 'break-all', textAlign: 'right' }}>
                           {member.categoryId || 'DISTRICT_ACTIVE'}
                         </span>
                       </div>

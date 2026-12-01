@@ -157,13 +157,15 @@ export const ApplicationDetailsPage: React.FC = () => {
   const isRejected = application.status === 'rejected';
 
   return (
-    <div style={{ maxWidth: '1080px', margin: '0 auto', paddingTop: '8px', paddingBottom: '60px' }}>
+    <div className="w-full max-w-[1080px] mx-auto pt-2 pb-16 overflow-x-hidden">
       {/* Top back navigation */}
       <div
         style={{
           display: 'flex',
+          flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
+          gap: '10px',
           marginBottom: '20px',
         }}
       >
@@ -187,7 +189,7 @@ export const ApplicationDetailsPage: React.FC = () => {
           <span>Back to Applications</span>
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
           <button
             type="button"
             onClick={() => setIsPrintModalOpen(true)}
@@ -284,9 +286,10 @@ export const ApplicationDetailsPage: React.FC = () => {
 
       {/* Tab selection buttons */}
       <div
+        className="scrollbar-none"
         style={{
           display: 'flex',
-          gap: '10px',
+          gap: '8px',
           marginBottom: '20px',
           borderBottom: '1px solid #E2E8F0',
           paddingBottom: '12px',
@@ -296,6 +299,7 @@ export const ApplicationDetailsPage: React.FC = () => {
           top: '68px',
           zIndex: 20,
           backgroundColor: '#FAF7F0',
+          width: '100%',
         }}
       >
         {tabs.map(tab => {
@@ -369,7 +373,7 @@ export const ApplicationDetailsPage: React.FC = () => {
           gap: '16px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
           <button
             type="button"
             onClick={() => navigate('/admin/membership-applications')}

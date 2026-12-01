@@ -274,31 +274,29 @@ export const SupportTicketDetailsPage: React.FC = () => {
   const cleanSubject = (ticket.subject || 'Support Ticket').replace(/\[.*?\]\s*/g, '');
 
   // If no uploaded files were parsed, generate standard statutory case dossier documents
-  const allDocs = useMemo<ApplicationDocument[]>(() => {
-    if (parsedDesc.documents.length > 0) {
-      return parsedDesc.documents;
-    }
-    return [
-      {
-        id: `doc-${ticket.id}-statement`,
-        title: 'Citizen Complaint Statement & Grievance Dossier',
-        fileName: `complaint_statement_${shortId}.pdf`,
-        fileSize: '1.4 MB',
-        uploadDate: new Date(ticket.created_at).toLocaleDateString('en-IN'),
-        verified: true,
-        uri: '/docs/sample_complaint.pdf',
-      },
-      {
-        id: `doc-${ticket.id}-id`,
-        title: 'Complainant Identity Verification Record',
-        fileName: `id_verification_${shortId}.pdf`,
-        fileSize: '1.2 MB',
-        uploadDate: new Date(ticket.created_at).toLocaleDateString('en-IN'),
-        verified: true,
-        uri: '/docs/sample_aadhaar.pdf',
-      },
-    ];
-  }, [parsedDesc.documents, ticket.id, ticket.created_at, shortId]);
+  const allDocs: ApplicationDocument[] =
+    parsedDesc.documents.length > 0
+      ? parsedDesc.documents
+      : [
+          {
+            id: `doc-${ticket.id}-statement`,
+            title: 'Citizen Complaint Statement & Grievance Dossier',
+            fileName: `complaint_statement_${shortId}.pdf`,
+            fileSize: '1.4 MB',
+            uploadDate: new Date(ticket.created_at).toLocaleDateString('en-IN'),
+            verified: true,
+            uri: '/docs/sample_complaint.pdf',
+          },
+          {
+            id: `doc-${ticket.id}-id`,
+            title: 'Complainant Identity Verification Record',
+            fileName: `id_verification_${shortId}.pdf`,
+            fileSize: '1.2 MB',
+            uploadDate: new Date(ticket.created_at).toLocaleDateString('en-IN'),
+            verified: true,
+            uri: '/docs/sample_aadhaar.pdf',
+          },
+        ];
 
   const handleConfirmStatus = async (note?: string): Promise<boolean> => {
     if (!statusModalTarget) return false;
@@ -430,12 +428,12 @@ export const SupportTicketDetailsPage: React.FC = () => {
         {/* Administrative Action Bar */}
         <div style={styles.actionBar}>
           <span style={styles.actionLabel}>Update Lifecycle Status:</span>
-          <div style={styles.actionButtons}>
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full">
             {canTransition(ticket.status, 'UNDER_REVIEW') && (
               <button
                 type="button"
                 onClick={() => setStatusModalTarget('UNDER_REVIEW')}
-                style={styles.actionBtnInfo}
+                style={{ ...styles.actionBtnInfo, justifyContent: 'center' }}
               >
                 <Clock size={14} />
                 <span>Mark In Progress</span>
@@ -446,7 +444,7 @@ export const SupportTicketDetailsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setStatusModalTarget('RESOLVED')}
-                style={styles.actionBtnSuccess}
+                style={{ ...styles.actionBtnSuccess, justifyContent: 'center' }}
               >
                 <CheckCircle2 size={14} />
                 <span>Mark Resolved</span>
@@ -457,7 +455,7 @@ export const SupportTicketDetailsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setStatusModalTarget('CLOSED')}
-                style={styles.actionBtnNeutral}
+                style={{ ...styles.actionBtnNeutral, justifyContent: 'center' }}
               >
                 <Archive size={14} />
                 <span>Close Ticket</span>
@@ -475,6 +473,7 @@ export const SupportTicketDetailsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowDeleteModal(true)}
+              className="sm:ml-auto justify-center"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -487,7 +486,6 @@ export const SupportTicketDetailsPage: React.FC = () => {
                 fontSize: '13px',
                 fontWeight: 600,
                 cursor: 'pointer',
-                marginLeft: 'auto',
               }}
               title="Delete support ticket"
             >
@@ -500,9 +498,10 @@ export const SupportTicketDetailsPage: React.FC = () => {
 
       {/* Tabs Navigation */}
       <div
+        className="scrollbar-none"
         style={{
           display: 'flex',
-          gap: '12px',
+          gap: '8px',
           marginBottom: '20px',
           borderBottom: '1px solid #DCE4EC',
           paddingBottom: '12px',
@@ -511,6 +510,8 @@ export const SupportTicketDetailsPage: React.FC = () => {
           top: '68px',
           zIndex: 20,
           backgroundColor: '#FAF7F0',
+          overflowX: 'auto',
+          width: '100%',
         }}
       >
         <button
@@ -519,10 +520,10 @@ export const SupportTicketDetailsPage: React.FC = () => {
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '8px',
-            padding: '8px 18px',
+            gap: '6px',
+            padding: '8px 14px',
             borderRadius: '10px',
-            fontSize: '13.5px',
+            fontSize: '13px',
             fontWeight: 700,
             cursor: 'pointer',
             border: activeTab === 'details' ? '1px solid #011F39' : '1px solid #DCE4EC',
@@ -530,9 +531,11 @@ export const SupportTicketDetailsPage: React.FC = () => {
             color: activeTab === 'details' ? '#FFFFFF' : '#011F39',
             boxShadow: activeTab === 'details' ? '0 2px 6px rgba(1,31,57,0.15)' : 'none',
             transition: 'all 0.15s ease',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
           }}
         >
-          <FileText size={16} />
+          <FileText size={15} />
           <span>Complaint Details</span>
         </button>
 
@@ -542,10 +545,10 @@ export const SupportTicketDetailsPage: React.FC = () => {
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '8px',
-            padding: '8px 18px',
+            gap: '6px',
+            padding: '8px 14px',
             borderRadius: '10px',
-            fontSize: '13.5px',
+            fontSize: '13px',
             fontWeight: 700,
             cursor: 'pointer',
             border: activeTab === 'documents' ? '1px solid #011F39' : '1px solid #DCE4EC',
@@ -553,6 +556,8 @@ export const SupportTicketDetailsPage: React.FC = () => {
             color: activeTab === 'documents' ? '#FFFFFF' : '#011F39',
             boxShadow: activeTab === 'documents' ? '0 2px 6px rgba(1,31,57,0.15)' : 'none',
             transition: 'all 0.15s ease',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
           }}
         >
           <FileCheck2 size={16} />
