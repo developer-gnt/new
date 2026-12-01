@@ -131,6 +131,15 @@ export interface CreateMembershipApiPayload {
       status?: string;
       paidAt?: string;
     };
+    source?: string;
+    payment_status?: string;
+    payment_completed?: boolean;
+    payment_order_id?: string;
+    payment_reference?: string;
+    gateway_payment_id?: string;
+    payment_mode?: string;
+    package_name?: string;
+    package_fee?: string;
   };
 }
 

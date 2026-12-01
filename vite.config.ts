@@ -41,13 +41,14 @@ export default defineConfig(async ({ mode }) => {
   ).toLowerCase().trim();
 
   let proxyTarget: string;
-  if (appEnv === 'production' || appEnv === 'prod') {
+  if (appEnv === 'local' || appEnv === 'development' || appEnv === 'dev') {
+    proxyTarget = localTarget;
+  } else if (appEnv === 'production' || appEnv === 'prod') {
     proxyTarget = env.VITE_PROD_BACKEND_URL || 'https://webapp.hrsjm.org';
   } else if (env.VITE_BACKEND_PROXY_TARGET || env.BACKEND_PROXY_TARGET) {
     proxyTarget = env.VITE_BACKEND_PROXY_TARGET || env.BACKEND_PROXY_TARGET;
   } else {
-    // In local / development mode or auto, route to local backend server
-    proxyTarget = env.VITE_LOCAL_BACKEND_URL || localTarget;
+    proxyTarget = hasLocalBackend3000 || hasLocalBackend5000 ? localTarget : 'https://webapp.hrsjm.org';
   }
 
   console.log(`\n🚀 [HRSJM Admin Web App] Environment: ${appEnv || 'auto'} | API Proxy Target: ${proxyTarget}\n`);

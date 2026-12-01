@@ -58,6 +58,7 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
   const [verifiedReceipt, setVerifiedReceipt] = useState<PaymentReceiptDetails | null>(null);
   const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [activeEnvironment, setActiveEnvironment] = useState<'SANDBOX' | 'PRODUCTION' | undefined>(undefined);
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
   const [selectedMethod, setSelectedMethod] = useState<'upi' | 'card' | 'nb'>('upi');
 
@@ -74,9 +75,9 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
       const verifyRes = await cashfreeService.verifyOrder(activeOrderId);
       if (verifyRes.status === 'SUCCESS' || verifyRes.verified) {
         const receiptDetails: PaymentReceiptDetails = {
-          receiptNumber: verifyRes.receipt_number || `RCP-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+          receiptNumber: verifyRes.receipt_number || activeOrderId,
           orderId: activeOrderId,
-          transactionId: verifyRes.transaction_id || `CF-${Date.now().toString().slice(-8)}`,
+          transactionId: verifyRes.transaction_id || activeOrderId,
           amount: effectiveAmount,
           purpose: payload.purpose,
           purposeTitle: payload.title,
@@ -152,14 +153,15 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
 
       setActiveOrderId(session.order_id);
       setActiveSessionId(session.payment_session_id);
+      setActiveEnvironment(session.environment);
 
       await cashfreeService.launchCashfreeCheckout(
         session,
         (verifyRes) => {
           const receiptDetails: PaymentReceiptDetails = {
-            receiptNumber: verifyRes.receipt_number || `RCP-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+            receiptNumber: verifyRes.receipt_number || session.order_id,
             orderId: session.order_id,
-            transactionId: verifyRes.transaction_id || `CF-${Date.now().toString().slice(-8)}`,
+            transactionId: verifyRes.transaction_id || session.order_id,
             amount: effectiveAmount,
             purpose: payload.purpose,
             purposeTitle: payload.title,
@@ -505,7 +507,7 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
                 {activeSessionId && (
                   <button
                     type="button"
-                    onClick={() => cashfreeService.openHostedCashfreePage(activeSessionId)}
+                    onClick={() => cashfreeService.openHostedCashfreePage(activeSessionId, '_blank', activeEnvironment)}
                     className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-[#DCE4EC] text-[#06294D] hover:bg-slate-50 text-xs font-bold transition cursor-pointer"
                   >
                     Re-open Payment Tab

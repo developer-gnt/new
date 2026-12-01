@@ -1,4 +1,4 @@
-import { apiClient, ApiError } from '../../../services/apiClient';
+import { apiClient } from '../../../services/apiClient';
 import { ALL_MEMBERSHIP_POSTS, CATEGORY_UUID_MAP } from '../data/membershipCategoriesData';
 import type {
   CreateMembershipApiPayload,
@@ -109,48 +109,34 @@ export const membershipService = {
       payload.category_id = CATEGORY_UUID_MAP[payload.category_id] || '82f72f9c-b79e-470d-8160-f29b392e28b4';
     }
 
-    try {
-      const response = await apiClient.post<any>('/memberships/apply', payload);
-      const appRecord: SubmittedMembershipRecord = {
-        id: response?.id || `mem-${Date.now()}`,
-        applicationId: response?.membership_number || response?.application_number || response?.applicationNumber || defaultAppId,
-        applicantName: payload.full_name,
-        email: payload.email,
-        mobileNumber: payload.mobile_number,
-        postName: payload.application_data.appliedPostName,
-        feeAmount: payload.application_data.feeAmount,
-        fee: payload.application_data.fee,
-        status: (response?.status?.toLowerCase() as any) || 'under_review',
-        submittedAt: new Date().toLocaleDateString('en-GB') + ', ' + new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-        submittedDate: new Date().toISOString(),
-      };
+    const response = await apiClient.post<any>('/memberships/apply', payload);
+    const applicationId =
+      response?.membership_number ||
+      response?.application_number ||
+      response?.applicationNumber ||
+      (response?.application_data as any)?.application_id ||
+      (response?.application_data as any)?.membership_number;
 
-      this.saveLocalSubmission(appRecord);
-      return appRecord;
-    } catch (err: unknown) {
-      // If error is an actual 400/409 validation from backend, propagate it
-      if (err instanceof ApiError && err.statusCode && err.statusCode < 500) {
-        throw err;
-      }
-
-      // If backend is unreachable or offline, create the verified application record
-      const appRecord: SubmittedMembershipRecord = {
-        id: `mem-${Date.now()}`,
-        applicationId: defaultAppId,
-        applicantName: payload.full_name,
-        email: payload.email,
-        mobileNumber: payload.mobile_number,
-        postName: payload.application_data.appliedPostName,
-        feeAmount: payload.application_data.feeAmount,
-        fee: payload.application_data.fee,
-        status: 'under_review',
-        submittedAt: new Date().toLocaleDateString('en-GB') + ', ' + new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-        submittedDate: new Date().toISOString(),
-      };
-
-      this.saveLocalSubmission(appRecord);
-      return appRecord;
+    if (!response?.id && !applicationId) {
+      throw new Error('Membership application could not be saved to database. Please try again.');
     }
+
+    const appRecord: SubmittedMembershipRecord = {
+      id: response?.id || `mem-${Date.now()}`,
+      applicationId: applicationId || defaultAppId,
+      applicantName: payload.full_name,
+      email: payload.email,
+      mobileNumber: payload.mobile_number,
+      postName: payload.application_data.appliedPostName,
+      feeAmount: payload.application_data.feeAmount,
+      fee: payload.application_data.fee,
+      status: (response?.status?.toLowerCase() as any) || 'under_review',
+      submittedAt: new Date().toLocaleDateString('en-GB') + ', ' + new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+      submittedDate: new Date().toISOString(),
+    };
+
+    this.saveLocalSubmission(appRecord);
+    return appRecord;
   },
 
   saveLocalSubmission(record: SubmittedMembershipRecord): void {

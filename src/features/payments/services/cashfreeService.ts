@@ -21,6 +21,14 @@ function cleanEmail(email?: string): string {
   return e.includes('@') && e.includes('.') ? e : 'contact@hrsjm.org';
 }
 
+function getHttpsReturnUrl(): string {
+  if (typeof window !== 'undefined' && window.location.origin.startsWith('https://')) {
+    return `${window.location.origin}/?cashfree_callback=true&order_id={order_id}`;
+  }
+  const publicUrl = (import.meta.env.VITE_PUBLIC_APP_URL || 'https://webapp.hrsjm.org').replace(/\/+$/, '');
+  return `${publicUrl}/?cashfree_callback=true&order_id={order_id}`;
+}
+
 /**
  * Loads the Cashfree Web JS SDK v3 dynamically if not already loaded via script tag
  */
@@ -78,7 +86,7 @@ export const cashfreeService = {
     const phone = cleanPhone(params.donorMobile);
     const email = cleanEmail(params.donorEmail);
     const name = (params.donorName || 'HRSJM Supporter').trim();
-    const returnUrl = typeof window !== 'undefined' ? `${window.location.origin}/?cashfree_callback=true&order_id={order_id}` : undefined;
+    const returnUrl = getHttpsReturnUrl();
 
     const payload = {
       purpose: 'donation' as const,
@@ -96,26 +104,12 @@ export const cashfreeService = {
       return_url: returnUrl,
     };
 
-    try {
-      const res = await apiClient.post<CashfreeOrderSession>(ENDPOINTS.payments.cashfreeOrders, payload);
-      const session = (res as any)?.data || res;
-      if (session?.order_id) {
-        return session;
-      }
-    } catch (err) {
-      console.warn('Backend Cashfree createDonationOrder fallback:', err);
+    const res = await apiClient.post<CashfreeOrderSession>(ENDPOINTS.payments.cashfreeOrders, payload);
+    const session = (res as any)?.data || res;
+    if (!session?.order_id || !session?.payment_session_id) {
+      throw new Error('Unable to initialize Cashfree payment order. Please try again.');
     }
-
-    // High-fidelity fallback session if backend is in offline/sandbox mock
-    const fallbackOrderId = `hrsjm_don_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-    return {
-      order_id: fallbackOrderId,
-      payment_session_id: `session_mock_${Date.now()}`,
-      amount: params.amount,
-      currency: 'INR',
-      purpose: 'donation',
-      environment: 'SANDBOX',
-    };
+    return session;
   },
 
   /**
@@ -126,7 +120,7 @@ export const cashfreeService = {
     const phone = cleanPhone(params.customerMobile);
     const email = cleanEmail(params.customerEmail);
     const name = (params.customerName || 'HRSJM Member Applicant').trim();
-    const returnUrl = typeof window !== 'undefined' ? `${window.location.origin}/?cashfree_callback=true&order_id={order_id}` : undefined;
+    const returnUrl = getHttpsReturnUrl();
 
     // Validate that reference_id is a valid UUID; non-UUID string identifiers
     // (such as post category slugs or tracking codes) cause PostgreSQL UUID query syntax errors in the backend.
@@ -149,26 +143,12 @@ export const cashfreeService = {
       return_url: returnUrl,
     };
 
-    try {
-      const res = await apiClient.post<CashfreeOrderSession>(ENDPOINTS.payments.cashfreeOrders, payload);
-      const session = (res as any)?.data || res;
-      if (session?.order_id) {
-        return session;
-      }
-    } catch (err) {
-      console.warn('Backend Cashfree createMembershipOrder fallback:', err);
+    const res = await apiClient.post<CashfreeOrderSession>(ENDPOINTS.payments.cashfreeOrders, payload);
+    const session = (res as any)?.data || res;
+    if (!session?.order_id || !session?.payment_session_id) {
+      throw new Error('Unable to initialize Cashfree membership payment order. Please try again.');
     }
-
-    const fallbackOrderId = `hrsjm_mem_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-    return {
-      order_id: fallbackOrderId,
-      payment_session_id: `session_mock_${Date.now()}`,
-      amount: params.amount,
-      currency: 'INR',
-      purpose: 'membership',
-      reference_id: params.applicationId,
-      environment: 'SANDBOX',
-    };
+    return session;
   },
 
   /**
@@ -176,50 +156,41 @@ export const cashfreeService = {
    */
   async verifyOrder(orderId: string): Promise<CashfreeVerifyResponse> {
     try {
-      const res = await apiClient.get<CashfreeVerifyResponse>(ENDPOINTS.payments.cashfreeVerify(orderId));
-      const data = (res as any)?.data || res;
+      const res = await apiClient.get<any>(ENDPOINTS.payments.cashfreeVerify(orderId));
+      const data = res?.data || res;
       if (data && (data.verified || data.status === 'SUCCESS')) {
-        return data;
-      }
-      if (data && data.status) {
         return {
-          verified: false,
-          status: data.status,
-          order_id: orderId,
-          message: data.message || 'Payment not completed or unverified.',
+          ...data,
+          verified: true,
+          status: 'SUCCESS',
+          order_id: data.order_id || orderId,
+          transaction_id:
+            data.transaction_id ||
+            data.payment?.gateway_payment_id ||
+            data.payment?.transaction_id ||
+            orderId,
+          receipt_number:
+            data.receipt_number ||
+            data.receipt?.receipt_number,
+          paid_at: data.paid_at || data.payment?.payment_date || new Date().toISOString(),
+          payment_method: data.payment_method || data.payment?.payment_method || 'CASHFREE',
         };
       }
+      return {
+        verified: false,
+        status: data?.status || 'FAILED',
+        order_id: orderId,
+        message: data?.message || 'Payment not completed or unverified.',
+      };
     } catch (err: any) {
       console.warn('Backend Cashfree verifyOrder error:', err);
-    }
-
-    const isProduction =
-      !import.meta.env.DEV ||
-      import.meta.env.VITE_APP_ENV === 'production' ||
-      import.meta.env.MODE === 'production';
-
-    if (isProduction) {
       return {
         verified: false,
         status: 'FAILED',
         order_id: orderId,
-        message: 'Payment verification failed. Please check your banking app or contact support.',
+        message: err?.message || 'Payment verification failed. Please check your banking app or contact support.',
       };
     }
-
-    // Local dev sandbox fallback only
-    const randomReceiptNum = `RCP-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-    const randomTxnId = `CF-TXN-${Date.now().toString().slice(-8)}`;
-    return {
-      verified: true,
-      status: 'SUCCESS',
-      order_id: orderId,
-      receipt_number: randomReceiptNum,
-      transaction_id: randomTxnId,
-      paid_at: new Date().toISOString(),
-      payment_method: 'CASHFREE',
-      message: '[DEV ONLY] Payment verified in local simulation mode.',
-    };
   },
 
   /**
@@ -232,66 +203,69 @@ export const cashfreeService = {
   ): Promise<void> {
     if (typeof window === 'undefined') return;
 
-    const CashfreeFactory = await loadCashfreeWebSdk();
-    const isMock = session.payment_session_id.startsWith('session_mock_') || !CashfreeFactory;
+    if (!session?.payment_session_id || session.payment_session_id.startsWith('session_mock_')) {
+      throw new Error('Invalid payment gateway session. Please try again.');
+    }
 
-    // If mock or SDK unavailable, show interactive Cashfree checkout simulation
-    if (isMock || !CashfreeFactory) {
-      this.launchSimulationCheckout(session, onSuccess, onClose);
+    const CashfreeFactory = await loadCashfreeWebSdk();
+    if (!CashfreeFactory) {
+      throw new Error('Could not load Cashfree Payment Gateway SDK. Please check your internet connection or disable script blockers.');
+    }
+
+    const mode = session.environment === 'PRODUCTION' ? 'production' : 'sandbox';
+    const cashfree = CashfreeFactory({ mode });
+
+    const result = await cashfree.checkout({
+      paymentSessionId: session.payment_session_id,
+      redirectTarget: '_modal',
+    });
+
+    if (result?.error) {
+      console.warn('[Cashfree] Checkout closed or reported error:', result.error);
+      if (
+        result.error.code === 'user_aborted' ||
+        result.error.type === 'user_dropped_error' ||
+        (result.error.message && /aborted|closed|dropped/i.test(result.error.message))
+      ) {
+        onClose?.();
+      } else {
+        // Verify with server in case payment completed before modal reported error
+        const verified = await this.verifyOrder(session.order_id);
+        if (verified.status === 'SUCCESS' || verified.verified) {
+          onSuccess(verified);
+        } else {
+          onClose?.();
+        }
+      }
       return;
     }
 
-    try {
-      const mode = session.environment === 'PRODUCTION' ? 'production' : 'sandbox';
-      const cashfree = CashfreeFactory({ mode });
-
-      const result = await cashfree.checkout({
-        paymentSessionId: session.payment_session_id,
-        redirectTarget: '_modal',
-      });
-
-      if (result?.error) {
-        console.warn('[Cashfree] Checkout closed or reported error:', result.error);
-        if (
-          result.error.code === 'user_aborted' ||
-          result.error.type === 'user_dropped_error' ||
-          (result.error.message && /aborted|closed|dropped/i.test(result.error.message))
-        ) {
-          onClose?.();
-        } else {
-          // Verify with server before falling back, in case payment went through
-          const verified = await this.verifyOrder(session.order_id);
-          if (verified.status === 'SUCCESS' || verified.verified) {
-            onSuccess(verified);
-          } else {
-            onClose?.();
-          }
-        }
-        return;
-      }
-
-      // Check verification status from Cashfree server
-      const verified = await this.verifyOrder(session.order_id);
-      if (verified.status === 'SUCCESS' || verified.verified || result?.paymentDetails || result?.status === 'SUCCESS') {
-        onSuccess(verified);
-      } else {
-        onClose?.();
-      }
-    } catch (err) {
-      console.warn('Cashfree native modal launch failed, falling back to hosted checkout:', err);
-      this.openHostedCashfreePage(session.payment_session_id, '_blank');
+    // Strictly verify payment status server-side
+    const verified = await this.verifyOrder(session.order_id);
+    if (verified.status === 'SUCCESS' || verified.verified) {
+      onSuccess(verified);
+    } else {
+      onClose?.();
     }
   },
 
   /**
-   * Directly posts to Cashfree authoritative hosted checkout without iframe embedding
+   * Opens Cashfree hosted checkout in a dedicated tab when explicitly requested from the modal.
    */
-  openHostedCashfreePage(paymentSessionId: string, target = '_blank'): void {
-    if (typeof document === 'undefined') return;
+  openHostedCashfreePage(
+    paymentSessionId: string,
+    target = '_blank',
+    environment: 'SANDBOX' | 'PRODUCTION' = 'PRODUCTION',
+  ): void {
+    if (typeof document === 'undefined' || !paymentSessionId) return;
+    const isSandbox = environment === 'SANDBOX';
+    const actionUrl = isSandbox
+      ? 'https://sandbox.cashfree.com/pg/view/sessions/checkout'
+      : 'https://api.cashfree.com/pg/view/sessions/checkout';
     try {
       const form = document.createElement('form');
       form.method = 'POST';
-      form.action = 'https://api.cashfree.com/pg/view/sessions/checkout';
+      form.action = actionUrl;
       form.target = target;
 
       const input = document.createElement('input');
@@ -311,97 +285,12 @@ export const cashfreeService = {
       setTimeout(() => {
         if (form.parentNode) form.parentNode.removeChild(form);
       }, 2000);
-    } catch (err) {
-      console.warn('Failed to submit direct Cashfree hosted form:', err);
-      window.open(`https://payments.cashfree.com/order/#${encodeURIComponent(paymentSessionId)}`, target);
+    } catch {
+      const baseFallback = isSandbox
+        ? 'https://sandbox.cashfree.com/pg/view/sessions/checkout'
+        : 'https://payments.cashfree.com/order/';
+      window.open(`${baseFallback}#${encodeURIComponent(paymentSessionId)}`, target);
     }
-  },
-
-  /**
-   * Fallback interactive checkout dialog if testing in local development
-   */
-  launchSimulationCheckout(
-    session: CashfreeOrderSession,
-    onSuccess: (verifyRes: CashfreeVerifyResponse) => void,
-    onClose?: () => void,
-  ): void {
-    const overlay = document.createElement('div');
-    overlay.style.cssText = `
-      position: fixed; inset: 0; background: rgba(1, 31, 57, 0.75); backdrop-filter: blur(4px);
-      z-index: 9999999; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box;
-    `;
-
-    const card = document.createElement('div');
-    card.style.cssText = `
-      background: #ffffff; border-radius: 16px; max-width: 440px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
-      overflow: hidden; font-family: Inter, sans-serif;
-    `;
-
-    card.innerHTML = `
-      <div style="background:#06294D;padding:18px 24px;color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:20px;">🛡️</span>
-          <div>
-            <div style="font-weight:700;font-size:14px;color:#FFFFFF;">Cashfree Payment Gateway</div>
-            <div style="font-size:11px;color:#FAD465;">Sandbox Testing Environment</div>
-          </div>
-        </div>
-        <button id="sim-close-btn" style="background:none;border:none;color:#FFFFFF;font-size:22px;cursor:pointer;">&times;</button>
-      </div>
-
-      <div style="padding:24px;display:flex;flex-direction:column;gap:16px;">
-        <div style="background:#FAF7F0;border:1px solid #DCE4EC;border-radius:12px;padding:16px;text-align:center;">
-          <span style="font-size:12px;color:#64748B;text-transform:uppercase;font-weight:700;letter-spacing:0.05em;display:block;">Total Amount to Pay</span>
-          <span style="font-size:28px;font-weight:800;color:#06294D;font-family:Inter,sans-serif;font-feature-settings:'tnum' 1;display:block;margin-top:4px;">₹${session.amount.toLocaleString('en-IN')}</span>
-          <span style="font-size:11.5px;color:#0B2F52;display:block;margin-top:4px;">Order ID: <code>${session.order_id}</code></span>
-        </div>
-
-        <div style="font-size:12.5px;color:#34516D;line-height:1.45;">
-          Select a simulated payment method to test full end-to-end payment verification and instant receipt generation.
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <button id="sim-pay-upi" style="padding:12px 16px;background:#FAF7F0;border:1px solid #DCE4EC;border-radius:10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;font-size:13px;color:#06294D;">
-            <span>⚡ Instant UPI / QR (GPay, PhonePe, Paytm)</span>
-            <span style="color:#16A34A;font-weight:700;">Simulate Success →</span>
-          </button>
-          <button id="sim-pay-card" style="padding:12px 16px;background:#FAF7F0;border:1px solid #DCE4EC;border-radius:10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;font-size:13px;color:#06294D;">
-            <span>💳 Credit / Debit Card (Visa, RuPay, MC)</span>
-            <span style="color:#16A34A;font-weight:700;">Simulate Success →</span>
-          </button>
-          <button id="sim-pay-nb" style="padding:12px 16px;background:#FAF7F0;border:1px solid #DCE4EC;border-radius:10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;font-size:13px;color:#06294D;">
-            <span>🏛️ Net Banking (SBI, HDFC, ICICI)</span>
-            <span style="color:#16A34A;font-weight:700;">Simulate Success →</span>
-          </button>
-        </div>
-      </div>
-
-      <div style="background:#F8FAFC;padding:12px 24px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94A3B8;">
-        <span>🔒 256-Bit SSL Encrypted</span>
-        <span>Powered by Cashfree Payments</span>
-      </div>
-    `;
-
-    overlay.appendChild(card);
-    document.body.appendChild(overlay);
-
-    const cleanup = () => {
-      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
-    };
-
-    const handleSuccess = async () => {
-      cleanup();
-      const verified = await this.verifyOrder(session.order_id);
-      onSuccess(verified);
-    };
-
-    document.getElementById('sim-close-btn')?.addEventListener('click', () => {
-      cleanup();
-      onClose?.();
-    });
-    document.getElementById('sim-pay-upi')?.addEventListener('click', handleSuccess);
-    document.getElementById('sim-pay-card')?.addEventListener('click', handleSuccess);
-    document.getElementById('sim-pay-nb')?.addEventListener('click', handleSuccess);
   },
 
   /**
