@@ -28,9 +28,26 @@ export const ReceiptFilterModal: React.FC<ReceiptFilterModalProps> = ({
   onApply,
   onReset,
 }) => {
-  const [localFilters, setLocalFilters] = useState<ReceiptFiltersState>(filters);
-
   if (!visible) return null;
+
+  return (
+    <ReceiptFilterModalInner
+      key={JSON.stringify(filters)}
+      onClose={onClose}
+      filters={filters}
+      onApply={onApply}
+      onReset={onReset}
+    />
+  );
+};
+
+const ReceiptFilterModalInner: React.FC<Omit<ReceiptFilterModalProps, 'visible'>> = ({
+  onClose,
+  filters,
+  onApply,
+  onReset,
+}) => {
+  const [localFilters, setLocalFilters] = useState<ReceiptFiltersState>(filters);
 
   const handleApply = () => {
     onApply(localFilters);

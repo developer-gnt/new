@@ -27,7 +27,7 @@ export const UserSidebar: React.FC<UserSidebarProps> = ({
       {/* Mobile Drawer Backdrop Overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-[#011F39]/65 backdrop-blur-xs z-[45] md:hidden transition-opacity duration-300"
+          className="fixed inset-0 bg-[#011F39]/65 backdrop-blur-xs z-[45] lg:hidden transition-opacity duration-300"
           onClick={onCloseMobile}
           aria-hidden="true"
         />
@@ -37,9 +37,9 @@ export const UserSidebar: React.FC<UserSidebarProps> = ({
       <aside
         className={`fixed top-0 left-0 h-screen h-[100dvh] bg-[#06294D] text-white flex flex-col border-r border-[#123F68] select-none transition-all duration-300 ease-in-out shrink-0 ${
           mobileOpen
-            ? 'z-50 translate-x-0 w-[270px]'
-            : '-translate-x-full md:translate-x-0 z-30'
-        } ${collapsed ? 'md:w-[74px]' : 'md:w-[268px]'}`}
+            ? 'sidebar-mobile-open z-50 translate-x-0 w-[270px]'
+            : '-translate-x-full lg:translate-x-0 z-30'
+        } ${collapsed ? 'lg:w-[74px]' : 'lg:w-[268px]'}`}
         aria-label="User navigation sidebar"
       >
         {/* Top Header / Brand Logo Section */}

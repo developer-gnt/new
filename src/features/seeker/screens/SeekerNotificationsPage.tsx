@@ -22,7 +22,7 @@ export const SeekerNotificationsPage: React.FC = () => {
     const fetchLive = async () => {
       try {
         const items = await notificationsService.fetchMyNotifications();
-        if (isMounted && Array.isArray(items) && items.length > 0) {
+        if (isMounted && Array.isArray(items)) {
           const mapped: SeekerNotification[] = items.map((i) => ({
             id: i.recipient_id || i.notification.id,
             title: i.notification.title,

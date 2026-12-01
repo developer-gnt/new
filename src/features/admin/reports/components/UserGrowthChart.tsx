@@ -42,7 +42,7 @@ export const UserGrowthChart: React.FC<UserGrowthChartProps> = ({
     : '';
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between w-full min-w-0 overflow-hidden">
+    <div className="h-full bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col w-full min-w-0 overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between gap-2 mb-4 w-full min-w-0">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -60,10 +60,10 @@ export const UserGrowthChart: React.FC<UserGrowthChartProps> = ({
       </div>
 
       {/* SVG Chart */}
-      <div className="w-full min-w-0 overflow-hidden relative">
+      <div className="w-full min-w-0 overflow-hidden relative flex-1 flex items-center">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-44 select-none"
+          className="w-full h-44 sm:h-48 select-none"
           preserveAspectRatio="none"
         >
           <defs>

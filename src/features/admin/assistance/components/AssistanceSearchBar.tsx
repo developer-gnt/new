@@ -26,9 +26,9 @@ export const AssistanceSearchBar: React.FC<AssistanceSearchBarProps> = ({
   hasActiveFilters,
 }) => {
   return (
-    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4 w-full min-w-0">
-      {/* Search Input - Full width on mobile, max-w-md on desktop */}
-      <div className="relative w-full lg:max-w-md min-w-0">
+    <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-4 w-full min-w-0">
+      {/* Search Input */}
+      <div className="relative w-full xl:max-w-md min-w-0 flex-1">
         <Search
           size={17}
           className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
@@ -52,8 +52,8 @@ export const AssistanceSearchBar: React.FC<AssistanceSearchBarProps> = ({
         )}
       </div>
 
-      {/* Filter / Urgency / Actions: Clean 2x2 grid on mobile, row on tablet/desktop */}
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-nowrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto min-w-0">
+      {/* Filter / Urgency / Actions: Clean 2x2 grid on mobile, wrap nicely on tablet & laptop */}
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full xl:w-auto min-w-0">
         {/* Cause Category Dropdown */}
         <div className="relative w-full sm:w-auto min-w-0">
           <select
@@ -97,7 +97,7 @@ export const AssistanceSearchBar: React.FC<AssistanceSearchBarProps> = ({
         <button
           type="button"
           onClick={onOpenFilterModal}
-          className={`h-10 px-3.5 text-xs sm:text-[13px] font-medium rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1.5 w-full sm:w-auto ${
+          className={`h-10 px-3.5 text-xs sm:text-[13px] font-medium rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1.5 w-full sm:w-auto whitespace-nowrap ${
             hasActiveFilters
               ? 'border-[#011F39] bg-[#011F39]/5 text-[#011F39] font-bold'
               : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
@@ -114,10 +114,10 @@ export const AssistanceSearchBar: React.FC<AssistanceSearchBarProps> = ({
         <button
           type="button"
           onClick={onAddSeeker}
-          className="h-10 px-4 text-xs sm:text-[13px] font-bold rounded-xl border border-transparent bg-[#011F39] hover:bg-[#06294D] text-[#FAD465] cursor-pointer shadow-xs hover:shadow transition-all flex items-center justify-center gap-1.5 w-full sm:w-auto shrink-0"
+          className="h-10 px-4 text-xs sm:text-[13px] font-bold rounded-xl border border-transparent bg-[#011F39] hover:bg-[#06294D] text-[#FAD465] cursor-pointer shadow-xs hover:shadow transition-all flex items-center justify-center gap-1.5 w-full sm:w-auto shrink-0 whitespace-nowrap"
         >
           <Plus size={15} color="#FAD465" />
-          <span className="truncate">Create Aid Cause</span>
+          <span>Create Aid Cause</span>
         </button>
       </div>
     </div>

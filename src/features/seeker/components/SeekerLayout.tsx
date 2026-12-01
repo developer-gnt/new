@@ -328,38 +328,38 @@ export const SeekerLayout: React.FC = () => {
       >
         {/* TOP HEADER (Exact APK AdminHeader Replication: White bar, 56px, Brand in center, Bell & Avatar right) */}
         <header className="bg-white border-b border-[#DCE4EC] sticky top-0 z-30 shadow-xs min-h-[56px] flex items-center">
-          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between h-14">
-              {/* Left Section: Hamburger Bar Button */}
-              <div className="flex items-center gap-2">
+          <div className="max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between gap-2 min-h-[56px] py-1.5">
+              {/* Left Section: Hamburger Bar Button & Title */}
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
                 <button
                   type="button"
                   onClick={handleToggleHamburger}
-                  className="p-2 -ml-2 rounded-xl text-[#06294D] hover:bg-[#EDF2F7] active:bg-[#DBE5EE] transition cursor-pointer flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-[#FAD465]"
+                  className="p-2 -ml-1 sm:-ml-2 rounded-xl text-[#06294D] hover:bg-[#EDF2F7] active:bg-[#DBE5EE] transition cursor-pointer flex items-center justify-center shrink-0 focus:outline-none focus:ring-2 focus:ring-[#FAD465]"
                   aria-label="Toggle Navigation Menu"
                   title="Toggle Navigation Menu"
                 >
-                  <Menu size={22} className="text-[#06294D]" />
+                  <Menu size={21} className="text-[#06294D]" />
                 </button>
 
-                <NavLink to="/seeker/home" className="flex items-center gap-2.5">
-                  <div>
-                    <div className="text-[10px] font-bold tracking-widest text-[#06294D] uppercase">
+                <NavLink to="/seeker/home" className="flex items-center gap-2 min-w-0">
+                  <div className="min-w-0">
+                    <div className="hidden sm:block text-[10px] font-bold tracking-widest text-[#06294D] uppercase truncate">
                       HUMANITARIAN ASSISTANCE
                     </div>
-                    <div className="text-sm font-bold text-[#0B2F52] font-['Playfair_Display',Georgia,serif] leading-tight">
+                    <div className="text-[13px] sm:text-sm font-bold text-[#0B2F52] font-['Playfair_Display',Georgia,serif] leading-tight truncate">
                       Donation Seeker Portal
                     </div>
                   </div>
                 </NavLink>
 
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#EDF2F7] text-[#06294D] border border-[#DBE5EE]">
+                <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#EDF2F7] text-[#06294D] border border-[#DBE5EE] shrink-0">
                   Beneficiary
                 </span>
               </div>
 
               {/* Right Section: 24x7 Helpline CTA, Notification Bell & User Profile Menu */}
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
                 {/* Emergency Helpline CTA */}
                 <button
                   type="button"
@@ -374,9 +374,9 @@ export const SeekerLayout: React.FC = () => {
                 {/* Apply For Aid Quick Button */}
                 <NavLink
                   to="/seeker/apply"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAD465] hover:bg-[#E9B82E] active:bg-[#C9971A] text-[#011F39] text-xs font-bold shadow-xs transition cursor-pointer"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#FAD465] hover:bg-[#E9B82E] active:bg-[#C9971A] text-[#011F39] text-[11px] sm:text-xs font-bold shadow-xs transition cursor-pointer whitespace-nowrap"
                 >
-                  <PlusCircle size={14} />
+                  <PlusCircle size={14} className="shrink-0" />
                   <span className="hidden sm:inline">Apply for Aid</span>
                   <span className="sm:hidden">Apply</span>
                 </NavLink>
@@ -384,7 +384,7 @@ export const SeekerLayout: React.FC = () => {
                 {/* Notification Bell with Badge */}
                 <NavLink
                   to="/seeker/notifications"
-                  className="relative p-2 rounded-xl text-[#0B2F52] hover:bg-[#EDF2F7] transition cursor-pointer"
+                  className="relative p-1.5 sm:p-2 rounded-xl text-[#0B2F52] hover:bg-[#EDF2F7] transition cursor-pointer shrink-0"
                   aria-label="View notifications"
                 >
                   <Bell size={20} />

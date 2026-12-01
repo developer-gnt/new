@@ -30,21 +30,15 @@ export function resolveUserDestination(user: UserProfile | null | undefined): st
     return '/login';
   }
 
-  // 1. Direct account_type property as returned by backend /auth/me or /users/toProfile
   const accountType = (user.account_type || '').toLowerCase().trim();
-  if (accountType === 'admin') return '/admin/dashboard';
-  if (accountType === 'member') return '/member/dashboard';
-  if (accountType === 'seeker') return '/seeker/home';
-  if (accountType === 'general') return '/user/dashboard';
-
-  // 2. Extract and normalize role names
   const roleNames = (user.roles || []).map((r: any) => {
     if (typeof r === 'string') return r.toUpperCase().trim();
     return (r?.name || '').toUpperCase().trim();
   });
 
-  // Admin takes top priority
+  // 1. Admin takes top priority
   if (
+    accountType === 'admin' ||
     roleNames.includes('ADMIN') ||
     roleNames.includes('SUPER_ADMIN') ||
     roleNames.includes('SUPERADMIN')
@@ -52,8 +46,9 @@ export function resolveUserDestination(user: UserProfile | null | undefined): st
     return '/admin/dashboard';
   }
 
-  // Member
+  // 2. Member
   if (
+    accountType === 'member' ||
     roleNames.includes('MEMBER') ||
     user.membership_status === 'ACTIVE' ||
     user.membership_status === 'APPROVED'
@@ -61,8 +56,9 @@ export function resolveUserDestination(user: UserProfile | null | undefined): st
     return '/member/dashboard';
   }
 
-  // Donation Seeker
+  // 3. Donation Seeker
   if (
+    accountType === 'seeker' ||
     roleNames.includes('SEEKER') ||
     roleNames.includes('DONATION_SEEKER') ||
     user.assistance_status === 'APPROVED'
@@ -70,7 +66,7 @@ export function resolveUserDestination(user: UserProfile | null | undefined): st
     return '/seeker/home';
   }
 
-  // General user or default fallback
+  // 4. General user or default fallback
   return '/user/dashboard';
 }
 

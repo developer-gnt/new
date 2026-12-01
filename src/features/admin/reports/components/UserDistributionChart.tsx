@@ -35,7 +35,7 @@ export const UserDistributionChart: React.FC<UserDistributionChartProps> = ({
   }, [data, computedTotal, circumference]);
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between w-full min-w-0 overflow-hidden">
+    <div className="h-full bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col w-full min-w-0 overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between gap-2 mb-4 w-full min-w-0">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -53,7 +53,7 @@ export const UserDistributionChart: React.FC<UserDistributionChartProps> = ({
       </div>
 
       {/* Donut and Legend row */}
-      <div className="flex flex-col sm:flex-row items-center justify-around gap-4 sm:gap-6 py-2 w-full min-w-0">
+      <div className="flex-1 flex flex-col sm:flex-row items-center justify-around gap-4 sm:gap-6 py-2 w-full min-w-0">
         {/* SVG Donut */}
         <div className="relative w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center shrink-0">
           <svg width="140" height="140" viewBox="0 0 140 140" className="rotate-[-90deg]">

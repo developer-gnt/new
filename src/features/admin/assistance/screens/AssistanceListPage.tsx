@@ -18,7 +18,7 @@ import { assistanceStore } from '../store/assistanceStore';
 import { AssistanceStatsCards } from '../components/AssistanceStatsCards';
 import { AssistanceStatusTabs } from '../components/AssistanceStatusTabs';
 import { AssistanceSearchBar } from '../components/AssistanceSearchBar';
-import { SeekerRowCard } from '../components/SeekerRowCard';
+import { SeekerRowCard, SeekerMobileCard } from '../components/SeekerRowCard';
 import { SeekerDetailsModal } from '../components/SeekerDetailsModal';
 import { AddSeekerModal } from '../components/AddSeekerModal';
 import { ApproveAssistanceModal } from '../components/ApproveAssistanceModal';
@@ -166,10 +166,11 @@ export const AssistanceListPage: React.FC = () => {
 
   // Pagination slice
   const totalPages = Math.max(1, Math.ceil(filteredRequests.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
   const paginatedRequests = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
+    const start = (safePage - 1) * pageSize;
     return filteredRequests.slice(start, start + pageSize);
-  }, [filteredRequests, currentPage, pageSize]);
+  }, [filteredRequests, safePage, pageSize]);
 
   const handleView = (request: AssistanceRequest) => {
     setDetailsInitialTab('OVERVIEW');
@@ -216,68 +217,29 @@ export const AssistanceListPage: React.FC = () => {
     filterState.maxAmount !== undefined;
 
   return (
-    <div style={{ width: '100%', maxWidth: '1440px', minWidth: 0, margin: '0 auto' }}>
+    <div className="w-full max-w-[1440px] min-w-0 mx-auto overflow-x-hidden">
       {/* Page Header */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '16px',
-          marginBottom: '20px',
-        }}
-      >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div
-              style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '8px',
-                backgroundColor: '#011F39',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 min-w-0">
+        <div className="min-w-0">
+          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#011F39] flex items-center justify-center shrink-0">
               <HeartHandshake size={18} color="#FAD465" />
             </div>
-            <h1
-              style={{
-                margin: 0,
-                fontSize: '22px',
-                fontWeight: 700,
-                color: '#011F39',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              Donation Causes & Aid Management
+            <h1 className="m-0 text-xl sm:text-[22px] font-bold text-[#011F39] tracking-tight leading-snug break-words">
+              Donation Causes &amp; Aid Management
             </h1>
           </div>
-          <p style={{ margin: '4px 0 0 40px', fontSize: '13px', color: '#6B7280' }}>
+          <p className="mt-1 sm:pl-10.5 text-[13px] text-[#6B7280] leading-relaxed">
             Fundraising, verification and disbursement of medical, education, disaster and social relief grants for approved causes
           </p>
         </div>
 
         {/* Global Page Actions */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={handleExportCsv}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '9px 14px',
-              fontSize: '13px',
-              fontWeight: 500,
-              borderRadius: '8px',
-              border: '1px solid #D1D5DB',
-              backgroundColor: '#FFFFFF',
-              color: '#374151',
-              cursor: 'pointer',
-            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-medium rounded-lg border border-[#D1D5DB] bg-white hover:bg-slate-50 text-[#374151] cursor-pointer whitespace-nowrap"
           >
             <Download size={14} />
             <span>Export CSV</span>
@@ -286,20 +248,7 @@ export const AssistanceListPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setAddModalVisible(true)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '9px 18px',
-              fontSize: '13.5px',
-              fontWeight: 600,
-              borderRadius: '8px',
-              border: 'none',
-              backgroundColor: '#011F39',
-              color: '#FAD465',
-              cursor: 'pointer',
-              boxShadow: '0 2px 4px rgba(1, 31, 57, 0.15)',
-            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-[13.5px] font-semibold rounded-lg bg-[#011F39] hover:bg-[#06294D] text-[#FAD465] cursor-pointer shadow-xs whitespace-nowrap"
           >
             <Plus size={16} color="#FAD465" />
             <span>Create Aid Cause</span>
@@ -361,7 +310,7 @@ export const AssistanceListPage: React.FC = () => {
       />
 
       {/* Main Table Card Container */}
-      <div className="w-full min-w-0 bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-5 md:p-6 box-border">
+      <div className="w-full min-w-0 bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-5 md:p-6 box-border overflow-hidden">
         {/* Status Filter Tabs */}
         <AssistanceStatusTabs
           selectedTab={selectedTab}
@@ -394,23 +343,47 @@ export const AssistanceListPage: React.FC = () => {
           hasActiveFilters={hasActiveFilters}
         />
 
-        {/* Data Table */}
-        <div
-          style={{
-            width: 'calc(100% + 40px)',
-            margin: '0 -20px',
-            overflowX: 'auto',
-            WebkitOverflowScrolling: 'touch',
-          }}
-        >
+        {/* Mobile & Tablet Cards View (< lg) */}
+        <div className="block lg:hidden space-y-3 w-full min-w-0">
+          {paginatedRequests.length > 0 ? (
+            paginatedRequests.map((request) => (
+              <SeekerMobileCard
+                key={request.id}
+                request={request}
+                onView={handleView}
+                onReview={handleReview}
+              />
+            ))
+          ) : (
+            <div className="flex flex-col items-center gap-2 py-12 px-4 text-center">
+              <AlertCircle size={32} color="#9CA3AF" />
+              <div className="text-[15px] font-semibold text-[#374151]">
+                No assistance requests found
+              </div>
+              <div className="text-[13px] text-[#6B7280]">
+                Try clearing search terms or resetting filters to view all submitted aid cases.
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedTab('ALL');
+                  setSelectedCategory('ALL');
+                  setSelectedUrgency('ALL');
+                  setSearchQuery('');
+                  setFilterState({});
+                }}
+                className="mt-2 px-3.5 py-1.5 text-xs font-semibold rounded-md border border-[#011F39] bg-white text-[#011F39] cursor-pointer"
+              >
+                Clear All Filters
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Data Table (>= lg) */}
+        <div className="hidden lg:block w-full overflow-x-auto border-t border-slate-200">
           <table
-            style={{
-              width: '100%',
-              minWidth: '960px',
-              borderCollapse: 'collapse',
-              textAlign: 'left',
-              fontSize: '13.5px',
-            }}
+            className="w-full min-w-[920px] border-collapse text-left text-[13.5px]"
           >
             <thead>
               <tr
@@ -484,22 +457,11 @@ export const AssistanceListPage: React.FC = () => {
 
         {/* Pagination Footer */}
         {filteredRequests.length > 0 && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingTop: '16px',
-              borderTop: '1px solid #E5E7EB',
-              marginTop: '12px',
-              fontSize: '13px',
-              color: '#4B5563',
-            }}
-          >
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#E5E7EB] mt-3 text-[13px] text-[#4B5563]">
             <div>
               Showing{' '}
-              <b>{(currentPage - 1) * pageSize + 1}</b> to{' '}
-              <b>{Math.min(currentPage * pageSize, filteredRequests.length)}</b> of{' '}
+              <b>{(safePage - 1) * pageSize + 1}</b> to{' '}
+              <b>{Math.min(safePage * pageSize, filteredRequests.length)}</b> of{' '}
               <b>{filteredRequests.length}</b> assistance requests
             </div>
 
@@ -507,7 +469,7 @@ export const AssistanceListPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
+                disabled={safePage === 1}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -515,8 +477,8 @@ export const AssistanceListPage: React.FC = () => {
                   borderRadius: '6px',
                   border: '1px solid #D1D5DB',
                   backgroundColor: '#FFFFFF',
-                  cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
-                  opacity: currentPage === 1 ? 0.5 : 1,
+                  cursor: safePage === 1 ? 'not-allowed' : 'pointer',
+                  opacity: safePage === 1 ? 0.5 : 1,
                 }}
               >
                 <ChevronLeft size={16} />
@@ -524,13 +486,13 @@ export const AssistanceListPage: React.FC = () => {
               </button>
 
               <span style={{ padding: '0 8px', fontWeight: 600 }}>
-                Page {currentPage} of {totalPages}
+                Page {safePage} of {totalPages}
               </span>
 
               <button
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                disabled={currentPage === totalPages}
+                disabled={safePage === totalPages}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -538,8 +500,8 @@ export const AssistanceListPage: React.FC = () => {
                   borderRadius: '6px',
                   border: '1px solid #D1D5DB',
                   backgroundColor: '#FFFFFF',
-                  cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
-                  opacity: currentPage === totalPages ? 0.5 : 1,
+                  cursor: safePage === totalPages ? 'not-allowed' : 'pointer',
+                  opacity: safePage === totalPages ? 0.5 : 1,
                 }}
               >
                 <span>Next</span>

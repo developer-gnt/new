@@ -349,7 +349,7 @@ export const MembersListPage: React.FC = () => {
 
       {/* Main Content Card Container */}
       <div
-        className="w-full min-w-0 bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-5 box-border"
+        className="w-full min-w-0 bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-5 box-border overflow-hidden"
       >
         {/* Status Filter Tabs */}
         <MemberStatusTabs

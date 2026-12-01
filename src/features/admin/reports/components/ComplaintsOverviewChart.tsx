@@ -53,7 +53,7 @@ export const ComplaintsOverviewChart: React.FC<ComplaintsOverviewChartProps> = (
     pts.length > 0 ? pts.reduce((acc, curr, idx) => `${acc} ${idx === 0 ? 'M' : 'L'} ${curr.x.toFixed(1)} ${curr.y.toFixed(1)}`, '') : '';
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between w-full min-w-0 overflow-hidden">
+    <div className="h-full bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col w-full min-w-0 overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between gap-2 mb-3 w-full min-w-0">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -138,10 +138,10 @@ export const ComplaintsOverviewChart: React.FC<ComplaintsOverviewChartProps> = (
       </div>
 
       {/* Multi-line chart SVG */}
-      <div className="w-full min-w-0 overflow-hidden relative">
+      <div className="w-full min-w-0 overflow-hidden relative flex-1 flex items-end mt-auto">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-36 select-none"
+          className="w-full h-40 select-none"
           preserveAspectRatio="none"
         >
           {/* Grid lines */}

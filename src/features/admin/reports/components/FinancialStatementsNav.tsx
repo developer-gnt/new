@@ -51,11 +51,11 @@ export const FinancialStatementsNav: React.FC<FinancialStatementsNavProps> = ({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 w-full min-w-0">
+      <div className="grid grid-cols-1 lg:grid-cols-3 items-stretch gap-4 sm:gap-5 w-full min-w-0">
         {/* STATEMENT 1: TRIAL BALANCE */}
         <div
           onClick={() => navigate('/admin/reports/trial-balance')}
-          className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-blue-300 cursor-pointer transition-all flex flex-col justify-between group w-full min-w-0 overflow-hidden"
+          className="h-full bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-blue-300 cursor-pointer transition-all flex flex-col justify-between group w-full min-w-0 overflow-hidden"
         >
           <div className="w-full min-w-0">
             <div className="flex items-start justify-between gap-2 min-w-0">
@@ -124,7 +124,7 @@ export const FinancialStatementsNav: React.FC<FinancialStatementsNavProps> = ({
         {/* STATEMENT 2: PROFIT & LOSS */}
         <div
           onClick={() => navigate('/admin/reports/profit-loss')}
-          className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-emerald-300 cursor-pointer transition-all flex flex-col justify-between group w-full min-w-0 overflow-hidden"
+          className="h-full bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-emerald-300 cursor-pointer transition-all flex flex-col justify-between group w-full min-w-0 overflow-hidden"
         >
           <div className="w-full min-w-0">
             <div className="flex items-start justify-between gap-2 min-w-0">
@@ -192,7 +192,7 @@ export const FinancialStatementsNav: React.FC<FinancialStatementsNavProps> = ({
         {/* STATEMENT 3: BALANCE SHEET */}
         <div
           onClick={() => navigate('/admin/reports/balance-sheet')}
-          className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-purple-300 cursor-pointer transition-all flex flex-col justify-between group w-full min-w-0 overflow-hidden"
+          className="h-full bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-purple-300 cursor-pointer transition-all flex flex-col justify-between group w-full min-w-0 overflow-hidden"
         >
           <div className="w-full min-w-0">
             <div className="flex items-start justify-between gap-2 min-w-0">

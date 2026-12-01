@@ -1,260 +1,281 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  ChevronLeft,
-  MessageSquare,
-  Send,
-  AlertCircle,
-  UploadCloud,
-  FileText,
-  X,
-} from 'lucide-react';
+import { useAuth } from '@/features/auth/store/authStore';
 import { useSeekerStore } from '../store/seekerStore';
-import { TICKET_CATEGORIES } from '../data/seekerData';
+import { supportService } from '../../admin/support/services/supportService';
 
-/**
- * Clean & professional Complaint / Support Ticket Submission page:
- * - Header: Back arrow in circle, Title "New Support Ticket / Grievance", subtitle, Close button
- * - Form Card with clear visible banner
- * - Category selector dropdown
- * - Subject input with validation
- * - Urgency selector (LOW, MEDIUM, HIGH, CRITICAL)
- * - Description textarea
- * - Supporting record attachment
- * - Cancel and Submit CTA buttons
- */
+import { ComplaintProgress } from '@/features/user/components/complaint/ComplaintProgress';
+import {
+  ComplaintStep1Details,
+  type UploadedDoc,
+} from '@/features/user/components/complaint/ComplaintStep1Details';
+import {
+  ComplaintStep2User,
+  type UserDetailsForm,
+} from '@/features/user/components/complaint/ComplaintStep2User';
+import { ComplaintStep3Review } from '@/features/user/components/complaint/ComplaintStep3Review';
+import { ComplaintSuccessView } from '@/features/user/components/complaint/ComplaintSuccessView';
+import { HelpTopicSelectorModal } from '@/features/user/components/complaint/HelpTopicSelectorModal';
+import type { HelpTopic } from '@/features/user/data/helpTopicsData';
+
 export const SeekerCreateTicketPage: React.FC = () => {
   const navigate = useNavigate();
-  const { createTicket } = useSeekerStore();
+  const { user } = useAuth();
+  const { loadAll } = useSeekerStore();
 
-  const [category, setCategory] = useState<string>('Civil Rights');
+  // Wizard Step State (1: Complaint Details, 2: Your Details, 3: Review & Submit)
+  const [step, setStep] = useState<number>(1);
+  const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  // Step 1: Complaint Details
+  const [selectedTopics, setSelectedTopics] = useState<HelpTopic[]>([]);
+  const [isTopicModalOpen, setIsTopicModalOpen] = useState(false);
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
-  const [priority, setPriority] = useState<'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'>('MEDIUM');
-  const [attachment, setAttachment] = useState<File | null>(null);
+  const [aadhaarFiles, setAadhaarFiles] = useState<UploadedDoc[]>([]);
+  const [handwrittenFiles, setHandwrittenFiles] = useState<UploadedDoc[]>([]);
+  const [step1Errors, setStep1Errors] = useState<Record<string, string>>({});
 
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // Step 2: Seeker Details (pre-filled from authenticated user profile)
+  const [userForm, setUserForm] = useState<UserDetailsForm>({
+    fullName: user?.full_name || '',
+    mobile: user?.mobile_number?.replace(/\D/g, '').slice(-10) || '',
+    email: user?.email || '',
+    address: user?.address || '',
+    policeStation: '',
+    state: user?.state || 'Delhi',
+    city: user?.city || 'Delhi',
+  });
+  const [step2Errors, setStep2Errors] = useState<Record<string, string>>({});
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      setAttachment(e.target.files[0]);
+  const handleNextStep1 = () => {
+    const errs: Record<string, string> = {};
+    if (selectedTopics.length === 0) {
+      errs.helpType = 'Please select at least one type of help you need.';
+    }
+    if (!subject.trim()) {
+      errs.subject = 'Subject is required.';
+    }
+    if (!description.trim()) {
+      errs.description = 'Detailed description is required.';
+    } else if (description.length > 1000) {
+      errs.description = 'Description must be 1000 characters or less.';
+    }
+
+    setStep1Errors(errs);
+    if (Object.keys(errs).length === 0) {
+      setStep(2);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!subject.trim() || !description.trim()) {
-      setError('Please provide both a subject and detailed description.');
-      return;
+  const handleNextStep2 = () => {
+    const errs: Record<string, string> = {};
+    if (!userForm.fullName.trim()) {
+      errs.fullName = 'Full name is required.';
+    }
+    if (!userForm.mobile.trim()) {
+      errs.mobile = 'Mobile number is required.';
+    } else if (!/^[0-9]{10}$/.test(userForm.mobile.trim())) {
+      errs.mobile = 'Enter a valid 10-digit mobile number.';
+    }
+    if (!userForm.address.trim()) {
+      errs.address = 'Full address is required.';
+    }
+    if (!userForm.policeStation.trim()) {
+      errs.policeStation = 'Nearby police station is required.';
+    }
+    if (!userForm.state) {
+      errs.state = 'Please select your state.';
+    }
+    if (!userForm.city) {
+      errs.city = 'Please select your city.';
+    }
+    if (userForm.email.trim()) {
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailPattern.test(userForm.email.trim())) {
+        errs.email = 'Enter a valid email address.';
+      }
     }
 
-    setSubmitting(true);
-    setError(null);
+    setStep2Errors(errs);
+    if (Object.keys(errs).length === 0) {
+      setStep(3);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleSubmitComplaint = async () => {
+    if (isSubmitting) return;
 
     try {
-      await createTicket({
-        category,
-        subject: subject.trim(),
-        description: description.trim(),
-        priority,
+      setIsSubmitting(true);
+      setSubmitError(null);
+
+      const helpCategories =
+        selectedTopics.length > 0
+          ? selectedTopics.map((t) => t.title).join(', ')
+          : 'Human Rights Grievance';
+
+      const aadhaarNames =
+        aadhaarFiles.length > 0 ? aadhaarFiles.map((f) => f.name).join(', ') : 'Not uploaded';
+
+      const handwrittenNames =
+        handwrittenFiles.length > 0 ? handwrittenFiles.map((f) => f.name).join(', ') : 'Not uploaded';
+
+      const structuredDescription = `Complainant Information:
+- Full Name: ${userForm.fullName}
+- Portal Role: Donation Seeker
+- Mobile: +91 ${userForm.mobile}
+- Email: ${userForm.email || 'N/A'}
+- Address: ${userForm.address}
+- Nearby Police Station: ${userForm.policeStation}
+- Location: ${userForm.city}, ${userForm.state}
+- Type of Help: ${helpCategories}
+
+Details of Grievance:
+${description}
+
+Verified Document Attachments:
+- Aadhaar Card: ${aadhaarNames}
+- Handwritten Complaint: ${handwrittenNames}`;
+
+      let ticketRef = `TKT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      const formattedSubject = subject.trim().startsWith('[')
+        ? subject.trim()
+        : `[${helpCategories}] ${subject.trim()}`.slice(0, 200);
+
+      const created = await supportService.create({
+        subject: formattedSubject,
+        description: structuredDescription,
+        source: 'web',
       });
 
-      navigate('/seeker/support');
+      if (created?.id) {
+        ticketRef = `TKT-${created.id.slice(0, 8).toUpperCase()}`;
+      }
+
+      loadAll().catch(() => {});
+      setSubmitSuccess(ticketRef);
     } catch (err: any) {
-      setError(err?.message || 'Failed to submit ticket. Please try again.');
+      setSubmitError(err?.message || 'Failed to submit complaint. Please try again.');
     } finally {
-      setSubmitting(false);
+      setIsSubmitting(false);
     }
+  };
+
+  const handleResetForm = () => {
+    setStep(1);
+    setSelectedTopics([]);
+    setSubject('');
+    setDescription('');
+    setAadhaarFiles([]);
+    setHandwrittenFiles([]);
+    setStep1Errors({});
+    setStep2Errors({});
+    setSubmitError(null);
+    setSubmitSuccess(null);
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4 pb-12">
-      {/* 1. Header Bar */}
-      <div className="bg-white rounded-2xl border border-[#DCE4EC] px-4 py-3 shadow-xs flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => navigate('/seeker/support')}
-          className="w-9 h-9 rounded-full bg-[#EDF2F7] hover:bg-[#DBE5EE] flex items-center justify-center text-[#06294D] transition cursor-pointer"
-          aria-label="Go back"
-        >
-          <ChevronLeft size={20} strokeWidth={2.5} />
-        </button>
-
-        <div className="flex-1 truncate">
-          <h1 className="text-base font-bold font-['Playfair_Display',Georgia,serif] text-[#06294D] truncate">
-            New Support Ticket / Grievance
-          </h1>
-          <p className="text-[11px] text-[#718096] truncate">
-            Official inquiry to HRSJM assessment and legal desk
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => navigate('/seeker/support')}
-          className="w-9 h-9 rounded-full bg-[#FAF7F0] hover:bg-[#EDF2F7] flex items-center justify-center text-[#718096] transition cursor-pointer"
-          aria-label="Close"
-        >
-          <X size={18} />
-        </button>
-      </div>
-
-      {/* 2. Main Form Card */}
-      <div className="bg-white rounded-2xl border border-[#DCE4EC] shadow-xs overflow-hidden">
-        {/* Banner with clear, highly visible text */}
-        <div className="bg-[#06294D] p-5 text-white flex items-center gap-3 border-b-2 border-[#FAD465]">
-          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-[#FAD465] shrink-0">
-            <MessageSquare size={20} />
-          </div>
-          <div>
-            <h2 className="text-base font-bold font-['Playfair_Display',Georgia,serif] text-white">
-              Submit Inquiry or Legal Complaint
-            </h2>
-            <p className="text-xs text-slate-200 mt-0.5 font-medium">
-              Case officers respond within 24 hours to verified applicants.
+    <div className="space-y-6 font-sans pb-16">
+      {submitSuccess ? (
+        <ComplaintSuccessView
+          ticketId={submitSuccess}
+          onViewTickets={() => navigate('/seeker/support')}
+          onReset={handleResetForm}
+        />
+      ) : (
+        <div className="p-5 sm:p-8 md:p-10 rounded-3xl bg-white border border-[#DCE4EC] shadow-2xs space-y-6">
+          {/* Header (Matches Member Portal 3-step complaint wizard) */}
+          <div className="text-center space-y-1.5 border-b border-slate-100 pb-5">
+            <h1 className="text-2xl sm:text-3xl font-serif font-black text-[#011F39] tracking-tight">
+              File a Complaint / Get Help
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto font-medium">
+              Please provide the details below. Our team will review your complaint and get in touch with you.
             </p>
           </div>
-        </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-5 md:p-6 space-y-4 text-xs">
-          {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2 text-xs text-red-700">
-              <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-600" />
-              <span>{error}</span>
-            </div>
+          {/* 3-Step Stepper Progress */}
+          <ComplaintProgress
+            currentStep={step}
+            onStepClick={(targetStep) => {
+              if (targetStep < step) setStep(targetStep);
+            }}
+          />
+
+          {/* Step 1: Complaint Details */}
+          {step === 1 && (
+            <ComplaintStep1Details
+              selectedTopics={selectedTopics}
+              onOpenTopicModal={() => setIsTopicModalOpen(true)}
+              onRemoveTopic={(id) => setSelectedTopics((prev) => prev.filter((t) => t.id !== id))}
+              subject={subject}
+              setSubject={setSubject}
+              description={description}
+              setDescription={setDescription}
+              aadhaarFiles={aadhaarFiles}
+              setAadhaarFiles={setAadhaarFiles}
+              handwrittenFiles={handwrittenFiles}
+              setHandwrittenFiles={setHandwrittenFiles}
+              errors={step1Errors}
+              onNext={handleNextStep1}
+            />
           )}
 
-          {/* Category */}
-          <div>
-            <label className="block text-xs font-semibold text-[#0B2F52] uppercase tracking-wider mb-1.5">
-              Query Category <span className="text-red-500">*</span>
-            </label>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs bg-[#EDF2F7] border border-[#CBD5E1] rounded-xl text-[#0B2F52] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FAD465] transition"
-            >
-              {TICKET_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Subject */}
-          <div>
-            <label className="block text-xs font-semibold text-[#0B2F52] uppercase tracking-wider mb-1.5">
-              Subject / Topic <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="e.g. Inquiring regarding status of Medical Aid ASST-..."
-              className="w-full px-3.5 py-2 text-xs bg-[#EDF2F7] border border-[#CBD5E1] rounded-xl text-[#0B2F52] placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FAD465] transition"
-              required
+          {/* Step 2: Seeker Details */}
+          {step === 2 && (
+            <ComplaintStep2User
+              form={userForm}
+              setForm={setUserForm}
+              errors={step2Errors}
+              onBack={() => setStep(1)}
+              onNext={handleNextStep2}
             />
-          </div>
+          )}
 
-          {/* Urgency / Priority */}
-          <div>
-            <label className="block text-xs font-semibold text-[#0B2F52] uppercase tracking-wider mb-1.5">
-              Urgency / Priority
-            </label>
-            <div className="grid grid-cols-4 gap-2">
-              {(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] as const).map((p) => {
-                const isSelected = priority === p;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setPriority(p)}
-                    className={`py-2 text-xs font-bold rounded-xl border transition cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#06294D] text-[#FAD465] border-[#06294D] shadow-xs'
-                        : 'bg-[#EDF2F7] text-[#718096] border-[#DBE5EE] hover:bg-[#E2E8F0]'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Detailed Description */}
-          <div>
-            <label className="block text-xs font-semibold text-[#0B2F52] uppercase tracking-wider mb-1.5">
-              Detailed Description <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              rows={4}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Please provide complete details, application reference number, and specific questions..."
-              className="w-full px-3.5 py-2 text-xs bg-[#EDF2F7] border border-[#CBD5E1] rounded-xl text-[#0B2F52] placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FAD465] transition leading-relaxed"
-              required
+          {/* Step 3: Review & Submit */}
+          {step === 3 && (
+            <ComplaintStep3Review
+              selectedTopics={selectedTopics}
+              subject={subject}
+              description={description}
+              aadhaarFiles={aadhaarFiles}
+              handwrittenFiles={handwrittenFiles}
+              userForm={userForm}
+              onEditStep={(target) => setStep(target)}
+              onBack={() => setStep(2)}
+              onSubmit={handleSubmitComplaint}
+              isSubmitting={isSubmitting}
+              errorMessage={submitError}
             />
-          </div>
+          )}
+        </div>
+      )}
 
-          {/* Attachment */}
-          <div>
-            <label className="block text-xs font-semibold text-[#0B2F52] uppercase tracking-wider mb-1.5">
-              Attach Supporting Record (Optional)
-            </label>
-            {attachment ? (
-              <div className="flex items-center justify-between p-2.5 bg-[#EDF2F7] rounded-xl text-xs border border-[#DBE5EE]">
-                <div className="flex items-center gap-2 truncate">
-                  <FileText size={15} className="text-[#06294D] shrink-0" />
-                  <span className="truncate font-medium text-[#0B2F52]">{attachment.name}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setAttachment(null)}
-                  className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer"
-                  title="Remove attachment"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            ) : (
-              <label className="flex items-center gap-2 p-3 border-2 border-dashed border-[#CBD5E1] rounded-xl bg-[#F8FAFC] hover:border-[#06294D] hover:bg-[#FAF7F0] cursor-pointer text-xs text-[#34516D] transition">
-                <UploadCloud size={16} className="text-[#06294D]" />
-                <span>Upload document or photo (PDF, JPG, PNG)</span>
-                <input
-                  type="file"
-                  accept=".pdf,.jpg,.jpeg,.png"
-                  onChange={handleFileChange}
-                  className="hidden"
-                />
-              </label>
-            )}
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#DBE5EE]">
-            <button
-              type="button"
-              onClick={() => navigate('/seeker/support')}
-              className="px-4 py-2 bg-[#EDF2F7] hover:bg-[#E2E8F0] text-[#34516D] font-bold text-xs rounded-xl transition cursor-pointer"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#FAD465] hover:bg-[#E9B82E] active:bg-[#C9971A] text-[#011F39] font-bold text-xs rounded-xl shadow-xs transition cursor-pointer disabled:opacity-60"
-            >
-              <Send size={13} />
-              <span>{submitting ? 'Submitting...' : 'Submit Ticket'}</span>
-            </button>
-          </div>
-        </form>
-      </div>
+      {/* Help Topic Multi-Select Modal */}
+      <HelpTopicSelectorModal
+        isOpen={isTopicModalOpen}
+        selectedTopics={selectedTopics}
+        onClose={() => setIsTopicModalOpen(false)}
+        onConfirm={(topics) => {
+          setSelectedTopics(topics);
+          if (topics.length > 0) {
+            setStep1Errors((prev) => {
+              const copy = { ...prev };
+              delete copy.helpType;
+              return copy;
+            });
+          }
+          setIsTopicModalOpen(false);
+        }}
+      />
     </div>
   );
 };
+
+export default SeekerCreateTicketPage;
