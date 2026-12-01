@@ -294,17 +294,25 @@ export const UserRightsPage: React.FC<UserRightsPageProps> = ({
     }
   };
 
+  const isEmbeddedPortal = isMember || isSeeker;
+
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+    <div
+      className={
+        isEmbeddedPortal
+          ? 'w-full min-w-0 space-y-5 box-border'
+          : 'w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 min-w-0 box-border'
+      }
+    >
       {/* Spotlight Hero Banner */}
       <div className="rounded-2xl bg-[#06294D] text-white p-5 sm:p-7 shadow-lg relative overflow-hidden">
         {/* Top meta row */}
-        <div className="flex items-center justify-between gap-3 mb-2.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold tracking-wider uppercase">
-            <Scale size={13} className="text-white" />
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/15 text-white text-[10px] sm:text-[11px] font-bold tracking-wide sm:tracking-wider uppercase whitespace-nowrap shrink-0">
+            <Scale size={12} className="text-white shrink-0" />
             <span>CITIZEN RIGHTS & JUSTICE</span>
           </div>
-          <span className="text-[#FCD34D] text-xs sm:text-sm font-bold">
+          <span className="text-[#FCD34D] text-[11px] sm:text-sm font-bold whitespace-nowrap shrink-0">
             {RIGHTS_GUIDES.length} Legal Guides
           </span>
         </div>
@@ -319,22 +327,22 @@ export const UserRightsPage: React.FC<UserRightsPageProps> = ({
         </p>
 
         {/* 3 Key Pillars Row */}
-        <div className="mt-5 bg-black/20 rounded-xl py-3 px-3 sm:px-6 flex items-center justify-around divide-x divide-white/20">
-          <div className="flex-1 flex flex-col items-center justify-center text-center px-2">
-            <Scale size={20} className="text-[#D97706] mb-1" />
-            <span className="text-white text-xs sm:text-sm font-semibold">
+        <div className="mt-5 bg-black/20 rounded-xl py-2.5 sm:py-3 px-2 sm:px-6 flex items-stretch justify-around divide-x divide-white/20">
+          <div className="flex-1 flex flex-col items-center justify-center text-center px-1.5 sm:px-2">
+            <Scale size={18} className="text-[#D97706] mb-1 shrink-0 sm:w-5 sm:h-5" />
+            <span className="text-white text-[11px] sm:text-sm font-semibold leading-tight">
               Constitutional Rights
             </span>
           </div>
-          <div className="flex-1 flex flex-col items-center justify-center text-center px-2">
-            <ShieldCheck size={20} className="text-[#D97706] mb-1" />
-            <span className="text-white text-xs sm:text-sm font-semibold">
+          <div className="flex-1 flex flex-col items-center justify-center text-center px-1.5 sm:px-2">
+            <ShieldCheck size={18} className="text-[#D97706] mb-1 shrink-0 sm:w-5 sm:h-5" />
+            <span className="text-white text-[11px] sm:text-sm font-semibold leading-tight">
               Legal Protection
             </span>
           </div>
-          <div className="flex-1 flex flex-col items-center justify-center text-center px-2">
-            <FileText size={20} className="text-[#D97706] mb-1" />
-            <span className="text-white text-xs sm:text-sm font-semibold">
+          <div className="flex-1 flex flex-col items-center justify-center text-center px-1.5 sm:px-2">
+            <FileText size={18} className="text-[#D97706] mb-1 shrink-0 sm:w-5 sm:h-5" />
+            <span className="text-white text-[11px] sm:text-sm font-semibold leading-tight">
               Free Legal Aid
             </span>
           </div>
@@ -342,8 +350,8 @@ export const UserRightsPage: React.FC<UserRightsPageProps> = ({
       </div>
 
       {/* Facing a Rights Violation Callout Banner */}
-      <div className="rounded-xl sm:rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
-        <div className="flex items-center gap-3.5">
+      <div className="rounded-xl sm:rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 sm:gap-4 shadow-xs">
+        <div className="flex items-start sm:items-center gap-3.5">
           <div className="w-10 h-10 rounded-full bg-[#FEF3C7] flex items-center justify-center shrink-0">
             <ShieldCheck size={22} className="text-[#D97706]" />
           </div>
@@ -359,7 +367,7 @@ export const UserRightsPage: React.FC<UserRightsPageProps> = ({
         <button
           type="button"
           onClick={handleFileComplaint}
-          className="bg-[#D97706] hover:bg-[#B45309] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-xs transition-colors shrink-0 cursor-pointer"
+          className="w-full sm:w-auto text-center bg-[#D97706] hover:bg-[#B45309] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-xs transition-colors shrink-0 cursor-pointer"
         >
           File Complaint
         </button>
@@ -387,7 +395,7 @@ export const UserRightsPage: React.FC<UserRightsPageProps> = ({
       </div>
 
       {/* Category Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+      <div className="flex items-center gap-2 overflow-x-auto pb-2.5 sm:pb-1 scrollbar-none">
         {CATEGORY_TABS.map((tab) => {
           const isSelected = selectedCategory === tab.key;
           return (

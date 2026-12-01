@@ -321,17 +321,17 @@ export const authService = {
     }
   },
 
-  async updateMe(data: Partial<UserProfile>): Promise<UserProfile> {
-    const res = await apiClient.patch<any>('/auth/me', {
-      full_name: data.full_name,
-      email: data.email,
-      address: data.address,
-      city: data.city,
-      state: data.state,
-      pincode: data.pincode,
-    });
-    const updated = res?.data || res || data;
-    this.updateStoredUser(updated);
+  async updateMe(data: Partial<UserProfile> & { dob?: string | null }): Promise<UserProfile> {
+    const payload: Record<string, any> = {};
+    if (data.full_name !== undefined) payload.full_name = data.full_name;
+    if (data.email !== undefined) payload.email = data.email;
+    if (data.mobile_number !== undefined) payload.mobile_number = data.mobile_number;
+    if (data.avatar !== undefined) payload.avatar = data.avatar;
+    if (data.dob !== undefined) payload.dob = data.dob;
+
+    const res = await apiClient.patch<any>('/auth/me', payload);
+    const updated = res?.data || res || payload;
+    this.updateStoredUser({ ...data, ...updated });
     return updated;
   },
 

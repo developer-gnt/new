@@ -136,7 +136,7 @@ const styles: Record<string, React.CSSProperties> = {
     flex: 1,
     minWidth: 0,
     minHeight: '100vh',
-    overflowX: 'hidden',
+    overflowX: 'clip',
     backgroundColor: '#FAF7F0',
   },
   contentArea: {

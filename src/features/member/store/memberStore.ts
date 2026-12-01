@@ -12,6 +12,7 @@ import {
   INITIAL_MEMBER_PASSBOOK,
 } from '../data/memberFixtures';
 import { memberService, type UpdateProfilePayload } from '../services/memberService';
+import { authStore } from '@/features/auth/store/authStore';
 
 const STORAGE_KEY = 'hrsjm_active_member';
 const PASSBOOK_STORAGE_KEY = 'hrsjm_member_passbook_data';
@@ -272,20 +273,42 @@ class MemberStore {
    */
   public updateProfile = async (payload: UpdateProfilePayload): Promise<boolean> => {
     try {
+      let apiResponse: any = null;
       try {
-        await memberService.updateOwnProfile(payload);
+        apiResponse = await memberService.updateOwnProfile(payload);
       } catch {
         // Fallback for offline simulation
       }
+
+      const nextAvatar =
+        payload.avatar !== undefined ? (payload.avatar || undefined) : this.member.avatarUrl;
 
       this.member = {
         ...this.member,
         fullName: payload.full_name !== undefined ? payload.full_name : this.member.fullName,
         email: payload.email !== undefined ? payload.email : this.member.email,
         phone: payload.phone !== undefined ? payload.phone : this.member.phone,
-        avatarUrl: payload.avatar !== undefined ? payload.avatar : this.member.avatarUrl,
+        avatarUrl: nextAvatar,
+        dob: payload.dob !== undefined ? (payload.dob || undefined) : this.member.dob,
         bloodGroup: payload.blood_group !== undefined ? payload.blood_group : this.member.bloodGroup,
       };
+
+      const userPatch: Record<string, any> = {};
+      if (payload.full_name !== undefined) userPatch.full_name = payload.full_name;
+      if (payload.email !== undefined) userPatch.email = payload.email;
+      if (payload.phone !== undefined) userPatch.mobile_number = payload.phone;
+      if (payload.avatar !== undefined) {
+        userPatch.avatar = payload.avatar;
+        userPatch.avatar_url = payload.avatar;
+      }
+      if (payload.dob !== undefined) userPatch.dob = payload.dob;
+
+      const responseData = apiResponse?.data || apiResponse;
+      if (responseData && typeof responseData === 'object' && responseData.id) {
+        authStore.updateUserState({ ...userPatch, ...responseData });
+      } else {
+        authStore.updateUserState(userPatch);
+      }
 
       this.notify();
       return true;

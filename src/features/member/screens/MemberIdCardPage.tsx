@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   User,
   Mail,
@@ -14,9 +14,12 @@ import {
   X,
   CheckCircle2,
   ShieldCheck,
+  Camera,
+  Trash2,
 } from 'lucide-react';
 import { useCurrentMember } from '../store/memberStore';
 import { useAuth } from '@/features/auth/store/authStore';
+import { getValidAvatarUrl, readAndCompressAvatarFile } from '@/utils/avatar';
 import { MemberFlipCard } from '../components/MemberFlipCard';
 import {
   downloadMemberCardPdf,
@@ -30,6 +33,11 @@ export const MemberIdCardPage: React.FC = () => {
   const [isEditPersonalOpen, setIsEditPersonalOpen] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [savingPersonal, setSavingPersonal] = useState(false);
+
+  const directAvatarInputRef = useRef<HTMLInputElement>(null);
+  const modalAvatarInputRef = useRef<HTMLInputElement>(null);
 
   // Form states
   const effectiveName = user?.full_name || member.fullName || 'SAHIL Test Member';
@@ -40,12 +48,18 @@ export const MemberIdCardPage: React.FC = () => {
     (user as any)?.date_of_birth || (user as any)?.dob || member.dob || 'Not provided';
   const effectiveId =
     (user as any)?.member_id || member.membershipNumber || 'HRSJM-47611';
+  const currentAvatarUrl =
+    getValidAvatarUrl(member.avatarUrl) || getValidAvatarUrl(user?.avatar);
+  const effectiveAvatar =
+    currentAvatarUrl ||
+    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=300';
 
   const [formData, setFormData] = useState({
     fullName: effectiveName,
     email: effectiveEmail,
     phone: effectivePhone,
     dob: effectiveDob === 'Not provided' ? '' : effectiveDob,
+    avatar: currentAvatarUrl as string | null,
   });
 
   const [passwords, setPasswords] = useState({
@@ -59,6 +73,52 @@ export const MemberIdCardPage: React.FC = () => {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  const handleOpenEditPersonal = () => {
+    setFormData({
+      fullName: effectiveName,
+      email: effectiveEmail,
+      phone: effectivePhone,
+      dob: effectiveDob === 'Not provided' ? '' : effectiveDob,
+      avatar: currentAvatarUrl,
+    });
+    setIsEditPersonalOpen(true);
+  };
+
+  const handleDirectAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setUploadingAvatar(true);
+    try {
+      const compressed = await readAndCompressAvatarFile(file);
+      const ok = await updateProfile({ avatar: compressed });
+      if (ok) {
+        setFormData((prev) => ({ ...prev, avatar: compressed }));
+        showToast('Profile photo updated successfully.');
+      } else {
+        showToast('Failed to update profile photo.');
+      }
+    } catch (err: any) {
+      showToast(err?.message || 'Could not process selected image.');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleModalAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    try {
+      const compressed = await readAndCompressAvatarFile(file);
+      setFormData((prev) => ({ ...prev, avatar: compressed }));
+    } catch (err: any) {
+      showToast(err?.message || 'Could not process selected image.');
+    }
+  };
+
   const handleSavePersonal = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanPhone = formData.phone.replace(/\D/g, '').slice(-10);
@@ -66,13 +126,20 @@ export const MemberIdCardPage: React.FC = () => {
       showToast('Phone number must be exactly 10 digits.');
       return;
     }
-    await updateProfile({
-      full_name: formData.fullName,
-      email: formData.email,
-      phone: cleanPhone,
-    });
-    setIsEditPersonalOpen(false);
-    showToast('Personal information updated successfully.');
+    setSavingPersonal(true);
+    try {
+      await updateProfile({
+        full_name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        phone: cleanPhone,
+        dob: formData.dob || null,
+        avatar: formData.avatar,
+      });
+      setIsEditPersonalOpen(false);
+      showToast('Personal information updated successfully.');
+    } finally {
+      setSavingPersonal(false);
+    }
   };
 
   const handleChangePassword = (e: React.FormEvent) => {
@@ -111,20 +178,25 @@ export const MemberIdCardPage: React.FC = () => {
         <div className="relative shrink-0">
           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-white shadow-xs bg-slate-100">
             <img
-              src={
-                member.avatarUrl ||
-                user?.avatar ||
-                'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=300'
-              }
+              src={effectiveAvatar}
               alt={effectiveName}
               className="w-full h-full object-cover"
             />
           </div>
+          <input
+            ref={directAvatarInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleDirectAvatarChange}
+            className="hidden"
+          />
           <button
             type="button"
-            onClick={() => setIsEditPersonalOpen(true)}
-            className="w-5 h-5 rounded-full bg-[#0C2340] border-2 border-white text-white flex items-center justify-center absolute -bottom-0.5 -right-0.5 cursor-pointer shadow-xs"
-            title="Edit profile photo"
+            disabled={uploadingAvatar}
+            onClick={() => directAvatarInputRef.current?.click()}
+            className="w-5 h-5 rounded-full bg-[#0C2340] border-2 border-white text-white flex items-center justify-center absolute -bottom-0.5 -right-0.5 cursor-pointer shadow-xs disabled:opacity-60"
+            title="Change profile photo"
+            aria-label="Change profile photo"
           >
             <Pencil size={10} />
           </button>
@@ -150,7 +222,7 @@ export const MemberIdCardPage: React.FC = () => {
           </div>
           <button
             type="button"
-            onClick={() => setIsEditPersonalOpen(true)}
+            onClick={handleOpenEditPersonal}
             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer transition-colors shadow-2xs"
           >
             <Pencil size={12} />
@@ -322,6 +394,53 @@ export const MemberIdCardPage: React.FC = () => {
             </div>
 
             <form onSubmit={handleSavePersonal} className="space-y-3.5">
+              {/* Profile Photo Picker */}
+              <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-[#FAF7F0] border border-slate-200/80">
+                <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-xs bg-slate-200 shrink-0 flex items-center justify-center">
+                  {formData.avatar ? (
+                    <img
+                      src={formData.avatar}
+                      alt={formData.fullName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-sm font-bold text-[#0C2340]">
+                      {(formData.fullName || 'MB').slice(0, 2).toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold text-[#0C2340]">Profile Photo</p>
+                  <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                    <input
+                      ref={modalAvatarInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleModalAvatarChange}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => modalAvatarInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0C2340] text-white text-[11px] font-semibold hover:bg-[#123A66] cursor-pointer transition-colors"
+                    >
+                      <Camera size={12} />
+                      <span>Change Photo</span>
+                    </button>
+                    {formData.avatar && (
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, avatar: null })}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 text-[11px] font-semibold hover:bg-rose-50 cursor-pointer transition-colors"
+                      >
+                        <Trash2 size={12} />
+                        <span>Remove</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Full Name
@@ -392,9 +511,10 @@ export const MemberIdCardPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-[#F6B819] hover:bg-[#e5aa14] text-[#0C2340] cursor-pointer shadow-xs"
+                  disabled={savingPersonal}
+                  className="px-5 py-2 rounded-xl text-xs font-bold bg-[#F6B819] hover:bg-[#e5aa14] text-[#0C2340] cursor-pointer shadow-xs disabled:opacity-60"
                 >
-                  Save Changes
+                  {savingPersonal ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
             </form>

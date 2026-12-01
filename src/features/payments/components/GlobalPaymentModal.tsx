@@ -156,16 +156,16 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#011F39]/70 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-[#DCE4EC] flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="bg-[#06294D] px-6 py-5 text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#FAD465]/20 border border-[#FAD465]/40 flex items-center justify-center text-[#FAD465]">
+        <div className="bg-[#06294D] px-4 sm:px-6 py-4 sm:py-5 text-white flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-9 h-9 rounded-xl bg-[#FAD465]/20 border border-[#FAD465]/40 flex items-center justify-center text-[#FAD465] shrink-0">
               {isDonation ? <Heart size={18} /> : <Shield size={18} />}
             </div>
-            <div>
-              <div className="text-[10px] font-bold text-[#FAD465] uppercase tracking-wider">
+            <div className="min-w-0 flex-1">
+              <div className="text-[10px] font-bold text-[#FAD465] uppercase tracking-wider truncate">
                 Cashfree Payment Gateway
               </div>
-              <h2 className="text-base font-bold font-serif text-white truncate max-w-xs">
+              <h2 className="text-sm sm:text-base font-bold font-serif text-white truncate">
                 {payload.title}
               </h2>
             </div>
@@ -173,7 +173,7 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer shrink-0"
             aria-label="Close Payment Modal"
           >
             <X size={18} />
@@ -181,7 +181,7 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-5">
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-5">
           {/* Stage 1: Details & Amount Input */}
           {stage === 'details' && (
             <div className="space-y-4">

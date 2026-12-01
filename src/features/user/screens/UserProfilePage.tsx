@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   User,
@@ -18,9 +18,13 @@ import {
   Save,
   AlertCircle,
   Key,
+  Camera,
+  Trash2,
 } from 'lucide-react';
 import { useUserAuth } from '../store/userAuthStore';
 import { authService } from '@/features/auth/services/authService';
+import { authStore } from '@/features/auth/store/authStore';
+import { getValidAvatarUrl, readAndCompressAvatarFile } from '@/utils/avatar';
 import { CalendarDatePicker } from '../../../components/common/CalendarDatePicker';
 
 const DEFAULT_AVATAR =
@@ -54,7 +58,12 @@ export const UserProfilePage: React.FC = () => {
   const [editState, setEditState] = useState(stateName);
   const [editCity, setEditCity] = useState(city);
   const [editAddress, setEditAddress] = useState(address);
+  const [editAvatar, setEditAvatar] = useState<string | null>(getValidAvatarUrl(user?.avatar));
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [savingPersonal, setSavingPersonal] = useState(false);
+
+  const directAvatarInputRef = useRef<HTMLInputElement>(null);
+  const modalAvatarInputRef = useRef<HTMLInputElement>(null);
 
   // Password form state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -125,7 +134,42 @@ export const UserProfilePage: React.FC = () => {
     setEditState(stateName);
     setEditCity(city);
     setEditAddress(address);
+    setEditAvatar(getValidAvatarUrl(user?.avatar));
     setIsEditPersonalOpen(true);
+  };
+
+  const handleDirectAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setUploadingAvatar(true);
+    try {
+      const compressed = await readAndCompressAvatarFile(file);
+      const updated = await authService.updateMe({ avatar: compressed });
+      const mergedUser = { ...(user as any), ...(updated || {}), avatar: compressed };
+      setUser(mergedUser);
+      authStore.updateUserState(mergedUser);
+      setEditAvatar(compressed);
+      showToast('Profile photo updated successfully.');
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to update profile photo.', 'error');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleModalAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    try {
+      const compressed = await readAndCompressAvatarFile(file);
+      setEditAvatar(compressed);
+    } catch (err: any) {
+      showToast(err?.message || 'Could not process selected image.', 'error');
+    }
   };
 
   const handleSavePersonal = async (e: React.FormEvent) => {
@@ -140,37 +184,35 @@ export const UserProfilePage: React.FC = () => {
       const updated = await authService.updateMe({
         full_name: editFullName.trim(),
         email: editEmail.trim(),
-        mobile_number: editPhone.trim(),
-        blood_group: editBloodGroup,
-        state: editState.trim(),
-        city: editCity.trim(),
-        address: editAddress.trim(),
+        mobile_number: cleanPhone,
+        avatar: editAvatar,
+        dob: editDob || null,
       });
 
       setFullName(editFullName.trim());
       setEmail(editEmail.trim());
-      setPhone(editPhone.trim());
+      setPhone(cleanPhone);
       setDob(editDob);
       setBloodGroup(editBloodGroup);
       setStateName(editState.trim());
       setCity(editCity.trim());
       setAddress(editAddress.trim());
 
-      if (updated) {
-        setUser({ ...(user as any), ...updated, dob: editDob });
-      } else if (user) {
-        setUser({
-          ...user,
-          full_name: editFullName.trim(),
-          email: editEmail.trim(),
-          mobile_number: editPhone.trim(),
-          blood_group: editBloodGroup,
-          state: editState.trim(),
-          city: editCity.trim(),
-          address: editAddress.trim(),
-          dob: editDob,
-        });
-      }
+      const nextUser = {
+        ...(user as any),
+        ...(updated || {}),
+        full_name: editFullName.trim(),
+        email: editEmail.trim(),
+        mobile_number: cleanPhone,
+        blood_group: editBloodGroup,
+        state: editState.trim(),
+        city: editCity.trim(),
+        address: editAddress.trim(),
+        dob: editDob,
+        avatar: editAvatar,
+      };
+      setUser(nextUser);
+      authStore.updateUserState(nextUser);
 
       setIsEditPersonalOpen(false);
       showToast('Personal information updated successfully.');
@@ -218,7 +260,7 @@ export const UserProfilePage: React.FC = () => {
     }
   };
 
-  const effectiveAvatar = user?.avatar || DEFAULT_AVATAR;
+  const effectiveAvatar = getValidAvatarUrl(user?.avatar) || DEFAULT_AVATAR;
   const roleName = user?.roles?.[0]?.name || user?.account_type || 'User';
   const displayRole = roleName.charAt(0).toUpperCase() + roleName.slice(1).toLowerCase();
 
@@ -269,11 +311,20 @@ export const UserProfilePage: React.FC = () => {
               alt={fullName}
               className="w-14 h-14 rounded-full object-cover border border-slate-200 shadow-xs"
             />
+            <input
+              ref={directAvatarInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleDirectAvatarChange}
+              className="hidden"
+            />
             <button
               type="button"
-              onClick={handleOpenEditPersonal}
-              className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#06294D] text-white flex items-center justify-center border-2 border-white shadow-xs hover:bg-[#0C2340] cursor-pointer transition-colors"
+              disabled={uploadingAvatar}
+              onClick={() => directAvatarInputRef.current?.click()}
+              className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#06294D] text-white flex items-center justify-center border-2 border-white shadow-xs hover:bg-[#0C2340] cursor-pointer transition-colors disabled:opacity-60"
               title="Change profile photo"
+              aria-label="Change profile photo"
             >
               <Pencil size={10} />
             </button>
@@ -495,6 +546,53 @@ export const UserProfilePage: React.FC = () => {
             </div>
 
             <form onSubmit={handleSavePersonal} className="p-5 overflow-y-auto space-y-3.5 text-xs sm:text-sm">
+              {/* Profile Photo Picker */}
+              <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-[#FAF7F0] border border-slate-200/80">
+                <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-xs bg-slate-200 shrink-0 flex items-center justify-center">
+                  {editAvatar ? (
+                    <img
+                      src={editAvatar}
+                      alt={editFullName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-sm font-bold text-[#06294D]">
+                      {(editFullName || 'US').slice(0, 2).toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold text-[#06294D]">Profile Photo</p>
+                  <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                    <input
+                      ref={modalAvatarInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleModalAvatarChange}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => modalAvatarInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#06294D] text-white text-[11px] font-semibold hover:bg-[#0C2340] cursor-pointer transition-colors"
+                    >
+                      <Camera size={12} />
+                      <span>Change Photo</span>
+                    </button>
+                    {editAvatar && (
+                      <button
+                        type="button"
+                        onClick={() => setEditAvatar(null)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 text-[11px] font-semibold hover:bg-rose-50 cursor-pointer transition-colors"
+                      >
+                        <Trash2 size={12} />
+                        <span>Remove</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Full Name

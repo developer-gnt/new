@@ -266,7 +266,10 @@ export const MemberEventsPage: React.FC = () => {
           </div>
 
           {/* Status Filter Chips: All, Upcoming, Completed, Cancelled */}
-          <div style={styles.chipsScroll}>
+          <div
+            style={styles.chipsScroll}
+            className="flex items-center gap-2 overflow-x-auto pt-0.5 pb-2.5 sm:pb-0 max-w-full min-w-0"
+          >
             {statusFilters.map((item) => (
               <button
                 key={item.key}
@@ -498,6 +501,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   tabGroup: {
     display: 'flex',
+    flexWrap: 'wrap',
     gap: '8px',
     borderBottom: '1px solid #E2E8F0',
     paddingBottom: '12px',
@@ -533,7 +537,7 @@ const styles: Record<string, React.CSSProperties> = {
     borderRadius: '8px',
     padding: '8px 14px',
     flex: 1,
-    minWidth: '240px',
+    minWidth: 'min(100%, 240px)',
   },
   searchInput: {
     border: 'none',
@@ -544,9 +548,7 @@ const styles: Record<string, React.CSSProperties> = {
     width: '100%',
   },
   chipsScroll: {
-    display: 'flex',
-    gap: '8px',
-    overflowX: 'auto',
+    WebkitOverflowScrolling: 'touch',
   },
   chip: {
     padding: '6px 14px',
@@ -558,6 +560,7 @@ const styles: Record<string, React.CSSProperties> = {
     fontWeight: 600,
     cursor: 'pointer',
     whiteSpace: 'nowrap',
+    flexShrink: 0,
     transition: 'all 0.15s ease',
   },
   chipActive: {
