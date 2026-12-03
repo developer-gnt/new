@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, Radio, Bell, BellRing, CheckCircle2, AlertTriangle, Send } from 'lucide-react';
+import { ChevronRight, Radio, Bell, BellRing, AlertTriangle } from 'lucide-react';
 import { useNotificationsStore } from '../store/notificationsStore';
 import { pushNotificationService, type PushPermissionState } from '../services/pushNotificationService';
 import { NotificationsStatsCards } from '../components/NotificationsStatsCards';
@@ -41,13 +41,6 @@ export const NotificationsPage: React.FC = () => {
   const handleRequestPush = async () => {
     const res = await pushNotificationService.requestPermission();
     setPushPermission(res);
-  };
-
-  const handleTestNotification = () => {
-    pushNotificationService.showNotification('HRSJM Push Alert 🔔', {
-      body: 'Desktop notifications are actively connected and working properly.',
-      data: { url: '/admin/notifications' },
-    });
   };
 
   const [mainTab, setMainTab] = useState<MainTabType>('INBOX');
