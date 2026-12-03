@@ -8,15 +8,6 @@ import type {
   TrialBalanceReportResponse,
   TrialBalanceSummaryResponse,
 } from '../types/reports.types';
-import {
-  MOCK_BALANCE_SHEET,
-  MOCK_BALANCE_SHEET_SUMMARY,
-  MOCK_PROFIT_LOSS,
-  MOCK_PROFIT_LOSS_SUMMARY,
-  MOCK_REPORTS_ANALYTICS,
-  MOCK_TRIAL_BALANCE,
-  MOCK_TRIAL_BALANCE_SUMMARY,
-} from '../data/reportsFixtures';
 
 // Helper to trigger browser CSV download
 function triggerCsvDownload(csvContent: string, fileName: string): void {
@@ -47,20 +38,16 @@ export const reportsService = {
     start_date?: string;
     end_date?: string;
   }): Promise<ReportsAnalyticsResponse> {
-    try {
-      const query = new URLSearchParams();
-      if (params?.start_date) query.set('start_date', params.start_date);
-      if (params?.end_date) query.set('end_date', params.end_date);
-      query.set('_t', String(Date.now()));
-      const url = `/reports/analytics${query.toString() ? `?${query.toString()}` : ''}`;
-      const res = await apiClient.get<ReportsAnalyticsResponse>(url);
-      if (res && res.kpis) {
-        return res;
-      }
-    } catch (e) {
-      console.warn('Backend /reports/analytics unavailable, using realistic platform data:', e);
+    const query = new URLSearchParams();
+    if (params?.start_date) query.set('start_date', params.start_date);
+    if (params?.end_date) query.set('end_date', params.end_date);
+    query.set('_t', String(Date.now()));
+    const url = `/reports/analytics${query.toString() ? `?${query.toString()}` : ''}`;
+    const res = await apiClient.get<ReportsAnalyticsResponse>(url);
+    if (!res || !res.kpis) {
+      throw new Error('Invalid analytics response from server.');
     }
-    return MOCK_REPORTS_ANALYTICS;
+    return res;
   },
 
   // 1. Trial Balance
@@ -69,58 +56,28 @@ export const reportsService = {
     include_zero_balances?: boolean;
     account_type?: string;
   }): Promise<TrialBalanceReportResponse> {
-    try {
-      const query = new URLSearchParams();
-      query.set('as_of_date', params.as_of_date);
-      if (params.include_zero_balances) query.set('include_zero_balances', 'true');
-      if (params.account_type && params.account_type !== 'ALL') {
-        query.set('account_type', params.account_type);
-      }
-      query.set('_t', String(Date.now()));
-      const res = await apiClient.get<TrialBalanceReportResponse>(`/reports/trial-balance?${query.toString()}`);
-      if (res && Array.isArray(res.accounts)) {
-        return res;
-      }
-    } catch (e) {
-      console.warn('Backend /reports/trial-balance unavailable, using fixture data:', e);
-    }
-
-    // Filter mock data according to params
-    let filtered = [...MOCK_TRIAL_BALANCE.accounts];
+    const query = new URLSearchParams();
+    query.set('as_of_date', params.as_of_date);
+    if (params.include_zero_balances) query.set('include_zero_balances', 'true');
     if (params.account_type && params.account_type !== 'ALL') {
-      filtered = filtered.filter(a => a.account.account_type === params.account_type);
+      query.set('account_type', params.account_type);
     }
-    if (!params.include_zero_balances) {
-      filtered = filtered.filter(a => a.debit_balance > 0 || a.credit_balance > 0);
+    query.set('_t', String(Date.now()));
+    const res = await apiClient.get<TrialBalanceReportResponse>(`/reports/trial-balance?${query.toString()}`);
+    if (!res || !Array.isArray(res.accounts)) {
+      throw new Error('Invalid trial balance response from server.');
     }
-
-    const totalDebit = filtered.reduce((s, a) => s + a.debit_balance, 0);
-    const totalCredit = filtered.reduce((s, a) => s + a.credit_balance, 0);
-
-    return {
-      ...MOCK_TRIAL_BALANCE,
-      as_of_date: params.as_of_date,
-      accounts: filtered,
-      total_debit: totalDebit,
-      total_credit: totalCredit,
-      difference: Math.abs(totalDebit - totalCredit),
-      is_balanced: totalDebit === totalCredit,
-    };
+    return res;
   },
 
   async getTrialBalanceSummary(params: { as_of_date: string }): Promise<TrialBalanceSummaryResponse> {
-    try {
-      const res = await apiClient.get<TrialBalanceSummaryResponse>(
-        `/reports/trial-balance/summary?as_of_date=${encodeURIComponent(params.as_of_date)}&_t=${Date.now()}`
-      );
-      if (res && res.by_account_type) return res;
-    } catch (e) {
-      console.warn('Backend /reports/trial-balance/summary unavailable, using fixture data:', e);
+    const res = await apiClient.get<TrialBalanceSummaryResponse>(
+      `/reports/trial-balance/summary?as_of_date=${encodeURIComponent(params.as_of_date)}&_t=${Date.now()}`
+    );
+    if (!res || !res.by_account_type) {
+      throw new Error('Invalid trial balance summary response from server.');
     }
-    return {
-      ...MOCK_TRIAL_BALANCE_SUMMARY,
-      as_of_date: params.as_of_date,
-    };
+    return res;
   },
 
   // 2. Profit & Loss / Income & Expenditure
@@ -129,75 +86,49 @@ export const reportsService = {
     to_date?: string;
     include_zero_balances?: boolean;
   }): Promise<ProfitLossReportResponse> {
-    try {
-      const query = new URLSearchParams();
-      if (params.from_date) query.set('from_date', params.from_date);
-      if (params.to_date) query.set('to_date', params.to_date);
-      if (params.include_zero_balances) query.set('include_zero_balances', 'true');
-      query.set('_t', String(Date.now()));
-      const res = await apiClient.get<ProfitLossReportResponse>(`/reports/profit-loss?${query.toString()}`);
-      if (res && res.income && res.expenses) return res;
-    } catch (e) {
-      console.warn('Backend /reports/profit-loss unavailable, using fixture data:', e);
+    const query = new URLSearchParams();
+    if (params.from_date) query.set('from_date', params.from_date);
+    if (params.to_date) query.set('to_date', params.to_date);
+    if (params.include_zero_balances) query.set('include_zero_balances', 'true');
+    query.set('_t', String(Date.now()));
+    const res = await apiClient.get<ProfitLossReportResponse>(`/reports/profit-loss?${query.toString()}`);
+    if (!res || !res.income || !res.expenses) {
+      throw new Error('Invalid profit & loss response from server.');
     }
-
-    return {
-      ...MOCK_PROFIT_LOSS,
-      from_date: params.from_date || MOCK_PROFIT_LOSS.from_date,
-      to_date: params.to_date || MOCK_PROFIT_LOSS.to_date,
-    };
+    return res;
   },
 
   async getProfitLossSummary(params: { from_date?: string; to_date?: string }): Promise<ProfitLossSummaryResponse> {
-    try {
-      const query = new URLSearchParams();
-      if (params.from_date) query.set('from_date', params.from_date);
-      if (params.to_date) query.set('to_date', params.to_date);
-      query.set('_t', String(Date.now()));
-      const res = await apiClient.get<ProfitLossSummaryResponse>(`/reports/profit-loss/summary?${query.toString()}`);
-      if (res && res.total_income !== undefined) return res;
-    } catch (e) {
-      console.warn('Backend /reports/profit-loss/summary unavailable, using fixture data:', e);
+    const query = new URLSearchParams();
+    if (params.from_date) query.set('from_date', params.from_date);
+    if (params.to_date) query.set('to_date', params.to_date);
+    query.set('_t', String(Date.now()));
+    const res = await apiClient.get<ProfitLossSummaryResponse>(`/reports/profit-loss/summary?${query.toString()}`);
+    if (!res || res.total_income === undefined) {
+      throw new Error('Invalid profit & loss summary response from server.');
     }
-
-    return {
-      ...MOCK_PROFIT_LOSS_SUMMARY,
-      from_date: params.from_date || MOCK_PROFIT_LOSS_SUMMARY.from_date,
-      to_date: params.to_date || MOCK_PROFIT_LOSS_SUMMARY.to_date,
-    };
+    return res;
   },
 
   // 3. Balance Sheet
   async getBalanceSheet(params: { as_of_date: string }): Promise<BalanceSheetReportResponse> {
-    try {
-      const res = await apiClient.get<BalanceSheetReportResponse>(
-        `/reports/balance-sheet?as_of_date=${encodeURIComponent(params.as_of_date)}&_t=${Date.now()}`
-      );
-      if (res && res.assets && res.liabilities && res.equity) return res;
-    } catch (e) {
-      console.warn('Backend /reports/balance-sheet unavailable, using fixture data:', e);
+    const res = await apiClient.get<BalanceSheetReportResponse>(
+      `/reports/balance-sheet?as_of_date=${encodeURIComponent(params.as_of_date)}&_t=${Date.now()}`
+    );
+    if (!res || !res.assets || !res.liabilities || !res.equity) {
+      throw new Error('Invalid balance sheet response from server.');
     }
-
-    return {
-      ...MOCK_BALANCE_SHEET,
-      as_of_date: params.as_of_date,
-    };
+    return res;
   },
 
   async getBalanceSheetSummary(params: { as_of_date: string }): Promise<BalanceSheetSummaryResponse> {
-    try {
-      const res = await apiClient.get<BalanceSheetSummaryResponse>(
-        `/reports/balance-sheet/summary?as_of_date=${encodeURIComponent(params.as_of_date)}&_t=${Date.now()}`
-      );
-      if (res && res.total_assets !== undefined) return res;
-    } catch (e) {
-      console.warn('Backend /reports/balance-sheet/summary unavailable, using fixture data:', e);
+    const res = await apiClient.get<BalanceSheetSummaryResponse>(
+      `/reports/balance-sheet/summary?as_of_date=${encodeURIComponent(params.as_of_date)}&_t=${Date.now()}`
+    );
+    if (!res || res.total_assets === undefined) {
+      throw new Error('Invalid balance sheet summary response from server.');
     }
-
-    return {
-      ...MOCK_BALANCE_SHEET_SUMMARY,
-      as_of_date: params.as_of_date,
-    };
+    return res;
   },
 
   // ==========================================

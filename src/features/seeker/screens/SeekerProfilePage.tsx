@@ -50,6 +50,7 @@ export const SeekerProfilePage: React.FC = () => {
 
   // Profile save feedback
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   const seekerId = user?.id
@@ -59,6 +60,8 @@ export const SeekerProfilePage: React.FC = () => {
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
+    setSaveError(null);
+    setSaveSuccess(false);
 
     try {
       await authService.updateMe({
@@ -81,10 +84,10 @@ export const SeekerProfilePage: React.FC = () => {
 
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
-    } catch {
-      // Local fallback success
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch (err: unknown) {
+      setSaveError(
+        err instanceof Error ? err.message : 'Failed to update profile. Please try again.'
+      );
     } finally {
       setIsSaving(false);
     }
@@ -280,6 +283,11 @@ export const SeekerProfilePage: React.FC = () => {
         <div className="p-3.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold flex items-center gap-2 animate-in fade-in duration-200">
           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           <span>Profile details updated successfully! All active sessions synchronized.</span>
+        </div>
+      )}
+      {saveError && (
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-center gap-2 animate-in fade-in duration-200">
+          <span>{saveError}</span>
         </div>
       )}
 

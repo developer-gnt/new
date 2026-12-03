@@ -19,6 +19,7 @@ import {
   CreditCard,
 } from 'lucide-react';
 import { useMembershipApply } from '../store/membershipApplyStore';
+import { membershipApplicationService } from '../services/membershipApplicationService';
 import type { ApplicationStatus } from '../types/membershipApplication.types';
 
 export const MembershipStatusPage: React.FC = () => {
@@ -38,7 +39,10 @@ export const MembershipStatusPage: React.FC = () => {
 
   // Re-upload state
   const [reuploadTarget, setReuploadTarget] = useState<'photo' | 'idProof' | 'signature' | null>(null);
+  const [reuploadFile, setReuploadFile] = useState<File | null>(null);
   const [reuploadFileName, setReuploadFileName] = useState('');
+  const [reuploadUploading, setReuploadUploading] = useState(false);
+  const [reuploadError, setReuploadError] = useState<string | null>(null);
   const [reuploadSuccess, setReuploadSuccess] = useState(false);
 
   // Initialize with query param if present
@@ -63,16 +67,63 @@ export const MembershipStatusPage: React.FC = () => {
     }
   };
 
-  const handleSimulateReupload = () => {
+  const readFileAsBase64 = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Failed to read selected file.'));
+      reader.readAsDataURL(file);
+    });
+
+  const handleSimulateReupload = async () => {
     if (!activeTrackRecord || !reuploadTarget) return;
-    const name = reuploadFileName || `reuploaded_${reuploadTarget}_${Date.now()}.pdf`;
-    reuploadDocument(activeTrackRecord.applicationId, reuploadTarget, name);
-    setReuploadSuccess(true);
-    setTimeout(() => {
-      setReuploadTarget(null);
-      setReuploadFileName('');
-      setReuploadSuccess(false);
-    }, 2000);
+    if (!reuploadFile) {
+      setReuploadError('Please select a replacement file first.');
+      return;
+    }
+
+    setReuploadUploading(true);
+    setReuploadError(null);
+    try {
+      const base64 = await readFileAsBase64(reuploadFile);
+      const uploadRes = await membershipApplicationService.uploadDocument({
+        name: reuploadFile.name,
+        type: reuploadFile.type || 'application/octet-stream',
+        base64,
+      });
+      const fileUrl =
+        uploadRes?.url || uploadRes?.file_url || uploadRes?.data?.url || base64;
+
+      await membershipApplicationService.reuploadDocument(
+        activeTrackRecord.applicationId,
+        {
+          doc_type: reuploadTarget,
+          file_url: fileUrl,
+        }
+      );
+
+      reuploadDocument(
+        activeTrackRecord.applicationId,
+        reuploadTarget,
+        reuploadFile.name || reuploadFileName,
+        fileUrl
+      );
+      setReuploadSuccess(true);
+      setTimeout(() => {
+        setReuploadTarget(null);
+        setReuploadFile(null);
+        setReuploadFileName('');
+        setReuploadSuccess(false);
+      }, 2000);
+    } catch (err: unknown) {
+      setReuploadError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to upload replacement document. Please try again.'
+      );
+    } finally {
+      setReuploadUploading(false);
+    }
   };
 
   const getStatusBadge = (status: ApplicationStatus) => {
@@ -513,8 +564,14 @@ export const MembershipStatusPage: React.FC = () => {
                       </h4>
                       <button
                         type="button"
-                        onClick={() => setReuploadTarget(null)}
-                        className="text-xs text-slate-400 hover:text-slate-600 font-bold cursor-pointer"
+                        disabled={reuploadUploading}
+                        onClick={() => {
+                          setReuploadTarget(null);
+                          setReuploadFile(null);
+                          setReuploadFileName('');
+                          setReuploadError(null);
+                        }}
+                        className="text-xs text-slate-400 hover:text-slate-600 font-bold cursor-pointer disabled:opacity-50"
                       >
                         Cancel
                       </button>
@@ -525,13 +582,24 @@ export const MembershipStatusPage: React.FC = () => {
                       <p className="text-xs font-medium text-slate-600">Select replacement file (PDF, JPG, PNG)</p>
                       <input
                         type="file"
+                        accept=".pdf,.jpg,.jpeg,.png"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
-                          if (file) setReuploadFileName(file.name);
+                          if (file) {
+                            setReuploadFile(file);
+                            setReuploadFileName(file.name);
+                            setReuploadError(null);
+                          }
                         }}
                         className="text-xs text-slate-500 mt-2 block w-full file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#06294D] file:text-white"
                       />
                     </div>
+
+                    {reuploadError && (
+                      <div className="p-2 rounded bg-red-50 border border-red-200 text-red-700 text-xs font-semibold text-center">
+                        {reuploadError}
+                      </div>
+                    )}
 
                     {reuploadSuccess ? (
                       <div className="p-2 rounded bg-emerald-100 text-emerald-800 text-xs font-bold text-center flex items-center justify-center gap-1">
@@ -540,10 +608,12 @@ export const MembershipStatusPage: React.FC = () => {
                     ) : (
                       <button
                         type="button"
+                        disabled={reuploadUploading}
                         onClick={handleSimulateReupload}
-                        className="w-full py-2 rounded-lg bg-[#06294D] hover:bg-[#083a6b] text-white text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                        className="w-full py-2 rounded-lg bg-[#06294D] hover:bg-[#083a6b] text-white text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
                       >
-                        <RefreshCw className="w-3.5 h-3.5" /> Submit Replacement Document
+                        <RefreshCw className={`w-3.5 h-3.5 ${reuploadUploading ? 'animate-spin' : ''}`} />
+                        {reuploadUploading ? 'Uploading Document...' : 'Submit Replacement Document'}
                       </button>
                     )}
                   </div>

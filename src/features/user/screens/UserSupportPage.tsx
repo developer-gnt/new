@@ -205,6 +205,19 @@ Verified Document Attachments:
           source: 'web',
         });
         assignedId = res.id;
+
+        const filesToUpload = [...aadhaarFiles, ...handwrittenFiles].filter((d) => d.file);
+        if (filesToUpload.length > 0 && res.id) {
+          const results = await Promise.allSettled(
+            filesToUpload.map((doc) => supportService.uploadAttachment(res.id, doc.file!))
+          );
+          const failedCount = results.filter((r) => r.status === 'rejected').length;
+          if (failedCount > 0) {
+            setSubmitError(
+              `Ticket ${assignedId} created, but ${failedCount} attachment(s) failed to upload.`
+            );
+          }
+        }
       } else {
         // Public complaint endpoint (unauthenticated citizens)
         const publicRes = await supportService.createPublic({

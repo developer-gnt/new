@@ -80,4 +80,10 @@ export const supportService = {
       { skipAuth: true }
     );
   },
+
+  async uploadAttachment(ticketId: string, file: File): Promise<unknown> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return apiClient.upload(ENDPOINTS.support.attachments(ticketId), formData);
+  },
 };

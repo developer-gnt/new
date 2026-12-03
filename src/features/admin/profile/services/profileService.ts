@@ -7,6 +7,7 @@ import type { AdminDetailsInput, AdminProfile, ChangePasswordInput, PersonalInfo
 import { INITIAL_ADMIN_PROFILE } from '../data/profileFixtures';
 import { apiClient } from '@/api/client';
 import { ENDPOINTS } from '@/api/endpoints';
+import { authService } from '@/features/auth/services/authService';
 
 const PROFILE_STORAGE_KEY = 'hrsjm_admin_profile_data_v1';
 
@@ -42,6 +43,8 @@ export class ProfileService {
         if (u.state) profile.state = u.state;
         if (u.city) profile.city = u.city;
         if (u.address) profile.address = u.address;
+        if (u.avatar !== undefined) profile.avatar = u.avatar;
+        if (u.dob) profile.dateOfBirth = u.dob;
       }
       return profile;
     } catch {
@@ -58,7 +61,13 @@ export class ProfileService {
     }
   }
 
-  public updatePersonalInfo(input: PersonalInfoInput): AdminProfile {
+  public async updatePersonalInfo(input: PersonalInfoInput): Promise<AdminProfile> {
+    await authService.updateMe({
+      full_name: input.fullName.trim(),
+      email: input.email.trim(),
+      mobile_number: input.phone.trim(),
+      dob: input.dateOfBirth || null,
+    });
     const current = this.getProfile();
     const updated: AdminProfile = {
       ...current,
@@ -90,7 +99,10 @@ export class ProfileService {
     return updated;
   }
 
-  public updateAvatar(avatar: string | null): AdminProfile {
+  public async updateAvatar(avatar: string | null): Promise<AdminProfile> {
+    await authService.updateMe({
+      avatar: (avatar ?? null) as unknown as string,
+    });
     const current = this.getProfile();
     const updated: AdminProfile = {
       ...current,

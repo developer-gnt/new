@@ -50,7 +50,13 @@ export const MemberSettingsPage: React.FC = () => {
   const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
 
   // Security Toggles
-  const [biometricLock, setBiometricLock] = useState(false);
+  const [biometricLock, setBiometricLock] = useState(() => {
+    try {
+      return localStorage.getItem('hrsjm_member_biometric_lock') === 'true';
+    } catch {
+      return false;
+    }
+  });
 
   // Logout Modal
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
@@ -76,11 +82,14 @@ export const MemberSettingsPage: React.FC = () => {
 
     setIsSavingProfile(true);
     try {
-      await updateProfile({
+      const ok = await updateProfile({
         full_name: fullName.trim(),
         email: email.trim(),
-        phone: phone.trim(),
+        mobile_number: phone.trim(),
       });
+      if (!ok) {
+        throw new Error('Failed to update personal information. Please try again.');
+      }
       setProfileSuccess('Personal information updated successfully.');
       setTimeout(() => setProfileSuccess(null), 4000);
     } catch (err: any) {
@@ -394,7 +403,15 @@ export const MemberSettingsPage: React.FC = () => {
             type="button"
             role="switch"
             aria-checked={biometricLock}
-            onClick={() => setBiometricLock(!biometricLock)}
+            onClick={() => {
+              const next = !biometricLock;
+              setBiometricLock(next);
+              try {
+                localStorage.setItem('hrsjm_member_biometric_lock', String(next));
+              } catch {
+                // ignore storage error
+              }
+            }}
             className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
               biometricLock ? 'bg-[#0C2340]' : 'bg-slate-300'
             }`}

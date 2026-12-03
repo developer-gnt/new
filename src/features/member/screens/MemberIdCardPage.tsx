@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useCurrentMember } from '../store/memberStore';
 import { useAuth } from '@/features/auth/store/authStore';
+import { authService } from '@/features/auth/services/authService';
 import { getValidAvatarUrl, readAndCompressAvatarFile } from '@/utils/avatar';
 import { MemberFlipCard } from '../components/MemberFlipCard';
 import {
@@ -35,6 +36,8 @@ export const MemberIdCardPage: React.FC = () => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [savingPersonal, setSavingPersonal] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [savingPassword, setSavingPassword] = useState(false);
 
   const directAvatarInputRef = useRef<HTMLInputElement>(null);
   const modalAvatarInputRef = useRef<HTMLInputElement>(null);
@@ -142,15 +145,34 @@ export const MemberIdCardPage: React.FC = () => {
     }
   };
 
-  const handleChangePassword = (e: React.FormEvent) => {
+  const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!passwords.newPass || passwords.newPass !== passwords.confirm) {
-      alert('Passwords do not match.');
+    setPasswordError(null);
+    if (!passwords.current) {
+      setPasswordError('Please enter your current password.');
       return;
     }
-    setIsChangePasswordOpen(false);
-    setPasswords({ current: '', newPass: '', confirm: '' });
-    showToast('Password changed successfully.');
+    if (!passwords.newPass || passwords.newPass !== passwords.confirm) {
+      setPasswordError('New passwords do not match.');
+      return;
+    }
+    setSavingPassword(true);
+    try {
+      await authService.changePassword({
+        current_password: passwords.current,
+        new_password: passwords.newPass,
+        confirm_password: passwords.confirm,
+      });
+      setIsChangePasswordOpen(false);
+      setPasswords({ current: '', newPass: '', confirm: '' });
+      showToast('Password changed successfully.');
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to change password. Please try again.';
+      setPasswordError(message);
+    } finally {
+      setSavingPassword(false);
+    }
   };
 
   return (
@@ -544,6 +566,11 @@ export const MemberIdCardPage: React.FC = () => {
             </div>
 
             <form onSubmit={handleChangePassword} className="space-y-3.5">
+              {passwordError && (
+                <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+                  {passwordError}
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Current Password
@@ -595,16 +622,21 @@ export const MemberIdCardPage: React.FC = () => {
               <div className="pt-2 flex items-center justify-end gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setIsChangePasswordOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                  disabled={savingPassword}
+                  onClick={() => {
+                    setPasswordError(null);
+                    setIsChangePasswordOpen(false);
+                  }}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-[#F6B819] hover:bg-[#e5aa14] text-[#0C2340] cursor-pointer shadow-xs"
+                  disabled={savingPassword}
+                  className="px-5 py-2 rounded-xl text-xs font-bold bg-[#F6B819] hover:bg-[#e5aa14] text-[#0C2340] cursor-pointer shadow-xs disabled:opacity-50"
                 >
-                  Update Password
+                  {savingPassword ? 'Updating...' : 'Update Password'}
                 </button>
               </div>
             </form>

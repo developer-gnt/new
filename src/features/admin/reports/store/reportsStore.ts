@@ -12,15 +12,123 @@ import type {
 import {
   getDatePresets,
   getDefaultDatePreset,
-  MOCK_BALANCE_SHEET,
-  MOCK_BALANCE_SHEET_SUMMARY,
-  MOCK_PROFIT_LOSS,
-  MOCK_PROFIT_LOSS_SUMMARY,
-  MOCK_REPORTS_ANALYTICS,
-  MOCK_TRIAL_BALANCE,
-  MOCK_TRIAL_BALANCE_SUMMARY,
 } from '../data/reportsFixtures';
 import { reportsService } from '../services/reportsService';
+
+const EMPTY_ANALYTICS: ReportsAnalyticsResponse = {
+  kpis: {
+    total_users: 0,
+    users_growth_pct: 0,
+    total_donations_amount: 0,
+    donations_growth_pct: 0,
+    total_donations_count: 0,
+    total_complaints: 0,
+    complaints_growth_pct: 0,
+    total_events: 0,
+    events_growth_pct: 0,
+  },
+  user_growth: [],
+  user_distribution: [],
+  donations_overview: {
+    total_amount: 0,
+    growth_pct: 0,
+    total_donations: 0,
+    donations_count_growth_pct: 0,
+    timeline: [],
+  },
+  complaints_overview: {
+    total: 0,
+    resolved: 0,
+    in_progress: 0,
+    pending: 0,
+    growth_pct: 0,
+    resolved_pct: 0,
+    in_progress_pct: 0,
+    pending_pct: 0,
+    timeline: [],
+  },
+  top_content: { rights: [], blogs: [], news: [] },
+  events_overview: {
+    total_events: 0,
+    events_growth_pct: 0,
+    total_registrations: 0,
+    registrations_growth_pct: 0,
+    avg_attendance_pct: 0,
+    timeline: [],
+  },
+};
+
+const EMPTY_TRIAL_BALANCE: TrialBalanceReportResponse = {
+  as_of_date: '',
+  accounts: [],
+  total_debit: 0,
+  total_credit: 0,
+  total_gross_debit: 0,
+  total_gross_credit: 0,
+  difference: 0,
+  is_balanced: true,
+};
+
+const EMPTY_TRIAL_BALANCE_SUMMARY: TrialBalanceSummaryResponse = {
+  as_of_date: '',
+  total_debit: 0,
+  total_credit: 0,
+  difference: 0,
+  is_balanced: true,
+  total_accounts: 0,
+  by_account_type: {},
+};
+
+const EMPTY_PROFIT_LOSS: ProfitLossReportResponse = {
+  from_date: '',
+  to_date: '',
+  income: { items: [], total: 0 },
+  expenses: { items: [], total: 0 },
+  total_income: 0,
+  total_expenses: 0,
+  net_result: 0,
+  net_profit_loss: 0,
+  result_type: 'SURPLUS',
+};
+
+const EMPTY_PROFIT_LOSS_SUMMARY: ProfitLossSummaryResponse = {
+  from_date: '',
+  to_date: '',
+  total_income: 0,
+  total_expenses: 0,
+  net_result: 0,
+  net_profit_loss: 0,
+  result_type: 'SURPLUS',
+  income_accounts_count: 0,
+  expense_accounts_count: 0,
+};
+
+const EMPTY_BALANCE_SHEET: BalanceSheetReportResponse = {
+  as_of_date: '',
+  assets: { items: [], total: 0 },
+  liabilities: { items: [], total: 0 },
+  equity: { items: [], total_equity_accounts: 0, current_surplus_deficit: 0, total: 0 },
+  total_assets: 0,
+  total_liabilities: 0,
+  total_equity: 0,
+  total_liabilities_and_equity: 0,
+  difference: 0,
+  is_balanced: true,
+};
+
+const EMPTY_BALANCE_SHEET_SUMMARY: BalanceSheetSummaryResponse = {
+  as_of_date: '',
+  total_assets: 0,
+  total_liabilities: 0,
+  total_equity: 0,
+  current_surplus_deficit: 0,
+  total_liabilities_and_equity: 0,
+  difference: 0,
+  is_balanced: true,
+  asset_accounts_count: 0,
+  liability_accounts_count: 0,
+  equity_accounts_count: 0,
+};
 
 export interface ReportsStoreState {
   selectedPreset: DatePresetKey;
@@ -46,13 +154,13 @@ class ReportsStore {
   private startDate: string;
   private endDate: string;
   private asOfDate: string;
-  private analytics: ReportsAnalyticsResponse = MOCK_REPORTS_ANALYTICS;
-  private trialBalance: TrialBalanceReportResponse = MOCK_TRIAL_BALANCE;
-  private trialBalanceSummary: TrialBalanceSummaryResponse = MOCK_TRIAL_BALANCE_SUMMARY;
-  private profitLoss: ProfitLossReportResponse = MOCK_PROFIT_LOSS;
-  private profitLossSummary: ProfitLossSummaryResponse = MOCK_PROFIT_LOSS_SUMMARY;
-  private balanceSheet: BalanceSheetReportResponse = MOCK_BALANCE_SHEET;
-  private balanceSheetSummary: BalanceSheetSummaryResponse = MOCK_BALANCE_SHEET_SUMMARY;
+  private analytics: ReportsAnalyticsResponse = EMPTY_ANALYTICS;
+  private trialBalance: TrialBalanceReportResponse = EMPTY_TRIAL_BALANCE;
+  private trialBalanceSummary: TrialBalanceSummaryResponse = EMPTY_TRIAL_BALANCE_SUMMARY;
+  private profitLoss: ProfitLossReportResponse = EMPTY_PROFIT_LOSS;
+  private profitLossSummary: ProfitLossSummaryResponse = EMPTY_PROFIT_LOSS_SUMMARY;
+  private balanceSheet: BalanceSheetReportResponse = EMPTY_BALANCE_SHEET;
+  private balanceSheetSummary: BalanceSheetSummaryResponse = EMPTY_BALANCE_SHEET_SUMMARY;
   private isLoading = false;
   private isRefreshing = false;
   private error: string | null = null;

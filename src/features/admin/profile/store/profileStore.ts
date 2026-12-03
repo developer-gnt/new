@@ -40,8 +40,8 @@ class ProfileStore {
     return this.state.profile;
   }
 
-  public updatePersonalInfo = (input: PersonalInfoInput): void => {
-    const updated = profileService.updatePersonalInfo(input);
+  public updatePersonalInfo = async (input: PersonalInfoInput): Promise<void> => {
+    const updated = await profileService.updatePersonalInfo(input);
     this.state = {
       ...this.state,
       profile: updated,
@@ -60,8 +60,8 @@ class ProfileStore {
     this.notify();
   };
 
-  public updateAvatar = (avatar: string | null): void => {
-    const updated = profileService.updateAvatar(avatar);
+  public updateAvatar = async (avatar: string | null): Promise<void> => {
+    const updated = await profileService.updateAvatar(avatar);
     this.state = {
       ...this.state,
       profile: updated,
@@ -108,9 +108,9 @@ export const profileStore = new ProfileStore();
 export function useProfile(): {
   profile: AdminProfile;
   stagedMessage: string | null;
-  updatePersonalInfo: (input: PersonalInfoInput) => void;
+  updatePersonalInfo: (input: PersonalInfoInput) => Promise<void>;
   updateAdminDetails: (input: AdminDetailsInput) => void;
-  updateAvatar: (avatar: string | null) => void;
+  updateAvatar: (avatar: string | null) => Promise<void>;
   changePassword: (input: ChangePasswordInput) => Promise<{ success: boolean; message: string }>;
   consumeStagedMessage: () => string | null;
   stageMessage: (msg: string) => void;

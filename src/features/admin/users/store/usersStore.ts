@@ -9,7 +9,6 @@ import type {
 } from '../types/user.types';
 import { usersService } from '../services/usersService';
 import { getValidAvatarUrl } from '@/utils/avatar';
-import { INITIAL_DEV_USERS } from '../data/userFixtures';
 import { getAuthToken, setAuthToken, buildUrl } from '@/api';
 
 const STORAGE_KEY = 'hrsjm_registered_users';
@@ -92,7 +91,7 @@ class UsersStore {
     } catch {
       // Ignore localStorage errors
     }
-    return [...INITIAL_DEV_USERS];
+    return [];
   }
 
   private persistUsers(): void {
@@ -285,21 +284,11 @@ class UsersStore {
         this.sortUsersInternal();
         this.notify();
       } else if (items && items.length === 0) {
-        if (this.users.length === 0) {
-          this.users = [...INITIAL_DEV_USERS].filter(u => !this.deletedUserIds.has(u.id));
-          this.sortUsersInternal();
-        } else {
-          const localOnlyUsers = this.users.filter(u => !this.deletedUserIds.has(u.id));
-          this.users = localOnlyUsers;
-        }
+        const localOnlyUsers = this.users.filter(u => !this.deletedUserIds.has(u.id));
+        this.users = localOnlyUsers;
         this.notify();
       }
     } catch {
-      // Gracefully maintain offline/fixtures state and notify subscribers
-      if (this.users.length === 0) {
-        this.users = [...INITIAL_DEV_USERS].filter(u => !this.deletedUserIds.has(u.id));
-        this.sortUsersInternal();
-      }
       this.notify();
     }
     return this.getAllUsers();

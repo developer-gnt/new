@@ -360,13 +360,8 @@ class MemberStore {
    */
   public updateProfile = async (payload: UpdateProfilePayload): Promise<boolean> => {
     try {
-      let updatedUser: Record<string, any> | null = null;
-      try {
-        const res = await memberService.updateOwnProfile(payload);
-        updatedUser = res?.data || res || null;
-      } catch {
-        // Fallback for offline simulation
-      }
+      const res = await memberService.updateOwnProfile(payload);
+      const updatedUser: Record<string, any> | null = res?.data || res || null;
 
       const nextFullName =
         updatedUser?.full_name ??
