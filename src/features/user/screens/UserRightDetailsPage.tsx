@@ -24,6 +24,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { ShareModal } from '@/components/common/ShareModal';
+import { apiClient, ENDPOINTS } from '@/api';
 import {
   getRightDetail,
   type RightsCard,
@@ -260,15 +261,42 @@ export const UserRightDetailsPage: React.FC<UserRightDetailsPageProps> = ({
   const rightsListRoute = isSeeker ? '/seeker/rights' : isMember ? '/member/rights' : '/rights';
   const supportRoute = isSeeker ? '/seeker/complaint' : isMember ? '/member/support' : '/support';
 
+  const [remoteDetail, setRemoteDetail] = useState<Partial<RightDetailsContent> | null>(null);
+
   const content: RightDetailsContent = useMemo(() => {
-    return getRightDetail(effectiveRightId);
-  }, [effectiveRightId]);
+    const base = getRightDetail(effectiveRightId);
+    return remoteDetail ? { ...base, ...remoteDetail } : base;
+  }, [effectiveRightId, remoteDetail]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     if (document.documentElement) document.documentElement.scrollTop = 0;
     if (document.body) document.body.scrollTop = 0;
+
+    let mounted = true;
+    apiClient.post(ENDPOINTS.rights.recordView(effectiveRightId), {}).catch(() => {});
+    apiClient
+      .get<any>(ENDPOINTS.rights.getById(effectiveRightId))
+      .then((res) => {
+        const data = res?.data ?? res;
+        if (mounted && data && data.title) {
+          setRemoteDetail(data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
   }, [effectiveRightId]);
+
+  useEffect(() => {
+    if (!selectedCard) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedCard(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedCard]);
 
   // Format title into first word (white) and rest (gold) for executive typography matching APK
   const titleWords = content.title.split(' ');
@@ -666,7 +694,23 @@ export const UserRightDetailsPage: React.FC<UserRightDetailsPageProps> = ({
                     </div>
                     <button
                       type="button"
-                      onClick={() => alert(`Downloading document: ${item.title}`)}
+                      onClick={() => {
+                        const docUrl = (item as any).url || (item as any).fileUrl;
+                        if (docUrl) {
+                          window.open(docUrl, '_blank', 'noopener,noreferrer');
+                          return;
+                        }
+                        const text = `${item.title}\n\n${content.title}\n${content.description || ''}\n\nPublished by Human Rights & Social Justice Mission (HRSJM)`;
+                        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `${item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                      }}
                       className="text-xs font-bold text-[#06294D] hover:text-amber-600 transition-colors shrink-0 cursor-pointer"
                     >
                       Download
@@ -748,8 +792,16 @@ export const UserRightDetailsPage: React.FC<UserRightDetailsPageProps> = ({
 
       {/* Legal Safeguard Details Modal Popup */}
       {selectedCard && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white w-full max-w-xl rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setSelectedCard(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white w-full max-w-xl rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200"
+          >
             {/* Modal Header */}
             <div className="p-5 border-b border-slate-100 flex items-start justify-between bg-slate-50/80">
               <div className="flex items-start gap-3">
@@ -768,6 +820,7 @@ export const UserRightDetailsPage: React.FC<UserRightDetailsPageProps> = ({
 
               <button
                 type="button"
+                aria-label="Close modal"
                 onClick={() => setSelectedCard(null)}
                 className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer shrink-0"
               >

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useUserAuth } from '../store/userAuthStore';
 import { membershipService } from '@/features/membership/services/membershipService';
+import { apiClient, ENDPOINTS } from '@/api';
 import { applicationsStore } from '@/features/admin/applications/store/applicationsStore';
 import { ApplicationPrintModal } from '@/features/admin/applications/components/ApplicationPrintModal';
 import type { MembershipApplicationItem } from '@/features/admin/applications/types/applications.types';
@@ -65,6 +66,8 @@ export const UserMembershipPage: React.FC = () => {
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
   const [selectedPost, setSelectedPost] = useState<MembershipPostData>(ALL_MEMBERSHIP_POSTS[0] || DISTRICT_STATE_POSTS[0]);
   const [submitting, setSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Payment modal state
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
@@ -298,11 +301,14 @@ export const UserMembershipPage: React.FC = () => {
             setJustSubmitted(false);
           }
         }
-      } catch {
+      } catch (err: unknown) {
         if (isMounted) {
           setMembershipData(null);
           setSubmittedAppId('');
           setJustSubmitted(false);
+          setLoadError(
+            err instanceof Error ? err.message : 'Unable to load membership details.'
+          );
         }
       } finally {
         if (isMounted) {
@@ -357,6 +363,17 @@ export const UserMembershipPage: React.FC = () => {
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 lg:pb-12 space-y-5 sm:space-y-6 overflow-x-hidden">
+      {loadError && (
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+          {loadError}
+        </div>
+      )}
+      {submissionError && (
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+          {submissionError}
+        </div>
+      )}
+
       {/* Header Banner */}
       <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#011F39] via-[#06294D] to-[#0C2340] border border-[#FAD465]/25 text-white p-5 sm:p-6 md:p-8 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-5">
         <div className="max-w-xl min-w-0">
@@ -833,8 +850,13 @@ export const UserMembershipPage: React.FC = () => {
                     {idx > 0 && <span className="text-slate-300 text-xs shrink-0">→</span>}
                     <button
                       type="button"
-                      onClick={() => setCurrentStep(item.step)}
-                      className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                      disabled={item.step > currentStep}
+                      onClick={() => {
+                        if (item.step <= currentStep) setCurrentStep(item.step);
+                      }}
+                      className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border whitespace-nowrap shrink-0 transition-all ${
+                        item.step <= currentStep ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'
+                      } ${
                         isActive
                           ? 'bg-[#06294D] text-[#FAD465] border-[#06294D] shadow-xs'
                           : isCompleted
@@ -952,12 +974,12 @@ export const UserMembershipPage: React.FC = () => {
                   District & State Level Posts
                 </span>
                 <span className="text-[11px] text-slate-500 font-bold">
-                  {DISTRICT_STATE_POSTS.length} Posts
+                  {allPosts.filter(p => p.categoryGroup === 'district_state').length} Posts
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {DISTRICT_STATE_POSTS.map(post => (
+                {allPosts.filter(p => p.categoryGroup === 'district_state').map(post => (
                   <MembershipPostCard
                     key={post.id}
                     post={post}
@@ -977,12 +999,12 @@ export const UserMembershipPage: React.FC = () => {
                   Letter Pad Posts
                 </span>
                 <span className="text-[11px] text-slate-500 font-bold">
-                  {LETTER_PAD_POSTS.length} Posts
+                  {allPosts.filter(p => p.categoryGroup === 'letter_pad').length} Posts
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {LETTER_PAD_POSTS.map(post => (
+                {allPosts.filter(p => p.categoryGroup === 'letter_pad').map(post => (
                   <MembershipPostCard
                     key={post.id}
                     post={post}
@@ -1002,12 +1024,12 @@ export const UserMembershipPage: React.FC = () => {
                   National Level Posts
                 </span>
                 <span className="text-[11px] text-slate-500 font-bold">
-                  {NATIONAL_LEVEL_POSTS.length} Posts
+                  {allPosts.filter(p => p.categoryGroup === 'national').length} Posts
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {NATIONAL_LEVEL_POSTS.map(post => (
+                {allPosts.filter(p => p.categoryGroup === 'national').map(post => (
                   <MembershipPostCard
                     key={post.id}
                     post={post}
@@ -1043,7 +1065,8 @@ export const UserMembershipPage: React.FC = () => {
         }}
         onSuccess={async (receipt) => {
           setIsPaymentModalOpen(false);
-          setSubmitting(false);
+          setSubmitting(true);
+          setSubmissionError(null);
 
           let newAppId = receipt.applicationId || receipt.membershipNumber;
 
@@ -1066,13 +1089,15 @@ export const UserMembershipPage: React.FC = () => {
                 state: step2Data.state,
                 country: step2Data.country,
                 pincode: step2Data.pincode,
-              },
+                ...(step2Data.aadhaarNumber ? { aadhaarNumber: step2Data.aadhaarNumber } : {}),
+              } as any,
               application_data: {
                 appliedPostName: selectedPost.postName,
                 feeAmount: selectedPost.feeAmount,
                 fee: selectedPost.fee,
                 validity: selectedPost.validity,
                 qualification: selectedPost.qualification,
+                ...(step2Data.aadhaarNumber ? { aadhaarNumber: step2Data.aadhaarNumber } : {}),
                 documents: pendingDocuments
                   ? Object.entries(pendingDocuments.documents)
                       .filter(([key, val]) => Boolean(val) && !key.endsWith('Name') && key !== 'urls')
@@ -1111,14 +1136,36 @@ export const UserMembershipPage: React.FC = () => {
               newAppId = result.applicationId;
             }
             setMembershipData(result);
-          } catch (err) {
-            console.error('Failed to submit membership application to backend:', err);
+
+            const targetDocAppId = (result as any)?.id || newAppId;
+            if (pendingDocuments && targetDocAppId) {
+              const fileEntries = Object.entries(pendingDocuments.documents).filter(
+                ([key, val]) => val instanceof File && !key.endsWith('Name') && key !== 'urls'
+              );
+              await Promise.allSettled(
+                fileEntries.map(([key, file]) => {
+                  const fd = new FormData();
+                  fd.append('file', file as File);
+                  fd.append('doc_type', key);
+                  return apiClient.upload(ENDPOINTS.memberships.documents(targetDocAppId), fd);
+                })
+              );
+            }
+          } catch (err: unknown) {
+            setSubmissionError(
+              err instanceof Error
+                ? err.message
+                : 'Failed to submit membership application. Please try again.'
+            );
+            setSubmitting(false);
+            return;
+          } finally {
+            setSubmitting(false);
           }
 
           if (!newAppId) {
-            const year = new Date().getFullYear();
-            const seq = Math.floor(1000 + Math.random() * 9000);
-            newAppId = `HRSJM-MEM-${year}-${seq}`;
+            setSubmissionError('Application ID was not returned by server.');
+            return;
           }
 
           // Persist uploaded documents under application ID and user ID

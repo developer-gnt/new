@@ -82,6 +82,20 @@ export const MemberSettingsPage: React.FC = () => {
 
     setIsSavingProfile(true);
     try {
+      const dup = await authService.checkDuplicates({
+        email: email.trim(),
+        mobile_number: cleanPhone,
+        exclude_user_id: user?.id,
+      });
+      if (dup?.email_taken || dup?.mobile_taken) {
+        setProfileError(
+          dup.email_message ||
+            dup.mobile_message ||
+            'Email or mobile number is already registered to another user.'
+        );
+        return;
+      }
+
       const ok = await updateProfile({
         full_name: fullName.trim(),
         email: email.trim(),
@@ -131,7 +145,7 @@ export const MemberSettingsPage: React.FC = () => {
 
     try {
       await authService.changePassword({
-        old_password: currentPassword,
+        current_password: currentPassword,
         new_password: newPassword,
         confirm_password: confirmPassword,
       });

@@ -8,7 +8,7 @@ const TABS = [
   { id: 'rights', label: 'Rights', path: '/rights', icon: Scale },
   { id: 'events', label: 'Events', path: '/events', icon: Calendar },
   { id: 'news', label: 'News', path: '/news', icon: MessageSquare },
-  { id: 'history', label: 'History', path: '/donations', icon: Clock },
+  { id: 'history', label: 'History', path: '/user/transactions', icon: Clock },
 ];
 
 export const UserBottomNav: React.FC = () => {

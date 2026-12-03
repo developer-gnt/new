@@ -13,6 +13,7 @@ import { blogsStore } from '../../admin/blogs/store/blogsStore';
 import type { BlogListItem } from '../../admin/blogs/types/blog.types';
 import { filterBlogsForRole } from '@/features/content';
 import { ShareModal } from '@/components/common/ShareModal';
+import { apiClient, ENDPOINTS } from '@/api';
 
 const BLOG_CATEGORIES = [
   'All Articles',
@@ -89,20 +90,53 @@ export const UserBlogsPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState('All Articles');
   const [activeBlog, setActiveBlog] = useState<BlogListItem | null>(null);
   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [blogsError, setBlogsError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let isMounted = true;
+  const loadBlogs = React.useCallback(() => {
     setLoading(true);
+    setBlogsError(null);
     blogsStore
       .fetchBlogs()
-      .catch(() => {})
+      .catch((err: unknown) => {
+        setBlogsError(err instanceof Error ? err.message : 'Unable to load articles.');
+      })
       .finally(() => {
-        if (isMounted) setLoading(false);
+        setLoading(false);
       });
-    return () => {
-      isMounted = false;
-    };
   }, []);
+
+  useEffect(() => {
+    loadBlogs();
+  }, [loadBlogs]);
+
+  useEffect(() => {
+    if (!activeBlog) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveBlog(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeBlog]);
+
+  const handleOpenBlog = (item: BlogListItem) => {
+    setActiveBlog(item);
+    if (item.id) {
+      apiClient.post(ENDPOINTS.blogs.recordView(item.id), {}).catch(() => {});
+      apiClient
+        .get<any>(ENDPOINTS.blogs.getById(item.id))
+        .then((res) => {
+          const full = res?.data ?? res;
+          if (full && (full.content || full.body)) {
+            setActiveBlog((prev) =>
+              prev && prev.id === item.id
+                ? { ...prev, content: full.content || full.body, views: full.views ?? prev.views }
+                : prev
+            );
+          }
+        })
+        .catch(() => {});
+    }
+  };
 
   const filteredBlogs = useMemo(() => {
     return blogs.filter(item => {
@@ -139,19 +173,33 @@ export const UserBlogsPage: React.FC = () => {
             placeholder="Search articles..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-xs focus:outline-hidden focus:ring-2 focus:ring-[#FAD465]"
+            className="w-full pl-9 pr-9 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-xs focus:outline-hidden focus:ring-2 focus:ring-[#FAD465]"
           />
           {search && (
             <button
               type="button"
+              aria-label="Clear search"
               onClick={() => setSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
             >
               <X size={14} />
             </button>
           )}
         </div>
       </div>
+
+      {blogsError && (
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center justify-between gap-3">
+          <span>{blogsError}</span>
+          <button
+            type="button"
+            onClick={loadBlogs}
+            className="px-3 py-1 rounded-lg bg-red-600 text-white font-bold hover:bg-red-700 cursor-pointer shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Category Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
@@ -189,7 +237,7 @@ export const UserBlogsPage: React.FC = () => {
           {filteredBlogs.map(item => (
             <div
               key={item.id}
-              onClick={() => setActiveBlog(item)}
+              onClick={() => handleOpenBlog(item)}
               className="rounded-2xl bg-white border border-slate-200/90 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between cursor-pointer group"
             >
               <div>
@@ -238,8 +286,16 @@ export const UserBlogsPage: React.FC = () => {
 
       {/* Blog Article Reader Modal */}
       {activeBlog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white w-full max-w-3xl rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setActiveBlog(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white w-full max-w-3xl rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden"
+          >
             <div className="relative h-48 sm:h-64 bg-slate-900">
               <img
                 src={activeBlog.thumbnailUrl || '/assets/images/article-rights-book.jpg'}
@@ -248,6 +304,7 @@ export const UserBlogsPage: React.FC = () => {
               />
               <button
                 type="button"
+                aria-label="Close article"
                 onClick={() => setActiveBlog(null)}
                 className="absolute top-3 right-3 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors cursor-pointer"
               >
@@ -280,12 +337,13 @@ export const UserBlogsPage: React.FC = () => {
                 <p className="font-semibold text-slate-800 bg-slate-50 p-3 rounded-xl border border-slate-100">
                   {activeBlog.excerpt}
                 </p>
-                <p>
-                  Democratic societies thrive when citizens are well-informed of statutory protections and actively participate in civic governance. The Human Rights and Social Justice Mission continues to produce evidence-backed research to illuminate ground-level enforcement challenges.
-                </p>
-                <p>
-                  Under Articles 14, 19, and 21 of the Constitution of India, every citizen possesses intrinsic entitlements that public authorities are duty-bound to honor. Legal literacy is not merely academic—it is an actionable shield against exploitation.
-                </p>
+                {Array.isArray((activeBlog as any).content) ? (
+                  (activeBlog as any).content.map((p: string, idx: number) => (
+                    <p key={idx}>{p}</p>
+                  ))
+                ) : typeof (activeBlog as any).content === 'string' && (activeBlog as any).content.trim() ? (
+                  <p className="whitespace-pre-line">{(activeBlog as any).content}</p>
+                ) : null}
               </div>
             </div>
 

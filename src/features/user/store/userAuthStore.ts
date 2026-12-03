@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { UserProfile } from '../types/userHome.types';
 import { usersStore } from '../../admin/users/store/usersStore';
 import { applicationsStore } from '../../admin/applications/store/applicationsStore';
+import { apiClient, ENDPOINTS, getAuthToken } from '../../../api';
 
 const STORAGE_KEY = 'hrsjm_user_profile';
 const TOKEN_KEY = 'hrsjm_auth_token';
@@ -21,7 +22,7 @@ class UserAuthStore {
     this.state = {
       user,
       status: user ? 'authenticated' : 'unauthenticated',
-      unreadNotificationsCount: user ? 3 : 0,
+      unreadNotificationsCount: 0,
     };
   }
 
@@ -92,6 +93,25 @@ class UserAuthStore {
       unreadNotificationsCount: Math.max(0, count),
     };
     this.notify();
+  };
+
+  public refreshUnreadNotificationsCount = async (): Promise<void> => {
+    if (!getAuthToken() || !this.state.user) {
+      this.setUnreadNotificationsCount(0);
+      return;
+    }
+    try {
+      const res = await apiClient.get<any>(ENDPOINTS.notifications.unreadCount);
+      const count =
+        typeof res === 'number'
+          ? res
+          : Number(res?.count ?? res?.unreadCount ?? res?.unread_count ?? res?.data?.count ?? 0);
+      if (!Number.isNaN(count)) {
+        this.setUnreadNotificationsCount(count);
+      }
+    } catch {
+      // Keep current unread count if endpoint is unavailable
+    }
   };
 
   public updateAssistanceStatus = (status: 'PENDING' | 'APPROVED' | 'REJECTED' | null): void => {

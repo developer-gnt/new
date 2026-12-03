@@ -77,23 +77,19 @@ export const membershipService = {
         };
       }
     } catch {
-      // Try fallback to /auth/check-duplicates
-      try {
-        const authRes = await apiClient.post<any>('/auth/check-duplicates', {
-          mobile_number: cleanPhone,
-          email: cleanEmail,
-        });
-        if (authRes) {
-          return {
-            available: authRes.available,
-            message: authRes.mobile_message || authRes.email_message,
-          };
-        }
-      } catch {
-        // Fallback: available
-      }
+      // Fallback to general auth duplicate check if membership endpoint is unavailable
     }
 
+    const authRes = await apiClient.post<any>('/auth/check-duplicates', {
+      mobile_number: cleanPhone,
+      email: cleanEmail,
+    });
+    if (authRes) {
+      return {
+        available: authRes.available,
+        message: authRes.mobile_message || authRes.email_message,
+      };
+    }
     return { available: true };
   },
 

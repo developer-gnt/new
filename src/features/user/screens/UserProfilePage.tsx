@@ -14,6 +14,7 @@ import {
   Pencil,
   ChevronRight,
   Eye,
+  EyeOff,
   X,
   Save,
   AlertCircle,
@@ -26,6 +27,7 @@ import { authService } from '@/features/auth/services/authService';
 import { authStore } from '@/features/auth/store/authStore';
 import { getValidAvatarUrl, readAndCompressAvatarFile } from '@/utils/avatar';
 import { CalendarDatePicker } from '../../../components/common/CalendarDatePicker';
+import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 
 const DEFAULT_AVATAR =
   'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80';
@@ -48,6 +50,8 @@ export const UserProfilePage: React.FC = () => {
   const [isEditPersonalOpen, setIsEditPersonalOpen] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
+
+  useLockBodyScroll(isEditPersonalOpen || isChangePasswordOpen || isStatusModalOpen);
 
   // Edit form state
   const [editFullName, setEditFullName] = useState(fullName);
@@ -73,6 +77,11 @@ export const UserProfilePage: React.FC = () => {
 
   // Notification state
   const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+  const [personalError, setPersonalError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [showCurrentPass, setShowCurrentPass] = useState(false);
+  const [showNewPass, setShowNewPass] = useState(false);
+  const [showConfirmPass, setShowConfirmPass] = useState(false);
 
   const showToast = (text: string, type: 'success' | 'error' = 'success') => {
     setToastMessage({ text, type });
@@ -118,6 +127,10 @@ export const UserProfilePage: React.FC = () => {
           setAddress(fresh.address);
           setEditAddress(fresh.address);
         }
+      }
+    }).catch(() => {
+      if (mounted) {
+        showToast('Could not refresh latest profile from server.', 'error');
       }
     });
     return () => {
@@ -174,20 +187,39 @@ export const UserProfilePage: React.FC = () => {
 
   const handleSavePersonal = async (e: React.FormEvent) => {
     e.preventDefault();
+    setPersonalError(null);
     const cleanPhone = editPhone.replace(/\D/g, '').slice(-10);
     if (!cleanPhone || cleanPhone.length !== 10) {
-      alert('Phone number must be exactly 10 digits.');
+      setPersonalError('Phone number must be exactly 10 digits.');
       return;
     }
     setSavingPersonal(true);
     try {
+      const dup = await authService.checkDuplicates({
+        email: editEmail.trim(),
+        mobile_number: cleanPhone,
+        exclude_user_id: user?.id,
+      });
+      if (dup?.email_taken || dup?.mobile_taken) {
+        setPersonalError(
+          dup.email_message ||
+            dup.mobile_message ||
+            'Email or mobile number is already registered to another user.'
+        );
+        return;
+      }
+
       const updated = await authService.updateMe({
         full_name: editFullName.trim(),
         email: editEmail.trim(),
         mobile_number: cleanPhone,
         avatar: editAvatar,
         dob: editDob || null,
-      });
+        blood_group: editBloodGroup || undefined,
+        state: editState.trim() || undefined,
+        city: editCity.trim() || undefined,
+        address: editAddress.trim() || undefined,
+      } as any);
 
       setFullName(editFullName.trim());
       setEmail(editEmail.trim());
@@ -217,7 +249,7 @@ export const UserProfilePage: React.FC = () => {
       setIsEditPersonalOpen(false);
       showToast('Personal information updated successfully.');
     } catch (err: any) {
-      showToast(err?.message || 'Failed to update personal information.', 'error');
+      setPersonalError(err?.message || 'Failed to update personal information.');
     } finally {
       setSavingPersonal(false);
     }
@@ -225,16 +257,17 @@ export const UserProfilePage: React.FC = () => {
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    setPasswordError(null);
     if (!currentPassword) {
-      showToast('Please enter your current password.', 'error');
+      setPasswordError('Please enter your current password.');
       return;
     }
     if (newPassword.length < 6) {
-      showToast('New password must be at least 6 characters.', 'error');
+      setPasswordError('New password must be at least 6 characters.');
       return;
     }
     if (newPassword !== confirmPassword) {
-      showToast('New passwords do not match.', 'error');
+      setPasswordError('New passwords do not match.');
       return;
     }
 
@@ -242,7 +275,6 @@ export const UserProfilePage: React.FC = () => {
     try {
       const res = await authService.changePassword({
         current_password: currentPassword,
-        old_password: currentPassword,
         new_password: newPassword,
         confirm_password: confirmPassword,
       });
@@ -254,7 +286,7 @@ export const UserProfilePage: React.FC = () => {
         showToast('Password updated successfully.');
       }
     } catch (err: any) {
-      showToast(err?.message || 'Failed to change password.', 'error');
+      setPasswordError(err?.message || 'Failed to change password.');
     } finally {
       setSavingPassword(false);
     }
@@ -546,6 +578,11 @@ export const UserProfilePage: React.FC = () => {
             </div>
 
             <form onSubmit={handleSavePersonal} className="p-5 overflow-y-auto space-y-3.5 text-xs sm:text-sm">
+              {personalError && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                  {personalError}
+                </div>
+              )}
               {/* Profile Photo Picker */}
               <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-[#FAF7F0] border border-slate-200/80">
                 <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-xs bg-slate-200 shrink-0 flex items-center justify-center">
@@ -654,6 +691,7 @@ export const UserProfilePage: React.FC = () => {
                     onChange={(e) => setEditBloodGroup(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-[#06294D] bg-white"
                   >
+                    <option value="">Select Blood Group</option>
                     {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => (
                       <option key={bg} value={bg}>
                         {bg}
@@ -742,46 +780,81 @@ export const UserProfilePage: React.FC = () => {
             </div>
 
             <form onSubmit={handleChangePassword} className="p-5 space-y-3.5 text-xs sm:text-sm">
+              {passwordError && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                  {passwordError}
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Current Password
                 </label>
-                <input
-                  type="password"
-                  required
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  placeholder="Enter current account password"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-[#06294D]"
-                />
+                <div className="relative">
+                  <input
+                    type={showCurrentPass ? 'text' : 'password'}
+                    required
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Enter current account password"
+                    className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-[#06294D]"
+                  />
+                  <button
+                    type="button"
+                    aria-label={showCurrentPass ? 'Hide current password' : 'Show current password'}
+                    onClick={() => setShowCurrentPass((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    {showCurrentPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   New Password
                 </label>
-                <input
-                  type="password"
-                  required
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="At least 6 characters"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-[#06294D]"
-                />
+                <div className="relative">
+                  <input
+                    type={showNewPass ? 'text' : 'password'}
+                    required
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="At least 6 characters"
+                    className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-[#06294D]"
+                  />
+                  <button
+                    type="button"
+                    aria-label={showNewPass ? 'Hide new password' : 'Show new password'}
+                    onClick={() => setShowNewPass((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    {showNewPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Confirm New Password
                 </label>
-                <input
-                  type="password"
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter new password"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-[#06294D]"
-                />
+                <div className="relative">
+                  <input
+                    type={showConfirmPass ? 'text' : 'password'}
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter new password"
+                    className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-[#06294D]"
+                  />
+                  <button
+                    type="button"
+                    aria-label={showConfirmPass ? 'Hide confirm password' : 'Show confirm password'}
+                    onClick={() => setShowConfirmPass((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    {showConfirmPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
               </div>
 
               <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-slate-100">
@@ -839,45 +912,70 @@ export const UserProfilePage: React.FC = () => {
 
               {/* Progress Steps */}
               <div className="space-y-3 pt-2">
-                <div className="flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                    ✓
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-slate-800 text-xs">Application Submitted</h4>
-                    <p className="text-[11px] text-slate-500">Your profile and application form were received.</p>
-                  </div>
-                </div>
+                {(() => {
+                  const normStatus = String(appStatus || '').toUpperCase();
+                  const isApproved = normStatus === 'APPROVED' || normStatus === 'ACTIVE';
+                  const isRejected = normStatus === 'REJECTED';
+                  return (
+                    <>
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shrink-0">
+                          ✓
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-slate-800 text-xs">Application Submitted</h4>
+                          <p className="text-[11px] text-slate-500">Your profile and application form were received.</p>
+                        </div>
+                      </div>
 
-                <div className="flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                    ✓
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-slate-800 text-xs">Document Verification</h4>
-                    <p className="text-[11px] text-slate-500">Identity and contact details verified.</p>
-                  </div>
-                </div>
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shrink-0">
+                          ✓
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-slate-800 text-xs">Document Verification</h4>
+                          <p className="text-[11px] text-slate-500">Identity and contact details submitted for verification.</p>
+                        </div>
+                      </div>
 
-                <div className="flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                    ●
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-slate-800 text-xs">Under Review</h4>
-                    <p className="text-[11px] text-slate-500">Secretariat review is in progress.</p>
-                  </div>
-                </div>
+                      <div className="flex items-start gap-3">
+                        <div
+                          className={`w-6 h-6 rounded-full text-white flex items-center justify-center font-bold text-xs shrink-0 ${
+                            isApproved ? 'bg-emerald-500' : isRejected ? 'bg-red-500' : 'bg-amber-500'
+                          }`}
+                        >
+                          {isApproved ? '✓' : isRejected ? '✕' : '●'}
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-slate-800 text-xs">
+                            {isApproved ? 'Verification Completed' : isRejected ? 'Application Rejected' : 'Under Review'}
+                          </h4>
+                          <p className="text-[11px] text-slate-500">
+                            {isApproved
+                              ? 'Secretariat review approved.'
+                              : isRejected
+                              ? 'Your application was not approved. Please check remarks or re-apply.'
+                              : 'Secretariat review is in progress.'}
+                          </p>
+                        </div>
+                      </div>
 
-                <div className="flex items-start gap-3 opacity-50">
-                  <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs shrink-0">
-                    4
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-slate-800 text-xs">Approved & Active</h4>
-                    <p className="text-[11px] text-slate-500">Official membership badge & digital ID card issuance.</p>
-                  </div>
-                </div>
+                      <div className={`flex items-start gap-3 ${isApproved ? '' : 'opacity-50'}`}>
+                        <div
+                          className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
+                            isApproved ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'
+                          }`}
+                        >
+                          {isApproved ? '✓' : '4'}
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-slate-800 text-xs">Approved & Active</h4>
+                          <p className="text-[11px] text-slate-500">Official membership badge & digital ID card issuance.</p>
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
 
               <div className="pt-3 flex items-center justify-between border-t border-slate-100">

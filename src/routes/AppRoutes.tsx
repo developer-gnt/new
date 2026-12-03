@@ -172,7 +172,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="/portal" element={<Navigate to="/login" replace />} />
 
         {/* User Application Routes (Cloned APK User Portal) */}
-        <Route element={<UserLayout />}>
+        <Route element={<ProtectedRoute><UserLayout /></ProtectedRoute>}>
           <Route path="/user" element={<UserDashboardPage />} />
           <Route path="/user/dashboard" element={<UserDashboardPage />} />
           <Route path="/about" element={<UserAboutPage />} />

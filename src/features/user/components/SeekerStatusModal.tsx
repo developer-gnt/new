@@ -14,7 +14,7 @@ interface SeekerStatusModalProps {
 
 export const SeekerStatusModal: React.FC<SeekerStatusModalProps> = ({
   visible,
-  applicationNumber = 'HRSJM-SEK-2026-0042',
+  applicationNumber = '',
   status = 'pending',
   remarks,
   onClose,
@@ -22,6 +22,15 @@ export const SeekerStatusModal: React.FC<SeekerStatusModalProps> = ({
   onApplyMembership,
 }) => {
   useLockBodyScroll(visible);
+
+  React.useEffect(() => {
+    if (!visible) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [visible, onClose]);
 
   if (!visible) return null;
 

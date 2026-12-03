@@ -49,7 +49,7 @@ export const UserTransactionsPage: React.FC = () => {
 
   // Filters State
   const [selectedCategory, setSelectedCategory] = useState<TransactionCategoryCode>('ALL');
-  const [selectedStatus, setSelectedStatus] = useState<TransactionStatusCode>('ALL');
+  const [selectedStatus, setSelectedStatus] = useState<TransactionStatusCode>('SUCCESS');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Data State
@@ -506,15 +506,11 @@ export const UserTransactionsPage: React.FC = () => {
                                 e.stopPropagation();
                                 setReceiptModalTxn(txn);
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#011F39] text-[#FAD465] hover:bg-[#06294D] transition shadow-xs cursor-pointer"
-                              title="View and Download 80G Receipt"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#011F39] text-[#FAD465] hover:bg-[#06294D] transition shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+                              title="View and Download Receipt"
                             >
-                              <Receipt size={13} />
-                              <span className="hidden sm:inline">
-                                {txn.category_code === 'DONATION' || txn.related_info?.tax_exemption_eligible
-                                  ? '80G Receipt'
-                                  : 'Receipt'}
-                              </span>
+                              <Receipt size={13} className="shrink-0" />
+                              <span className="hidden sm:inline">View Receipt</span>
                             </button>
                           ) : (
                             <button
@@ -777,26 +773,26 @@ export const UserTransactionsPage: React.FC = () => {
                 </div>
 
                 {/* Receipt Metadata */}
-                <div className="grid grid-cols-2 gap-2 bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs mb-4">
-                  <div className="flex justify-between">
-                    <span className="text-slate-500 font-medium">Receipt No:</span>
-                    <span className="font-mono font-bold text-slate-900">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs mb-4">
+                  <div className="flex items-start justify-between gap-3 min-w-0">
+                    <span className="text-slate-500 font-medium whitespace-nowrap shrink-0">Receipt No:</span>
+                    <span className="font-mono font-bold text-slate-900 text-right break-all min-w-0">
                       {receiptModalTxn.receipt_number || `REC-${receiptModalTxn.transaction_id}`}
                     </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500 font-medium">Date:</span>
-                    <span className="font-mono text-slate-900">
+                  <div className="flex items-start justify-between gap-3 min-w-0">
+                    <span className="text-slate-500 font-medium whitespace-nowrap shrink-0">Date:</span>
+                    <span className="font-mono text-slate-900 text-right min-w-0">
                       {formatDateTime(receiptModalTxn.payment_date || receiptModalTxn.created_at)}
                     </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500 font-medium">Payment Mode:</span>
-                    <span className="font-medium text-slate-800">{receiptModalTxn.payment_method}</span>
+                  <div className="flex items-start justify-between gap-3 min-w-0">
+                    <span className="text-slate-500 font-medium whitespace-nowrap shrink-0">Payment Mode:</span>
+                    <span className="font-semibold text-slate-800 text-right min-w-0">{receiptModalTxn.payment_method}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500 font-medium">Transaction ID:</span>
-                    <span className="font-mono text-slate-800 font-medium">{receiptModalTxn.transaction_id}</span>
+                  <div className="flex items-start justify-between gap-3 min-w-0">
+                    <span className="text-slate-500 font-medium whitespace-nowrap shrink-0">Transaction ID:</span>
+                    <span className="font-mono text-slate-800 font-medium text-right break-all min-w-0">{receiptModalTxn.transaction_id}</span>
                   </div>
                 </div>
 
@@ -821,7 +817,7 @@ export const UserTransactionsPage: React.FC = () => {
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                     CONTRIBUTION PARTICULARS
                   </span>
-                  <div className="border border-slate-200 rounded-lg p-3 bg-white flex justify-between items-center">
+                  <div className="border border-slate-200 rounded-lg p-3 bg-white flex justify-between items-center gap-4">
                     <div>
                       <div className="font-bold text-slate-800">{receiptModalTxn.title}</div>
                       <div className="text-[11px] text-slate-500 mt-0.5">{receiptModalTxn.purpose}</div>

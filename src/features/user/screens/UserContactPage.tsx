@@ -47,7 +47,7 @@ export const UserContactPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) {
+    if (!name.trim() || !email.trim() || !subject.trim() || !message.trim()) {
       setErrorMessage('Please fill in all required fields.');
       return;
     }
@@ -195,7 +195,7 @@ export const UserContactPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3 px-4 rounded-xl bg-[#FAD465] hover:bg-[#E9B82E] text-[#011F39] font-bold text-xs shadow-xs transition-all active:scale-98 cursor-pointer flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 rounded-xl bg-[#FAD465] hover:bg-[#E9B82E] text-[#011F39] font-bold text-xs shadow-xs transition-all active:scale-98 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Send size={14} />
                 <span>{submitting ? 'Submitting Message...' : 'Submit Inquiry'}</span>
@@ -242,9 +242,9 @@ export const UserContactPage: React.FC = () => {
                     <MapPin size={12} className="shrink-0 mt-0.5" />
                     <span>{office.address}</span>
                   </div>
-                  <div className="text-[11px] text-slate-600 pt-1 flex justify-between font-mono">
+                  <div className="text-[11px] text-slate-600 pt-1 flex flex-wrap justify-between gap-2 font-mono">
                     <span>{office.phone}</span>
-                    <span className="text-amber-700">{office.email}</span>
+                    <span className="text-amber-700 break-all">{office.email}</span>
                   </div>
                 </div>
               ))}

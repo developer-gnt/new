@@ -18,14 +18,16 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const [activeIndex, setActiveIndex] = useState(0);
   const slideCount = slides.length;
 
+  const [isPaused, setIsPaused] = useState(false);
+
   // Auto-scrolling carousel
   useEffect(() => {
-    if (slideCount <= 1) return;
+    if (slideCount <= 1 || isPaused) return;
     const timer = setInterval(() => {
       setActiveIndex(prev => (prev + 1) % slideCount);
     }, AUTOPLAY_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [slideCount]);
+  }, [slideCount, isPaused]);
 
   if (!slides || slides.length === 0) return null;
   const currentSlide = slides[activeIndex];
@@ -36,12 +38,19 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       className="relative w-full overflow-hidden rounded-2xl md:rounded-3xl bg-[#011F39] text-[#CBD4DD] select-none transition-all duration-300 min-h-[300px] md:min-h-[370px] shadow-md"
       role="region"
       aria-label="Hero Carousel"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
     >
       {/* Background Image with Dark Gradient Overlay */}
       <div className="absolute inset-0 z-0">
         <img
           src={currentSlide.image}
           alt={currentSlide.headlineLines.join(' ')}
+          onError={(e) => {
+            (e.currentTarget as HTMLImageElement).src = '/assets/images/hero-home.webp';
+          }}
           className="w-full h-full object-cover object-center transition-opacity duration-700 ease-in-out"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#011F39]/95 via-[#011F39]/80 to-[#011F39]/40" />

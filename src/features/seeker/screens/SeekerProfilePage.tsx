@@ -66,6 +66,15 @@ export const SeekerProfilePage: React.FC = () => {
     const cleanPhone = phone.replace(/\D/g, '').slice(-10);
 
     try {
+      const dup = await authService.checkDuplicates({
+        email: email.trim(),
+        exclude_user_id: user?.id,
+      });
+      if (dup?.email_taken) {
+        setSaveError(dup.email_message || 'Email address is already registered to another user.');
+        return;
+      }
+
       await authService.updateMe({
         full_name: fullName.trim(),
         email: email.trim(),

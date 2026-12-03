@@ -4,6 +4,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Save, AlertCircle } from 'lucide-react';
 import { membersStore } from '../store/membersStore';
 import { membersService } from '../services/membersService';
+import { authService } from '@/features/auth/services/authService';
 import { STANDARD_MEMBERSHIP_CATEGORIES } from '../data/membersFixtures';
 import type { Member, MembershipCategoryItem } from '../types/members.types';
 
@@ -47,6 +48,20 @@ const EditMemberPageForm: React.FC<EditMemberPageFormProps> = ({ member, categor
     setErrorMsg('');
 
     try {
+      const dup = await authService.checkDuplicates({
+        email: email.trim() || undefined,
+        mobile_number: cleanPhone,
+        exclude_user_id: (member as any).user_id || member.id,
+      });
+      if (dup?.email_taken || dup?.mobile_taken) {
+        setErrorMsg(
+          dup.email_message ||
+            dup.mobile_message ||
+            'Email or mobile number is already registered to another user.'
+        );
+        return;
+      }
+
       await membersStore.updateMember(member.id, {
         category_id: categoryId,
         application_data: {

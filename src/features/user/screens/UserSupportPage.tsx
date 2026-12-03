@@ -59,6 +59,9 @@ export const UserSupportPage: React.FC = () => {
   const [messages, setMessages] = useState<SupportTicketMessage[]>([]);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [replyText, setReplyText] = useState('');
+  const [ticketsError, setTicketsError] = useState<string | null>(null);
+  const [chatError, setChatError] = useState<string | null>(null);
+  const [sendingMessage, setSendingMessage] = useState(false);
 
   // Load tickets on tab switch
   useEffect(() => {
@@ -66,10 +69,13 @@ export const UserSupportPage: React.FC = () => {
       const loadTickets = async () => {
         try {
           setLoadingTickets(true);
+          setTicketsError(null);
           const res = await supportService.list({ limit: 50 });
           setTickets(res.items || []);
-        } catch (err) {
-          console.error('Failed to load tickets:', err);
+        } catch (err: unknown) {
+          setTicketsError(
+            err instanceof Error ? err.message : 'Unable to load support tickets.'
+          );
         } finally {
           setLoadingTickets(false);
         }
@@ -84,10 +90,13 @@ export const UserSupportPage: React.FC = () => {
       const loadChat = async () => {
         try {
           setLoadingMessages(true);
+          setChatError(null);
           const msgs = await supportService.getMessages(activeTicket.id);
           setMessages(msgs || []);
-        } catch (err) {
-          console.error('Failed to load chat:', err);
+        } catch (err: unknown) {
+          setChatError(
+            err instanceof Error ? err.message : 'Unable to load ticket messages.'
+          );
         } finally {
           setLoadingMessages(false);
         }
@@ -260,30 +269,22 @@ Verified Document Attachments:
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeTicket || !replyText.trim()) return;
+    if (!activeTicket || !replyText.trim() || sendingMessage) return;
 
+    setSendingMessage(true);
+    setChatError(null);
     try {
       const newMsg = await supportService.addMessage(activeTicket.id, {
         body: replyText.trim(),
       });
       setMessages(prev => [...prev, newMsg]);
       setReplyText('');
-    } catch {
-      // optimistic message append
-      const optMsg: SupportTicketMessage = {
-        id: `msg-${Date.now()}`,
-        ticket_id: activeTicket.id,
-        author_id: user?.id || 'usr-demo-001',
-        author: {
-          id: user?.id || 'usr-demo-001',
-          full_name: user?.full_name || 'You',
-        },
-        body: replyText.trim(),
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-      setMessages(prev => [...prev, optMsg]);
-      setReplyText('');
+    } catch (err: unknown) {
+      setChatError(
+        err instanceof Error ? err.message : 'Failed to send message. Please try again.'
+      );
+    } finally {
+      setSendingMessage(false);
     }
   };
 
@@ -346,8 +347,10 @@ Verified Document Attachments:
           {submitSuccess ? (
             <ComplaintSuccessView
               ticketId={submitSuccess}
+              attachmentWarning={submitError}
               onViewTickets={() => {
                 setSubmitSuccess(null);
+                setSubmitError(null);
                 setActiveTab('my-tickets');
               }}
               onReset={handleResetForm}
@@ -447,6 +450,29 @@ Verified Document Attachments:
               {[1, 2, 3].map(i => (
                 <div key={i} className="h-24 rounded-2xl bg-slate-200 animate-pulse" />
               ))}
+            </div>
+          ) : ticketsError ? (
+            <div className="p-8 text-center bg-red-50 rounded-2xl border border-red-200 text-red-700 space-y-2">
+              <p className="text-xs font-bold">{ticketsError}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setLoadingTickets(true);
+                  setTicketsError(null);
+                  supportService
+                    .list({ limit: 50 })
+                    .then((res) => setTickets(res.items || []))
+                    .catch((err: unknown) =>
+                      setTicketsError(
+                        err instanceof Error ? err.message : 'Unable to load support tickets.'
+                      )
+                    )
+                    .finally(() => setLoadingTickets(false));
+                }}
+                className="px-3.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 cursor-pointer"
+              >
+                Retry
+              </button>
             </div>
           ) : tickets.length === 0 ? (
             <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 text-slate-500">
@@ -579,17 +605,24 @@ Verified Document Attachments:
                 </div>
 
                 {/* Reply Footer */}
+                {chatError && (
+                  <div className="px-3 py-2 bg-red-50 border-t border-red-200 text-red-700 text-xs font-semibold">
+                    {chatError}
+                  </div>
+                )}
                 <form onSubmit={handleSendMessage} className="p-3 border-t border-slate-200 bg-white flex items-center gap-2">
                   <input
                     type="text"
                     placeholder="Type your message or response to legal officer..."
                     value={replyText}
                     onChange={e => setReplyText(e.target.value)}
+                    disabled={sendingMessage}
                     className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-hidden focus:ring-2 focus:ring-[#06294D]"
                   />
                   <button
                     type="submit"
-                    className="p-2.5 rounded-xl bg-[#06294D] hover:bg-[#083563] text-white cursor-pointer transition-colors"
+                    disabled={!replyText.trim() || sendingMessage}
+                    className="p-2.5 rounded-xl bg-[#06294D] hover:bg-[#083563] text-white cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Send size={15} />
                   </button>

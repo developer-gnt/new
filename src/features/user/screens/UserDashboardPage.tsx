@@ -40,7 +40,7 @@ import {
 
 export const UserDashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user, getMatchedSeekerApplication, updateAssistanceStatus } = useUserAuth();
+  const { user, getMatchedSeekerApplication } = useUserAuth();
 
   // Dynamic Content States
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(DEFAULT_HERO_SLIDES);
@@ -48,7 +48,8 @@ export const UserDashboardPage: React.FC = () => {
   const [upcomingEvents, setUpcomingEvents] = useState<HomeEvent[]>([]);
   const [latestNews, setLatestNews] = useState<HomeNewsItem[]>([]);
   const [blogs, setBlogs] = useState<HomeBlogItem[]>([]);
-  const [impactStats] = useState<ImpactStats>(userHomeService.getImpactStats());
+  const [impactStats, setImpactStats] = useState<ImpactStats>(userHomeService.getImpactStats());
+  const [dashboardError, setDashboardError] = useState<string | null>(null);
 
   // Modal States
   const [videoModalOpen, setVideoModalOpen] = useState(false);
@@ -84,34 +85,33 @@ export const UserDashboardPage: React.FC = () => {
   const isSeekerRejected = seekerStatus === 'blocked';
 
   // Load dynamic data on mount
-  useEffect(() => {
-    let isMounted = true;
-    const loadData = async () => {
-      try {
-        const [events, news, blogList, video, slides] = await Promise.all([
-          userHomeService.fetchUpcomingEvents(),
-          userHomeService.fetchLatestNews(),
-          userHomeService.fetchPublishedBlogs(),
-          userHomeService.fetchAboutVideo(),
-          userHomeService.fetchHeroSlides(),
-        ]);
-        if (isMounted) {
-          setUpcomingEvents(Array.isArray(events) ? events : []);
-          setLatestNews(Array.isArray(news) ? news : []);
-          setBlogs(Array.isArray(blogList) ? blogList : []);
-          if (video) setAboutVideo(video);
-          if (slides && slides.length > 0) setHeroSlides(slides);
-        }
-      } catch (err) {
-        console.warn('Error loading dashboard dynamic data:', err);
-      }
-    };
-
-    loadData();
-    return () => {
-      isMounted = false;
-    };
+  const loadData = React.useCallback(async () => {
+    setDashboardError(null);
+    try {
+      const [events, news, blogList, video, slides, stats] = await Promise.all([
+        userHomeService.fetchUpcomingEvents(),
+        userHomeService.fetchLatestNews(),
+        userHomeService.fetchPublishedBlogs(),
+        userHomeService.fetchAboutVideo(),
+        userHomeService.fetchHeroSlides(),
+        userHomeService.fetchImpactStats(),
+      ]);
+      setUpcomingEvents(Array.isArray(events) ? events : []);
+      setLatestNews(Array.isArray(news) ? news : []);
+      setBlogs(Array.isArray(blogList) ? blogList : []);
+      if (video) setAboutVideo(video);
+      if (slides && slides.length > 0) setHeroSlides(slides);
+      if (stats) setImpactStats(stats);
+    } catch (err: unknown) {
+      setDashboardError(
+        err instanceof Error ? err.message : 'Unable to load latest updates. Please try again.'
+      );
+    }
   }, []);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
   const handleHeroCta = (slide: HeroSlide) => {
     const action = slide?.ctaAction || 'join';
@@ -160,13 +160,24 @@ export const UserDashboardPage: React.FC = () => {
   };
 
   const handleReapplySeeker = () => {
-    updateAssistanceStatus('PENDING');
     setSeekerModalOpen(false);
-    alert('Application re-submitted for admin verification.');
+    navigate('/assistance/apply');
   };
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      {dashboardError && (
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center justify-between gap-3">
+          <span>{dashboardError}</span>
+          <button
+            type="button"
+            onClick={() => void loadData()}
+            className="px-3 py-1 rounded-lg bg-red-600 text-white font-bold hover:bg-red-700 cursor-pointer shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
       {/* 1. Pending Membership Application Alert Banner */}
       {hasPendingMemberApp && (
         <div
@@ -272,7 +283,7 @@ export const UserDashboardPage: React.FC = () => {
                 ? 'Your application has been approved by admin. Your role has been updated to Donation Seeker.'
                 : isSeekerRejected
                 ? `Application ${matchedSeeker?.applicationNumber || user?.assistance_application_number || ''} was rejected. ${matchedSeeker?.remarks ? `Reason: ${matchedSeeker.remarks}` : 'You can review reason and re-apply.'}`
-                : `Application ${matchedSeeker?.applicationNumber || user?.assistance_application_number || 'HRSJM-SEK-2026-0042'} is being reviewed by admin. You are currently browsing as a User.`}
+                : `Application ${matchedSeeker?.applicationNumber || user?.assistance_application_number || ''} is being reviewed by admin. You are currently browsing as a User.`}
             </p>
 
             <div className="flex items-center gap-2.5 mt-3">
@@ -390,7 +401,7 @@ export const UserDashboardPage: React.FC = () => {
 
       <SeekerStatusModal
         visible={seekerModalOpen}
-        applicationNumber={matchedSeeker?.applicationNumber || user?.assistance_application_number || 'HRSJM-SEK-2026-0042'}
+        applicationNumber={matchedSeeker?.applicationNumber || user?.assistance_application_number || ''}
         status={seekerStatus}
         remarks={matchedSeeker?.remarks}
         onClose={() => setSeekerModalOpen(false)}

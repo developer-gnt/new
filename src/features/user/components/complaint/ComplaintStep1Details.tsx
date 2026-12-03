@@ -62,6 +62,7 @@ export const ComplaintStep1Details: React.FC<ComplaintStep1Props> = ({
 }) => {
   const aadhaarInputRef = useRef<HTMLInputElement>(null);
   const handwrittenInputRef = useRef<HTMLInputElement>(null);
+  const [fileError, setFileError] = React.useState<string | null>(null);
 
   const handleFileUpload = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -88,7 +89,9 @@ export const ComplaintStep1Details: React.FC<ComplaintStep1Props> = ({
     });
 
     if (rejected.length > 0) {
-      alert(`Some files could not be uploaded:\n${rejected.join('\n')}`);
+      setFileError(`Some files could not be uploaded: ${rejected.join(' ')}`);
+    } else {
+      setFileError(null);
     }
 
     if (newDocs.length > 0) {
@@ -233,6 +236,12 @@ export const ComplaintStep1Details: React.FC<ComplaintStep1Props> = ({
           <p className="text-[11px] font-semibold text-rose-500">{errors.description}</p>
         )}
       </div>
+
+      {fileError && (
+        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+          {fileError}
+        </div>
+      )}
 
       {/* Field: Upload Aadhaar Card (Optional) */}
       <div className="space-y-2">

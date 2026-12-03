@@ -158,7 +158,13 @@ export const cashfreeService = {
     try {
       const res = await apiClient.get<any>(ENDPOINTS.payments.cashfreeVerify(orderId));
       const data = res?.data || res;
-      if (data && (data.verified || data.status === 'SUCCESS')) {
+      if (
+        data &&
+        (data.verified ||
+          data.status === 'SUCCESS' ||
+          data.payment_status === 'SUCCESS' ||
+          data.order_status === 'PAID')
+      ) {
         return {
           ...data,
           verified: true,
@@ -215,6 +221,24 @@ export const cashfreeService = {
     const mode = session.environment === 'PRODUCTION' ? 'production' : 'sandbox';
     const cashfree = CashfreeFactory({ mode });
 
+    const verifyWithRetry = async (orderId: string): Promise<CashfreeVerifyResponse> => {
+      const maxAttempts = 4;
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const res = await this.verifyOrder(orderId);
+        if (res.status === 'SUCCESS' || res.verified) {
+          return res;
+        }
+        const upper = String(res.status || '').toUpperCase();
+        if (upper !== 'PENDING' && upper !== 'ACTIVE' && attempt >= 1) {
+          return res;
+        }
+        if (attempt < maxAttempts - 1) {
+          await new Promise((r) => setTimeout(r, 1500));
+        }
+      }
+      return this.verifyOrder(orderId);
+    };
+
     const result = await cashfree.checkout({
       paymentSessionId: session.payment_session_id,
       redirectTarget: '_modal',
@@ -222,26 +246,10 @@ export const cashfreeService = {
 
     if (result?.error) {
       console.warn('[Cashfree] Checkout closed or reported error:', result.error);
-      if (
-        result.error.code === 'user_aborted' ||
-        result.error.type === 'user_dropped_error' ||
-        (result.error.message && /aborted|closed|dropped/i.test(result.error.message))
-      ) {
-        onClose?.();
-      } else {
-        // Verify with server in case payment completed before modal reported error
-        const verified = await this.verifyOrder(session.order_id);
-        if (verified.status === 'SUCCESS' || verified.verified) {
-          onSuccess(verified);
-        } else {
-          onClose?.();
-        }
-      }
-      return;
     }
 
-    // Strictly verify payment status server-side
-    const verified = await this.verifyOrder(session.order_id);
+    // Strictly verify payment status server-side (with short retry for async gateway settlement)
+    const verified = await verifyWithRetry(session.order_id);
     if (verified.status === 'SUCCESS' || verified.verified) {
       onSuccess(verified);
     } else {

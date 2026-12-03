@@ -36,6 +36,7 @@ export const MemberIdCardPage: React.FC = () => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [savingPersonal, setSavingPersonal] = useState(false);
+  const [personalError, setPersonalError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [savingPassword, setSavingPassword] = useState(false);
 
@@ -124,22 +125,45 @@ export const MemberIdCardPage: React.FC = () => {
 
   const handleSavePersonal = async (e: React.FormEvent) => {
     e.preventDefault();
+    setPersonalError(null);
     const cleanPhone = formData.phone.replace(/\D/g, '').slice(-10);
     if (!cleanPhone || cleanPhone.length !== 10) {
-      showToast('Phone number must be exactly 10 digits.');
+      setPersonalError('Phone number must be exactly 10 digits.');
       return;
     }
     setSavingPersonal(true);
     try {
-      await updateProfile({
+      const dup = await authService.checkDuplicates({
+        email: formData.email.trim(),
+        mobile_number: cleanPhone,
+        exclude_user_id: user?.id,
+      });
+      if (dup?.email_taken || dup?.mobile_taken) {
+        setPersonalError(
+          dup.email_message ||
+            dup.mobile_message ||
+            'Email or mobile number is already registered to another user.'
+        );
+        return;
+      }
+
+      const ok = await updateProfile({
         full_name: formData.fullName.trim(),
         email: formData.email.trim(),
         phone: cleanPhone,
         dob: formData.dob || null,
         avatar: formData.avatar,
       });
+      if (!ok) {
+        setPersonalError('Failed to update personal information. Please try again.');
+        return;
+      }
       setIsEditPersonalOpen(false);
       showToast('Personal information updated successfully.');
+    } catch (err: unknown) {
+      setPersonalError(
+        err instanceof Error ? err.message : 'Failed to update personal information.'
+      );
     } finally {
       setSavingPersonal(false);
     }
@@ -467,6 +491,11 @@ export const MemberIdCardPage: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Full Name
                 </label>
+                {personalError && (
+                  <div className="mb-2 p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
+                    {personalError}
+                  </div>
+                )}
                 <input
                   type="text"
                   required

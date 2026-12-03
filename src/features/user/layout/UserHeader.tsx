@@ -165,10 +165,10 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
               <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-24px)] bg-white rounded-2xl shadow-xl border border-slate-200/90 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                 <div className="px-4 py-2.5 border-b border-slate-100">
                   <p className="text-xs font-extrabold text-[#06294D] truncate">
-                    {user?.full_name || 'HRSJM Member'}
+                    {user?.full_name || 'HRSJM User'}
                   </p>
                   <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                    {user?.email || 'member@hrsjm.org'}
+                    {user?.email || ''}
                   </p>
                   <span className="inline-block px-2 py-0.5 rounded text-[9.5px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 mt-1.5">
                     {user?.account_type || 'User'}

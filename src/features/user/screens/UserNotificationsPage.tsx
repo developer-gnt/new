@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -18,7 +18,6 @@ import {
   CheckCheck,
   ExternalLink,
   Sparkles,
-  Trash2,
 } from 'lucide-react';
 import { notificationsService } from '../../admin/notifications/services/notificationsService';
 import type { NotificationItem } from '../../admin/notifications/types/notifications.types';
@@ -31,62 +30,57 @@ export const UserNotificationsPage: React.FC = () => {
   const navigate = useNavigate();
   const { setUnreadNotificationsCount } = useUserAuth();
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [filter, setFilter] = useState<FilterType>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedNotification, setSelectedNotification] = useState<NotificationItem | null>(null);
 
-  useEffect(() => {
-    let isMounted = true;
-    const loadLiveNotifications = async () => {
-      try {
-        const liveItems = await notificationsService.fetchMyNotifications();
-        if (isMounted) {
-          const rawBroadcasts = notificationsService.getBroadcasts() || [];
-          const authorizedBroadcasts = filterBroadcastsForRole(rawBroadcasts, 'USER');
-          const mappedBroadcasts: NotificationItem[] = authorizedBroadcasts.map((b) => ({
-            recipient_id: `bc-${b.id}`,
-            is_read: false,
-            read_at: null,
-            created_at: b.created_at,
-            notification: {
-              id: b.id,
-              title: b.title,
-              body: b.body,
-              target_audience: b.target_audience,
-              sent_at: b.sent_at,
-              category: b.category,
-              priority: b.priority,
-              deepLinkUrl: b.category === 'EVENT' ? '/events' : b.category === 'DONATION' ? '/donations' : '/user/notifications',
-              actionLabel: b.category === 'EVENT' ? 'View Conclave Details' : b.category === 'DONATION' ? 'View Tax Summary' : 'View Update',
-            },
-          }));
+  const loadLiveNotifications = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const liveItems = await notificationsService.fetchMyNotifications();
+      const rawBroadcasts = notificationsService.getBroadcasts() || [];
+      const authorizedBroadcasts = filterBroadcastsForRole(rawBroadcasts, 'USER');
+      const mappedBroadcasts: NotificationItem[] = authorizedBroadcasts.map((b) => ({
+        recipient_id: `bc-${b.id}`,
+        is_read: false,
+        read_at: null,
+        created_at: b.created_at,
+        notification: {
+          id: b.id,
+          title: b.title,
+          body: b.body,
+          target_audience: b.target_audience,
+          sent_at: b.sent_at,
+          category: b.category,
+          priority: b.priority,
+          deepLinkUrl: b.category === 'EVENT' ? '/events' : b.category === 'DONATION' ? '/donations' : '/user/notifications',
+          actionLabel: b.category === 'EVENT' ? 'View Conclave Details' : b.category === 'DONATION' ? 'View Tax Summary' : 'View Update',
+        },
+      }));
 
-          // Deduplicate items
-          const combined = [...mappedBroadcasts, ...liveItems];
-          const seen = new Set();
-          const unique = combined.filter((item) => {
-            const key = item.notification.id || item.recipient_id;
-            if (seen.has(key)) return false;
-            seen.add(key);
-            return true;
-          });
+      const combined = [...mappedBroadcasts, ...liveItems];
+      const seen = new Set();
+      const unique = combined.filter((item) => {
+        const key = item.notification.id || item.recipient_id;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
 
-          setNotifications(unique);
-          setLoading(false);
-        }
-      } catch {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadLiveNotifications();
-    return () => {
-      isMounted = false;
-    };
+      setNotifications(unique);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load notifications.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadLiveNotifications();
+  }, [loadLiveNotifications]);
 
   useEffect(() => {
     const unread = notifications.filter((n) => !n.is_read).length;
@@ -94,32 +88,38 @@ export const UserNotificationsPage: React.FC = () => {
   }, [notifications, setUnreadNotificationsCount]);
 
   const handleMarkAllRead = async () => {
+    const prev = notifications;
     const updated = notifications.map((n) => ({
       ...n,
       is_read: true,
       read_at: new Date().toISOString(),
     }));
     setNotifications(updated);
-    await notificationsService.markAllReadApi();
-  };
-
-  const handleClearAll = async () => {
-    setNotifications([]);
-    setUnreadNotificationsCount(0);
-    await notificationsService.markAllReadApi();
+    setError(null);
+    try {
+      await notificationsService.markAllReadApi();
+    } catch (err: unknown) {
+      setNotifications(prev);
+      setError(err instanceof Error ? err.message : 'Failed to mark all notifications as read.');
+    }
   };
 
   const handleToggleItemRead = async (e: React.MouseEvent, item: NotificationItem) => {
     e.stopPropagation();
-    const willBeRead = !item.is_read;
+    if (item.is_read) return;
+    const prev = notifications;
     const updated = notifications.map((n) =>
       (n.notification.id === item.notification.id || n.recipient_id === item.recipient_id)
-        ? { ...n, is_read: willBeRead, read_at: willBeRead ? new Date().toISOString() : null }
+        ? { ...n, is_read: true, read_at: new Date().toISOString() }
         : n
     );
     setNotifications(updated);
-    if (willBeRead) {
+    setError(null);
+    try {
       await notificationsService.markReadApi(item.recipient_id);
+    } catch (err: unknown) {
+      setNotifications(prev);
+      setError(err instanceof Error ? err.message : 'Failed to mark notification as read.');
     }
   };
 
@@ -324,21 +324,22 @@ export const UserNotificationsPage: React.FC = () => {
                 <span>All caught up!</span>
               </div>
             )}
-
-            {notifications.length > 0 && (
-              <button
-                type="button"
-                onClick={handleClearAll}
-                className="px-3.5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 text-xs font-bold transition-all duration-150 shadow-xs flex items-center justify-center gap-1.5 cursor-pointer w-full sm:w-auto"
-                title="Delete all notifications in 1 click"
-              >
-                <Trash2 size={14} />
-                <span>Clear All</span>
-              </button>
-            )}
           </div>
         </div>
       </div>
+
+      {error && (
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center justify-between gap-3">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => void loadLiveNotifications()}
+            className="px-3 py-1 rounded-lg bg-red-600 text-white font-bold hover:bg-red-700 cursor-pointer shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Control Toolbar: Filter Tabs & Search Bar */}
       <div className="bg-white rounded-2xl border border-[#DCE4EC] p-3 sm:p-4 shadow-xs space-y-3">

@@ -43,14 +43,18 @@ export const UserDonationsPage: React.FC<UserDonationsPageProps> = ({ isMember =
   const [paymentModalVisible, setPaymentModalVisible] = useState(false);
   const [paymentPayload, setPaymentPayload] = useState<PaymentPayload | null>(null);
   const [completedDonation, setCompletedDonation] = useState<Donation | null>(null);
+  const [causesError, setCausesError] = useState<string | null>(null);
+  const [receiptError, setReceiptError] = useState<string | null>(null);
 
   // History Tab state
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [pastDonations, setPastDonations] = useState<Donation[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadCauses = React.useCallback(() => {
     setLoadingCauses(true);
+    setCausesError(null);
     assistanceService
       .listApproved({ limit: 100 })
       .then((approved) => {
@@ -73,13 +77,18 @@ export const UserDonationsPage: React.FC<UserDonationsPageProps> = ({ isMember =
         });
         setCauses(liveCauses);
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         setCauses([]);
+        setCausesError(err instanceof Error ? err.message : 'Unable to load relief causes.');
       })
       .finally(() => {
         setLoadingCauses(false);
       });
   }, []);
+
+  useEffect(() => {
+    loadCauses();
+  }, [loadCauses]);
 
   const effectiveAmount =
     selectedAmount === 'custom' ? Number(customAmount) || 0 : selectedAmount;
@@ -93,9 +102,9 @@ export const UserDonationsPage: React.FC<UserDonationsPageProps> = ({ isMember =
       amount: finalAmount,
       title: `Contribution: ${targetCause}`,
       subtitle: 'HRSJM Humanitarian Support & Relief',
-      donorName: user?.full_name || 'Generous Supporter',
-      donorEmail: user?.email || 'donor@hrsjm.org',
-      donorMobile: user?.mobile_number || '9876543210',
+      donorName: user?.full_name || '',
+      donorEmail: user?.email || '',
+      donorMobile: user?.mobile_number || '',
     };
 
     setPaymentPayload(payload);
@@ -103,12 +112,11 @@ export const UserDonationsPage: React.FC<UserDonationsPageProps> = ({ isMember =
   };
 
   const handlePaymentSuccess = (receipt: PaymentReceiptDetails) => {
-    setPaymentModalVisible(false);
     const donationRecord: Donation = {
-      id: receipt.transactionId || `DON-${Date.now()}`,
-      donor_name: user?.full_name || 'Generous Supporter',
-      donor_mobile: user?.mobile_number || '9876543210',
-      donor_email: user?.email || 'donor@hrsjm.org',
+      id: (receipt as any).donationId || receipt.transactionId || `DON-${Date.now()}`,
+      donor_name: user?.full_name || '',
+      donor_mobile: user?.mobile_number || '',
+      donor_email: user?.email || '',
       amount: effectiveAmount > 0 ? effectiveAmount : 500,
       status: 'COMPLETED',
       cause: selectedCause,
@@ -124,11 +132,15 @@ export const UserDonationsPage: React.FC<UserDonationsPageProps> = ({ isMember =
   const handleLoadHistory = async () => {
     setShowHistoryModal(true);
     setLoadingHistory(true);
+    setHistoryError(null);
     try {
       const list = await donationsService.getMyDonations();
       setPastDonations(list || []);
-    } catch {
+    } catch (err: unknown) {
       setPastDonations([]);
+      setHistoryError(
+        err instanceof Error ? err.message : 'Unable to load donation history. Please try again.'
+      );
     } finally {
       setLoadingHistory(false);
     }
@@ -357,6 +369,17 @@ export const UserDonationsPage: React.FC<UserDonationsPageProps> = ({ isMember =
           <div className="bg-white rounded-2xl p-6 border border-slate-200 text-center text-xs font-semibold text-slate-500">
             Loading verified aid causes...
           </div>
+        ) : causesError ? (
+          <div className="bg-red-50 rounded-2xl p-5 border border-red-200 text-center space-y-2">
+            <p className="text-xs font-semibold text-red-700">{causesError}</p>
+            <button
+              type="button"
+              onClick={loadCauses}
+              className="px-3.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
         ) : causes.length === 0 ? (
           <div className="bg-white rounded-2xl p-6 border border-slate-200 text-center text-xs text-slate-500">
             No active relief causes available right now.
@@ -508,8 +531,24 @@ export const UserDonationsPage: React.FC<UserDonationsPageProps> = ({ isMember =
             </div>
 
             <div className="p-5 overflow-y-auto space-y-3">
+              {receiptError && (
+                <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                  {receiptError}
+                </div>
+              )}
               {loadingHistory ? (
                 <div className="text-center py-8 text-xs text-slate-400">Loading donation history...</div>
+              ) : historyError ? (
+                <div className="text-center py-8 space-y-2">
+                  <p className="text-xs font-semibold text-red-600">{historyError}</p>
+                  <button
+                    type="button"
+                    onClick={() => void handleLoadHistory()}
+                    className="px-3 py-1.5 rounded-lg bg-[#06294D] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Retry
+                  </button>
+                </div>
               ) : pastDonations.length === 0 ? (
                 <div className="text-center py-8 text-xs text-slate-500">
                   No donation records found for your account yet.
@@ -526,7 +565,10 @@ export const UserDonationsPage: React.FC<UserDonationsPageProps> = ({ isMember =
                       </p>
                       <p className="text-slate-500 text-[11px] mt-0.5">{d.cause || 'General Donation'}</p>
                       <p className="text-slate-400 text-[10px] font-mono mt-0.5">
-                        {d.transaction_id || d.id} • {new Date(d.created_at).toLocaleDateString('en-GB')}
+                        {d.transaction_id || d.id} •{' '}
+                        {d.created_at && !isNaN(new Date(d.created_at).getTime())
+                          ? new Date(d.created_at).toLocaleDateString('en-GB')
+                          : 'Recent'}
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -536,13 +578,16 @@ export const UserDonationsPage: React.FC<UserDonationsPageProps> = ({ isMember =
                       <button
                         type="button"
                         onClick={() => {
+                          setReceiptError(null);
                           donationsService
                             .getReceiptByDonationId(d.id)
                             .then((receipt) => {
                               donationsService.printDonationReceipt(receipt);
                             })
-                            .catch(() => {
-                              window.open(`/donations/${d.id}/receipt`, '_blank');
+                            .catch((err: unknown) => {
+                              setReceiptError(
+                                err instanceof Error ? err.message : 'Unable to fetch receipt.'
+                              );
                             });
                         }}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-[11px] transition cursor-pointer"
@@ -554,13 +599,16 @@ export const UserDonationsPage: React.FC<UserDonationsPageProps> = ({ isMember =
                       <button
                         type="button"
                         onClick={() => {
+                          setReceiptError(null);
                           donationsService
                             .getReceiptByDonationId(d.id)
                             .then((receipt) => {
                               donationsService.downloadDonationReceipt(receipt);
                             })
-                            .catch(() => {
-                              window.open(`/donations/${d.id}/receipt`, '_blank');
+                            .catch((err: unknown) => {
+                              setReceiptError(
+                                err instanceof Error ? err.message : 'Unable to download receipt.'
+                              );
                             });
                         }}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#011F39] hover:bg-[#022c50] text-[#FAD465] font-semibold text-[11px] transition cursor-pointer"

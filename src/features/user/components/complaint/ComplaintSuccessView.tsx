@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
   Copy,
@@ -12,6 +13,7 @@ import {
 
 export interface ComplaintSuccessViewProps {
   ticketId: string;
+  attachmentWarning?: string | null;
   onViewTickets: () => void;
   onReset: () => void;
 }
@@ -20,27 +22,31 @@ const PRESET_DONATIONS = [250, 350, 500];
 
 export const ComplaintSuccessView: React.FC<ComplaintSuccessViewProps> = ({
   ticketId,
+  attachmentWarning,
   onViewTickets,
   onReset,
 }) => {
+  const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const [selectedDonation, setSelectedDonation] = useState<number>(250);
   const [isCustom, setIsCustom] = useState(false);
   const [customAmount, setCustomAmount] = useState('');
-  const [donated, setDonated] = useState(false);
 
   const effectiveAmount = isCustom ? parseInt(customAmount.trim(), 10) || 0 : selectedDonation;
 
   const handleCopy = () => {
-    navigator.clipboard?.writeText(ticketId);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      navigator.clipboard?.writeText(ticketId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
   };
 
   const handleDonate = () => {
     if (effectiveAmount <= 0) return;
-    setDonated(true);
-    alert(`Thank you for supporting HRSJM with a contribution of ₹${effectiveAmount}! Your receipt reference will be emailed.`);
+    navigate(`/donations?amount=${effectiveAmount}`);
   };
 
   return (
@@ -59,6 +65,12 @@ export const ComplaintSuccessView: React.FC<ComplaintSuccessViewProps> = ({
             Thank you for reaching out to HRSJM. Your complaint has been received and recorded in our support ticket system.
           </p>
         </div>
+
+        {attachmentWarning && (
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+            {attachmentWarning}
+          </div>
+        )}
 
         {/* Reference ID Box */}
         <div className="inline-flex items-center gap-2 p-2.5 px-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
@@ -190,11 +202,12 @@ export const ComplaintSuccessView: React.FC<ComplaintSuccessViewProps> = ({
 
         <button
           type="button"
+          disabled={effectiveAmount <= 0}
           onClick={handleDonate}
-          className="w-full py-3 px-4 rounded-xl bg-[#E9B82E] hover:bg-[#d8a825] text-[#06294D] font-extrabold text-xs shadow-md transition-all active:scale-98 cursor-pointer flex items-center justify-center gap-2"
+          className="w-full py-3 px-4 rounded-xl bg-[#E9B82E] hover:bg-[#d8a825] text-[#06294D] font-extrabold text-xs shadow-md transition-all active:scale-98 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Heart size={14} fill="currentColor" />
-          <span>{donated ? 'Contribute Again' : `Donate ₹${effectiveAmount || 0} to HRSJM`}</span>
+          <span>{`Donate ₹${effectiveAmount || 0} to HRSJM`}</span>
         </button>
 
         <p className="text-center text-[10.5px] text-slate-400">

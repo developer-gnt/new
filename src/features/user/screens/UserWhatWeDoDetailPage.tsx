@@ -78,7 +78,7 @@ export const UserWhatWeDoDetailPage: React.FC = () => {
           <span>Back to What We Do</span>
         </button>
 
-        <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
+        <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500 font-medium">
           <Link to="/what-we-do" className="hover:text-[#06294D] transition-colors">
             What HRSJM Does
           </Link>

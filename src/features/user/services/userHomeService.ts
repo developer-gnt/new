@@ -36,7 +36,6 @@ export const userHomeService = {
           };
         });
       }
-      return [];
     } catch {
       // Fallback to direct API fetch
     }
@@ -106,7 +105,6 @@ export const userHomeService = {
           article: item,
         }));
       }
-      return [];
     } catch {
       // Fallback to direct API fetch
     }
@@ -171,7 +169,6 @@ export const userHomeService = {
           article: item,
         }));
       }
-      return [];
     } catch {
       // Fallback to direct API fetch
     }
@@ -222,31 +219,10 @@ export const userHomeService = {
   },
 
   fetchHeroSlides: async (): Promise<HeroSlide[]> => {
-    try {
-      const response = await apiClient.get<any>('/content/hero-banners');
-      const slides = response?.data || response;
-      if (Array.isArray(slides) && slides.length > 0) {
-        return slides;
-      }
-    } catch {
-      // Graceful fallback
-    }
     return DEFAULT_HERO_SLIDES;
   },
 
   fetchAboutVideo: async (): Promise<AboutVideoData> => {
-    try {
-      const response = await apiClient.get<any>('/content/about-video');
-      const data = response?.data || response;
-      if (data && data.videoUrl) {
-        return {
-          ...DEFAULT_ABOUT_VIDEO,
-          ...data,
-        };
-      }
-    } catch {
-      // Graceful fallback
-    }
     return DEFAULT_ABOUT_VIDEO;
   },
 

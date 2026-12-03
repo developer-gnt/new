@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   X,
   Shield,
@@ -60,17 +60,31 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [activeEnvironment, setActiveEnvironment] = useState<'SANDBOX' | 'PRODUCTION' | undefined>(undefined);
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
-  const [selectedMethod, setSelectedMethod] = useState<'upi' | 'card' | 'nb'>('upi');
+  const hasNotifiedSuccessRef = useRef<boolean>(false);
+
+  const notifySuccessOnce = useCallback(
+    (receiptDetails: PaymentReceiptDetails) => {
+      setVerifiedReceipt(receiptDetails);
+      setStage('success');
+      if (!hasNotifiedSuccessRef.current) {
+        hasNotifiedSuccessRef.current = true;
+        onSuccess?.(receiptDetails);
+      }
+    },
+    [onSuccess]
+  );
 
   const effectiveAmount = customAmount ? parseFloat(customAmount) || 0 : amount;
   const isDonation = payload.purpose === 'donation';
   const effectiveUserId = payload.userId || user?.id;
 
-  const handleManualVerification = async () => {
+  const handleManualVerification = useCallback(async (silent = false) => {
     if (!activeOrderId) return;
     const cleanDigits = donorMobile.replace(/\D/g, '').slice(-10);
-    setIsVerifying(true);
-    setErrorMessage(null);
+    if (!silent) {
+      setIsVerifying(true);
+      setErrorMessage(null);
+    }
     try {
       const verifyRes = await cashfreeService.verifyOrder(activeOrderId);
       if (verifyRes.status === 'SUCCESS' || verifyRes.verified) {
@@ -94,18 +108,31 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
           status: 'SUCCESS',
         };
 
-        setVerifiedReceipt(receiptDetails);
-        setStage('success');
-        onSuccess?.(receiptDetails);
-      } else {
+        notifySuccessOnce(receiptDetails);
+      } else if (verifyRes.status === 'FAILED') {
+        setErrorMessage(verifyRes.message || 'Payment failed or was cancelled.');
+        setStage('error');
+      } else if (!silent) {
         setErrorMessage(verifyRes.message || 'Payment is awaiting bank authorization. Please complete the transaction in Cashfree and verify again.');
       }
     } catch (err: any) {
-      setErrorMessage(err?.message || 'Unable to check verification status right now.');
+      if (!silent) {
+        setErrorMessage(err?.message || 'Unable to check verification status right now.');
+      }
     } finally {
-      setIsVerifying(false);
+      if (!silent) {
+        setIsVerifying(false);
+      }
     }
-  };
+  }, [activeOrderId, donorMobile, effectiveAmount, payload.purpose, payload.title, payload.applicationId, donorName, donorEmail, panNumber, effectiveUserId, isDonation, notifySuccessOnce]);
+
+  useEffect(() => {
+    if (stage !== 'processing' || !activeOrderId) return;
+    const timer = setInterval(() => {
+      void handleManualVerification(true);
+    }, 2500);
+    return () => clearInterval(timer);
+  }, [stage, activeOrderId, handleManualVerification]);
 
   const handleLaunchPayment = async () => {
     if (effectiveAmount < 10) {
@@ -178,13 +205,11 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
             status: 'SUCCESS',
           };
 
-          setVerifiedReceipt(receiptDetails);
-          setStage('success');
-          onSuccess?.(receiptDetails);
+          notifySuccessOnce(receiptDetails);
         },
         () => {
-          // User closed checkout without completing
-          setStage('details');
+          // Checkout closed before server verification returned SUCCESS: keep processing stage so user can verify or go back
+          setStage('processing');
         }
       );
     } catch (err: any) {
@@ -360,80 +385,6 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
                 </div>
               </div>
 
-              {/* Connected Payment Gateways (Interactive Selector) */}
-              <div className="p-3.5 rounded-2xl bg-[#FAF7F0] border border-[#DCE4EC] space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#06294D] uppercase tracking-wider block">
-                    Select Payment Method
-                  </span>
-                  <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                    Instant Gateway
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 text-center text-[11px] font-semibold">
-                  {/* UPI / QR Option */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedMethod('upi')}
-                    className={`relative p-2.5 rounded-xl border transition-all cursor-pointer flex flex-col items-center justify-center gap-1 select-none text-left ${
-                      selectedMethod === 'upi'
-                        ? 'bg-[#06294D] text-white border-[#06294D] shadow-md ring-2 ring-[#FAD465]'
-                        : 'bg-white border-slate-200 text-[#0B2F52] hover:border-slate-300 hover:bg-slate-50'
-                    }`}
-                  >
-                    {selectedMethod === 'upi' && (
-                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FAD465]" />
-                    )}
-                    <span className="text-lg">⚡</span>
-                    <span className="font-bold text-[11px] leading-tight">UPI / QR</span>
-                    <span className={`text-[9.5px] leading-tight ${selectedMethod === 'upi' ? 'text-slate-300' : 'text-slate-500'}`}>
-                      GPay, PhonePe
-                    </span>
-                  </button>
-
-                  {/* Cards Option */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedMethod('card')}
-                    className={`relative p-2.5 rounded-xl border transition-all cursor-pointer flex flex-col items-center justify-center gap-1 select-none text-left ${
-                      selectedMethod === 'card'
-                        ? 'bg-[#06294D] text-white border-[#06294D] shadow-md ring-2 ring-[#FAD465]'
-                        : 'bg-white border-slate-200 text-[#0B2F52] hover:border-slate-300 hover:bg-slate-50'
-                    }`}
-                  >
-                    {selectedMethod === 'card' && (
-                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FAD465]" />
-                    )}
-                    <span className="text-lg">💳</span>
-                    <span className="font-bold text-[11px] leading-tight">Cards</span>
-                    <span className={`text-[9.5px] leading-tight ${selectedMethod === 'card' ? 'text-slate-300' : 'text-slate-500'}`}>
-                      Visa, RuPay, MC
-                    </span>
-                  </button>
-
-                  {/* Net Banking Option */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedMethod('nb')}
-                    className={`relative p-2.5 rounded-xl border transition-all cursor-pointer flex flex-col items-center justify-center gap-1 select-none text-left ${
-                      selectedMethod === 'nb'
-                        ? 'bg-[#06294D] text-white border-[#06294D] shadow-md ring-2 ring-[#FAD465]'
-                        : 'bg-white border-slate-200 text-[#0B2F52] hover:border-slate-300 hover:bg-slate-50'
-                    }`}
-                  >
-                    {selectedMethod === 'nb' && (
-                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FAD465]" />
-                    )}
-                    <span className="text-lg">🏛️</span>
-                    <span className="font-bold text-[11px] leading-tight">Net Banking</span>
-                    <span className={`text-[9.5px] leading-tight ${selectedMethod === 'nb' ? 'text-slate-300' : 'text-slate-500'}`}>
-                      SBI, HDFC &amp; 50+
-                    </span>
-                  </button>
-                </div>
-              </div>
-
               {/* Attribution Callout */}
               <div className="p-3.5 rounded-2xl bg-[#EDF2F7] border border-[#DBE5EE] text-xs text-[#34516D] flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -460,8 +411,7 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
               >
                 <Lock size={15} />
                 <span>
-                  Proceed to Pay ₹{effectiveAmount.toLocaleString('en-IN')} via{' '}
-                  {selectedMethod === 'upi' ? 'UPI / QR' : selectedMethod === 'card' ? 'Debit/Credit Card' : 'Net Banking'}
+                  Proceed to Pay ₹{effectiveAmount.toLocaleString('en-IN')}
                 </span>
               </button>
             </div>
@@ -476,7 +426,7 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
                   Cashfree Payment Gateway Active
                 </h3>
                 <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                  Payment session initialized for ₹{effectiveAmount.toLocaleString('en-IN')}. Complete your payment via UPI, Card, or Net Banking in the Cashfree checkout window.
+                  Payment session initialized for ₹{effectiveAmount.toLocaleString('en-IN')}. Complete your payment in the Cashfree window. If the gateway window times out after submitting, simply close it — verification runs automatically.
                 </p>
               </div>
 
@@ -496,7 +446,7 @@ const PaymentModalContent: React.FC<PaymentModalContentProps> = ({
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2 max-w-sm mx-auto">
                 <button
                   type="button"
-                  onClick={handleManualVerification}
+                  onClick={() => void handleManualVerification(false)}
                   disabled={isVerifying}
                   className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#06294D] hover:bg-[#011F39] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
                 >

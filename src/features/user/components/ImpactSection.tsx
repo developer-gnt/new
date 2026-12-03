@@ -76,7 +76,7 @@ export const ImpactSection: React.FC<ImpactSectionProps> = ({
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 flex items-center justify-center mb-1.5 sm:mb-2.5 shrink-0">
               {metric.icon}
             </div>
-            <div className="text-sm sm:text-2xl font-extrabold text-white tracking-tight tabular-nums truncate w-full">
+            <div className="text-sm sm:text-2xl font-extrabold text-white tracking-tight tabular-nums w-full">
               {indianNumberFormatter.format(metric.val)}+
             </div>
             <div className="text-[10px] sm:text-xs text-slate-300 font-medium mt-0.5 sm:mt-1 leading-tight line-clamp-2">

@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { apiClient, ENDPOINTS } from '@/api';
 import {
   Scale,
   ShieldCheck,
@@ -178,7 +179,7 @@ export const RIGHTS_GUIDES: RightGuideItem[] = [
     description: 'Inalienable rights to life, dignity, equality and protection against cruel punishment.',
     icon: 'globe',
     category: 'LABOUR_WELFARE',
-    categoryLabel: 'Universal Protection',
+    categoryLabel: 'Labour & Welfare',
     legalReference: 'UDHR 1948 • NHRC Guidelines',
     highlights: ['Life with Dignity', 'Freedom from Torture', 'Universal Equality'],
     accentColor: '#C9971A',
@@ -225,10 +226,41 @@ export const UserRightsPage: React.FC<UserRightsPageProps> = ({
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<RightsCategoryKey>('ALL');
+  const [liveRights, setLiveRights] = useState<typeof RIGHTS_GUIDES>(RIGHTS_GUIDES);
+
+  useEffect(() => {
+    let mounted = true;
+    apiClient
+      .get<any>(ENDPOINTS.rights.list)
+      .then((res) => {
+        const list = res?.items || res?.rights || res?.data || res;
+        if (mounted && Array.isArray(list) && list.length > 0) {
+          const mapped = list.map((item: any, idx: number) => ({
+            id: item.id || item.slug || `right-${idx}`,
+            title: item.title || 'Citizen Right',
+            description: item.description || item.summary || '',
+            icon: item.icon || 'scale',
+            category: (item.category || 'CONSTITUTIONAL') as RightsCategoryKey,
+            categoryLabel: item.categoryLabel || item.category_label || 'Constitutional',
+            legalReference: item.legalReference || item.legal_reference || 'Constitution of India',
+            highlights: Array.isArray(item.highlights) ? item.highlights : [],
+            accentColor: item.accentColor || '#06294D',
+            badgeBg: item.badgeBg || '#DBE5EE',
+            iconBg: item.iconBg || '#F0F4F8',
+          }));
+          const mergedIds = new Set(mapped.map((m) => m.id));
+          setLiveRights([...mapped, ...RIGHTS_GUIDES.filter((r) => !mergedIds.has(r.id))]);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const filteredRights = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return RIGHTS_GUIDES.filter((item) => {
+    return liveRights.filter((item) => {
       const matchesCategory =
         selectedCategory === 'ALL' || item.category === selectedCategory;
       if (!matchesCategory) return false;
@@ -243,7 +275,7 @@ export const UserRightsPage: React.FC<UserRightsPageProps> = ({
 
       return titleMatch || descMatch || refMatch || highlightsMatch;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [searchQuery, selectedCategory, liveRights]);
 
   const renderIcon = (name: string, color: string, size = 20) => {
     switch (name) {
@@ -386,6 +418,7 @@ export const UserRightsPage: React.FC<UserRightsPageProps> = ({
         {searchQuery.trim().length > 0 && (
           <button
             type="button"
+            aria-label="Clear search"
             onClick={() => setSearchQuery('')}
             className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
           >

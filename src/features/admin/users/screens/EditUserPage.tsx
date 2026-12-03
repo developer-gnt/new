@@ -2,6 +2,7 @@ import React, { useState, useSyncExternalStore } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { usersStore } from '../store/usersStore';
 import type { UserType, UserStatus, UserGender } from '../types/user.types';
+import { authService } from '@/features/auth/services/authService';
 import {
   ChevronLeft,
   User as UserIcon,
@@ -135,6 +136,20 @@ export const EditUserPage: React.FC = () => {
     setSuccessMessage(null);
 
     try {
+      const cleanPhone = phone.replace(/\D/g, '').slice(-10);
+      const dup = await authService.checkDuplicates({
+        email: email.trim().toLowerCase(),
+        mobile_number: cleanPhone,
+        exclude_user_id: user.id,
+      });
+      if (dup?.email_taken || dup?.mobile_taken) {
+        setErrors({
+          ...(dup.email_taken ? { email: dup.email_message || 'Email already registered.' } : {}),
+          ...(dup.mobile_taken ? { phone: dup.mobile_message || 'Mobile number already registered.' } : {}),
+        });
+        return;
+      }
+
       const res = await usersStore.updateUser(user.id, {
         name: name.trim(),
         email: email.trim().toLowerCase(),

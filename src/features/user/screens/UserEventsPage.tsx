@@ -21,7 +21,7 @@ const EVENT_CATEGORIES = [
   'Upcoming',
   'Workshop',
   'Awareness',
-  'Comunity',
+  'Community',
   'Seminar',
   'Awareness Camp',
   'Relief Activity',
@@ -86,26 +86,37 @@ export const UserEventsPage: React.FC = () => {
   }, [snapshot.events]);
 
   const [loading, setLoading] = useState(false);
+  const [eventsError, setEventsError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedEvent, setSelectedEvent] = useState<EventListItem | null>(null);
   const [contributeEvent, setContributeEvent] = useState<EventListItem | null>(null);
-  const [registeredEvents, setRegisteredEvents] = useState<Set<string>>(new Set());
+  const [registeredEvents, setRegisteredEvents] = useState<Set<string>>(() => {
+    try {
+      const saved = localStorage.getItem('hrsjm_registered_events');
+      return saved ? new Set(JSON.parse(saved)) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    let isMounted = true;
+  const loadEvents = React.useCallback(() => {
     setLoading(true);
+    setEventsError(null);
     eventsStore
       .fetchEvents()
-      .catch(() => {})
+      .catch((err: unknown) => {
+        setEventsError(err instanceof Error ? err.message : 'Unable to load events.');
+      })
       .finally(() => {
-        if (isMounted) setLoading(false);
+        setLoading(false);
       });
-    return () => {
-      isMounted = false;
-    };
   }, []);
+
+  useEffect(() => {
+    loadEvents();
+  }, [loadEvents]);
 
   const filteredEvents = useMemo(() => {
     return events.filter(e => {
@@ -120,15 +131,24 @@ export const UserEventsPage: React.FC = () => {
   }, [events, selectedCategory, search]);
 
   const handleRegister = (eventId: string) => {
-    setRegisteredEvents(prev => new Set([...prev, eventId]));
-    setSuccessMessage('Registration confirmed! You will receive confirmation via SMS/Notification.');
+    setRegisteredEvents(prev => {
+      const next = new Set([...prev, eventId]);
+      try {
+        localStorage.setItem('hrsjm_registered_events', JSON.stringify(Array.from(next)));
+      } catch {
+        // ignore storage error
+      }
+      return next;
+    });
+    setSuccessMessage('Interest saved! Event details are bookmarked in your portal.');
     setTimeout(() => setSuccessMessage(null), 4000);
   };
 
   const parseEventDate = (isoString?: string) => {
     try {
-      if (!isoString) return { day: '25', month: 'OCT', year: '2026', time: '10:00 AM' };
+      if (!isoString) return { day: '--', month: 'TBD', year: '', time: 'Time TBD' };
       const d = new Date(isoString);
+      if (isNaN(d.getTime())) return { day: '--', month: 'TBD', year: '', time: 'Time TBD' };
       return {
         day: String(d.getDate()).padStart(2, '0'),
         month: d.toLocaleString('en-US', { month: 'short' }).toUpperCase(),
@@ -136,7 +156,7 @@ export const UserEventsPage: React.FC = () => {
         time: d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
       };
     } catch {
-      return { day: '25', month: 'OCT', year: '2026', time: '10:00 AM' };
+      return { day: '--', month: 'TBD', year: '', time: 'Time TBD' };
     }
   };
 
@@ -163,19 +183,33 @@ export const UserEventsPage: React.FC = () => {
             placeholder="Search events or locations..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-xs focus:outline-hidden focus:ring-2 focus:ring-[#FAD465]"
+            className="w-full pl-9 pr-9 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-xs focus:outline-hidden focus:ring-2 focus:ring-[#FAD465]"
           />
           {search && (
             <button
               type="button"
+              aria-label="Clear search"
               onClick={() => setSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
             >
               <X size={14} />
             </button>
           )}
         </div>
       </div>
+
+      {eventsError && (
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center justify-between gap-3">
+          <span>{eventsError}</span>
+          <button
+            type="button"
+            onClick={loadEvents}
+            className="px-3 py-1 rounded-lg bg-red-600 text-white font-bold hover:bg-red-700 cursor-pointer shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {successMessage && (
         <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold flex items-center gap-2">
@@ -268,7 +302,7 @@ export const UserEventsPage: React.FC = () => {
                   <div className="space-y-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
                     <div className="flex items-center gap-1.5">
                       <MapPin size={13} className="text-slate-400 shrink-0" />
-                      <span className="truncate">{event.location || 'Mumbai, Maharashtra'}</span>
+                      <span className="truncate">{event.location || 'Location TBD'}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Clock size={13} className="text-slate-400 shrink-0" />

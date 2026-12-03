@@ -464,7 +464,7 @@ export const UserAboutPage: React.FC = () => {
                   <Icon size={20} strokeWidth={1.8} className="hidden sm:block" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-xs sm:text-sm font-bold text-[#06294D] mb-0.5 sm:mb-1 truncate">
+                  <h4 className="text-xs sm:text-sm font-bold text-[#06294D] mb-0.5 sm:mb-1 leading-snug">
                     {step.title}
                   </h4>
                   <p className="text-[11px] sm:text-xs text-slate-500 leading-snug line-clamp-3 sm:line-clamp-none">
@@ -496,7 +496,7 @@ export const UserAboutPage: React.FC = () => {
                   <Icon size={16} strokeWidth={2} className="sm:hidden" />
                   <Icon size={20} strokeWidth={2} className="hidden sm:block" />
                 </div>
-                <h3 className="text-xs sm:text-sm font-bold text-[#06294D] mb-1 truncate">{val.title}</h3>
+                <h3 className="text-xs sm:text-sm font-bold text-[#06294D] mb-1 leading-snug">{val.title}</h3>
                 <p className="text-[11px] sm:text-xs text-slate-500 leading-relaxed line-clamp-3 sm:line-clamp-none">{val.desc}</p>
               </div>
             );
@@ -553,16 +553,26 @@ export const UserAboutPage: React.FC = () => {
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
+          {!location.pathname.startsWith('/member') && (
+            <button
+              type="button"
+              onClick={() => navigate('/user/membership')}
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-[#011F39] bg-[#E9B82E] hover:bg-[#d8a825] transition-all shadow-md active:scale-95 cursor-pointer"
+            >
+              Become a Member
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => navigate('/user/membership')}
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-[#011F39] bg-[#E9B82E] hover:bg-[#d8a825] transition-all shadow-md active:scale-95 cursor-pointer"
-          >
-            Become a Member
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/contact')}
+            onClick={() =>
+              navigate(
+                location.pathname.startsWith('/member')
+                  ? '/member/support'
+                  : location.pathname.startsWith('/seeker')
+                  ? '/seeker/support'
+                  : '/contact'
+              )
+            }
             className="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition-all cursor-pointer"
           >
             Contact Cell
@@ -578,7 +588,13 @@ export const UserAboutPage: React.FC = () => {
         onOpenAbout={() => setVideoModalOpen(false)}
         onOpenDonate={() => {
           setVideoModalOpen(false);
-          navigate('/donations');
+          navigate(
+            location.pathname.startsWith('/member')
+              ? '/member/donate'
+              : location.pathname.startsWith('/seeker')
+              ? '/seeker/causes'
+              : '/donations'
+          );
         }}
       />
     </div>

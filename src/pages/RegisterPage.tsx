@@ -107,7 +107,7 @@ export const RegisterPage: React.FC = () => {
         });
       }
     } catch {
-      // Ignore background check failure
+      setVerifiedPhone(null);
     } finally {
       setCheckingPhone(false);
     }
@@ -140,7 +140,7 @@ export const RegisterPage: React.FC = () => {
         });
       }
     } catch {
-      // Ignore background check failure
+      setVerifiedEmail(null);
     } finally {
       setCheckingEmail(false);
     }
@@ -192,6 +192,8 @@ export const RegisterPage: React.FC = () => {
       errors.phone = 'Mobile number must be exactly 10 digits';
     } else if (!/^[6-9]\d{9}$/.test(digitsOnly)) {
       errors.phone = 'Mobile number must start with 6, 7, 8, or 9';
+    } else if (fieldErrors.phone && fieldErrors.phone.toLowerCase().includes('already registered')) {
+      errors.phone = fieldErrors.phone;
     }
 
     // 3. Email Address
@@ -200,6 +202,8 @@ export const RegisterPage: React.FC = () => {
       errors.email = 'Email address is required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailTrimmed)) {
       errors.email = 'Please enter a valid email address';
+    } else if (fieldErrors.email && fieldErrors.email.toLowerCase().includes('already registered')) {
+      errors.email = fieldErrors.email;
     }
 
     // 4. Date of Birth & 18+ Age Eligibility

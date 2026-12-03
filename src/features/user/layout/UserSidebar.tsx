@@ -35,7 +35,8 @@ export const UserSidebar: React.FC<UserSidebarProps> = ({
 
       {/* Sidebar Container: Fully Fixed on Viewport */}
       <aside
-        className={`fixed top-0 left-0 h-screen h-[100dvh] bg-[#06294D] text-white flex flex-col border-r border-[#123F68] select-none transition-all duration-300 ease-in-out shrink-0 ${mobileOpen
+        className={`fixed top-0 left-0 h-screen h-[100dvh] bg-[#06294D] text-white flex flex-col border-r border-[#123F68] select-none transition-all duration-300 ease-in-out shrink-0 ${
+          mobileOpen
             ? 'sidebar-mobile-open z-50 translate-x-0 w-[270px]'
             : '-translate-x-full min-[1025px]:translate-x-0 z-30'
           } ${collapsed && !mobileOpen ? 'min-[1025px]:w-[74px]' : 'min-[1025px]:w-[268px]'}`}
@@ -131,6 +132,10 @@ export const UserSidebar: React.FC<UserSidebarProps> = ({
                             <span className="text-[12.5px] whitespace-nowrap flex-1">
                               {item.title}
                             </span>
+                          )}
+
+                          {collapsed && !mobileOpen && effectiveBadge && (
+                            <span className="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-red-500" />
                           )}
 
                           {(!collapsed || mobileOpen) && effectiveBadge && (

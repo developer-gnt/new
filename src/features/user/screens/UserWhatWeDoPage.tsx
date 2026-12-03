@@ -372,7 +372,7 @@ export const UserWhatWeDoPage: React.FC = () => {
                 </div>
 
                 {/* Card Action Link */}
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => navigate(`/what-we-do/${item.id}`)}
@@ -382,13 +382,22 @@ export const UserWhatWeDoPage: React.FC = () => {
                     <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => navigate('/events')}
-                    className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-700 transition-colors cursor-pointer"
-                  >
-                    View Drives
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setActiveModalItem(item)}
+                      className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-[11px] font-bold text-[#06294D] transition-colors cursor-pointer"
+                    >
+                      Quick View
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/events')}
+                      className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-700 transition-colors cursor-pointer"
+                    >
+                      View Drives
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

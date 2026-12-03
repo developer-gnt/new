@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { X, User, Mail, Phone, Calendar, Heart, MapPin } from 'lucide-react';
+import { X, User, Mail, Phone, Heart, MapPin } from 'lucide-react';
 import type { AdminProfile, PersonalInfoInput, ValidationErrors } from '../types/profile.types';
 import { BLOOD_GROUPS } from '../data/profileFixtures';
+import { authService } from '@/features/auth/services/authService';
+import { authStore } from '@/features/auth/store/authStore';
+import { CalendarDatePicker } from '@/components/common/CalendarDatePicker';
 
 interface EditPersonalInfoModalProps {
   isOpen: boolean;
@@ -60,6 +63,29 @@ export const EditPersonalInfoModal: React.FC<EditPersonalInfoModalProps> = ({
     setSaving(true);
     setSubmitError(null);
     try {
+      const cleanPhone = formData.phone.replace(/\D/g, '').slice(-10);
+      const dup = await authService.checkDuplicates({
+        email: formData.email.trim(),
+        mobile_number: cleanPhone,
+        exclude_user_id: authStore.getSnapshot().user?.id,
+      });
+      if (dup?.email_taken || dup?.mobile_taken) {
+        const nextErrs: ValidationErrors = {};
+        if (dup.email_taken) {
+          nextErrs.email = dup.email_message || 'Email address is already registered.';
+        }
+        if (dup.mobile_taken) {
+          nextErrs.phone = dup.mobile_message || 'Mobile number is already registered.';
+        }
+        setErrors((prev) => ({ ...prev, ...nextErrs }));
+        setSubmitError(
+          dup.email_message ||
+            dup.mobile_message ||
+            'Email or mobile number is already registered to another user.'
+        );
+        return;
+      }
+
       await onSave(formData);
       onClose();
     } catch (err: unknown) {
@@ -142,17 +168,20 @@ export const EditPersonalInfoModal: React.FC<EditPersonalInfoModalProps> = ({
             {/* Date of Birth & Blood Group */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div style={styles.formGroup}>
-                <label style={styles.label}>Date of Birth</label>
-                <div style={styles.inputWrap}>
-                  <Calendar size={16} color="#94A3B8" style={styles.inputIcon} />
-                  <input
-                    type="text"
-                    value={formData.dateOfBirth || ''}
-                    onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                    style={styles.input}
-                    placeholder="e.g. 15 Aug 1988"
-                  />
-                </div>
+                <CalendarDatePicker
+                  label="Date of Birth"
+                  value={(() => {
+                    const raw = formData.dateOfBirth || '';
+                    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+                    const parsed = new Date(raw);
+                    if (!isNaN(parsed.getTime()) && parsed.getFullYear() >= 1920) {
+                      return parsed.toISOString().slice(0, 10);
+                    }
+                    return '';
+                  })()}
+                  onChange={(isoDate) => setFormData({ ...formData, dateOfBirth: isoDate })}
+                  placeholder="dd-mm-yyyy"
+                />
               </div>
 
               <div style={styles.formGroup}>

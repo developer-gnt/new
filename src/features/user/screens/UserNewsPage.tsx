@@ -12,6 +12,7 @@ import { newsStore } from '../../admin/news/store/newsStore';
 import type { NewsListItem } from '../../admin/news/types/news.types';
 import { filterNewsForRole } from '@/features/content';
 import { ShareModal } from '@/components/common/ShareModal';
+import { apiClient, ENDPOINTS } from '@/api';
 
 const NEWS_CATEGORIES = [
   'All',
@@ -88,19 +89,53 @@ export const UserNewsPage: React.FC = () => {
   const [activeArticle, setActiveArticle] = useState<NewsListItem | null>(null);
   const [isShareOpen, setIsShareOpen] = useState(false);
 
-  useEffect(() => {
-    let isMounted = true;
+  const [newsError, setNewsError] = useState<string | null>(null);
+
+  const loadNews = React.useCallback(() => {
     setLoading(true);
+    setNewsError(null);
     newsStore
       .fetchNews()
-      .catch(() => {})
+      .catch((err: unknown) => {
+        setNewsError(err instanceof Error ? err.message : 'Unable to load news updates.');
+      })
       .finally(() => {
-        if (isMounted) setLoading(false);
+        setLoading(false);
       });
-    return () => {
-      isMounted = false;
-    };
   }, []);
+
+  useEffect(() => {
+    loadNews();
+  }, [loadNews]);
+
+  useEffect(() => {
+    if (!activeArticle) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveArticle(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeArticle]);
+
+  const handleOpenArticle = (item: NewsListItem) => {
+    setActiveArticle(item);
+    if (item.id) {
+      apiClient.post(ENDPOINTS.news.recordView(item.id), {}).catch(() => {});
+      apiClient
+        .get<any>(ENDPOINTS.news.getById(item.id))
+        .then((res) => {
+          const full = res?.data ?? res;
+          if (full && (full.content || full.body)) {
+            setActiveArticle((prev) =>
+              prev && prev.id === item.id
+                ? { ...prev, content: full.content || full.body, views: full.views ?? prev.views }
+                : prev
+            );
+          }
+        })
+        .catch(() => {});
+    }
+  };
 
   const filteredNews = useMemo(() => {
     return newsList.filter(item => {
@@ -137,19 +172,33 @@ export const UserNewsPage: React.FC = () => {
             placeholder="Search news & press..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-xs focus:outline-hidden focus:ring-2 focus:ring-[#FAD465]"
+            className="w-full pl-9 pr-9 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-xs focus:outline-hidden focus:ring-2 focus:ring-[#FAD465]"
           />
           {search && (
             <button
               type="button"
+              aria-label="Clear search"
               onClick={() => setSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
             >
               <X size={14} />
             </button>
           )}
         </div>
       </div>
+
+      {newsError && (
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center justify-between gap-3">
+          <span>{newsError}</span>
+          <button
+            type="button"
+            onClick={loadNews}
+            className="px-3 py-1 rounded-lg bg-red-600 text-white font-bold hover:bg-red-700 cursor-pointer shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Category Pills */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
@@ -187,7 +236,7 @@ export const UserNewsPage: React.FC = () => {
           {filteredNews.map(item => (
             <div
               key={item.id}
-              onClick={() => setActiveArticle(item)}
+              onClick={() => handleOpenArticle(item)}
               className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all flex flex-col sm:flex-row items-start sm:items-center gap-4 cursor-pointer group"
             >
               {/* Thumbnail */}
@@ -231,8 +280,16 @@ export const UserNewsPage: React.FC = () => {
 
       {/* News Article Modal */}
       {activeArticle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white w-full max-w-3xl rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setActiveArticle(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white w-full max-w-3xl rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden"
+          >
             <div className="relative h-48 sm:h-64 bg-slate-900">
               <img
                 src={activeArticle.thumbnailUrl || '/assets/images/contact-hero-building.jpg'}
@@ -241,6 +298,7 @@ export const UserNewsPage: React.FC = () => {
               />
               <button
                 type="button"
+                aria-label="Close news article"
                 onClick={() => setActiveArticle(null)}
                 className="absolute top-3 right-3 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors cursor-pointer"
               >
@@ -274,15 +332,15 @@ export const UserNewsPage: React.FC = () => {
 
               {activeArticle.content && activeArticle.content.length > 0 ? (
                 <div className="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  {activeArticle.content.map((p: string, idx: number) => (
-                    <p key={idx}>{p}</p>
-                  ))}
+                  {Array.isArray(activeArticle.content) ? (
+                    activeArticle.content.map((p: string, idx: number) => (
+                      <p key={idx}>{p}</p>
+                    ))
+                  ) : (
+                    <p className="whitespace-pre-line">{String(activeArticle.content)}</p>
+                  )}
                 </div>
-              ) : (
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  The Human Rights and Social Justice Mission continues to expand grassroots civil support centers across India, coordinating with district magistrates and legal aid authorities to guarantee immediate relief for vulnerable citizens.
-                </p>
-              )}
+              ) : null}
             </div>
 
             <div className="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
