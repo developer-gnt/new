@@ -69,12 +69,49 @@ function getStoredLedger(): LedgerTransaction[] {
   return [];
 }
 
-function saveStoredLedger(ledger: LedgerTransaction[]): void {
-  try {
-    localStorage.setItem(LEDGER_STORAGE_KEY, JSON.stringify(ledger));
-  } catch (e) {
-    console.warn('Failed to save ledger to localStorage:', e);
+function normalizeJournalEntry(e: any): JournalEntryItem {
+  const lines = (e.lines || []).map((l: any, i: number) => ({
+    id: l.id || `jel-${e.id}-${i + 1}`,
+    account_id: l.account_id || l.account?.id,
+    account: l.account
+      ? {
+          id: l.account.id,
+          account_name: l.account.account_name,
+          account_code: l.account.account_code,
+          account_type: l.account.account_type,
+        }
+      : null,
+    debit: Number(l.debit_amount ?? l.debit ?? 0),
+    credit: Number(l.credit_amount ?? l.credit ?? 0),
+    narration: l.narration || l.line_description || '',
+  }));
+
+  let totalDebit = Number(e.total_debit ?? 0);
+  let totalCredit = Number(e.total_credit ?? 0);
+  if (totalDebit === 0 && totalCredit === 0 && lines.length > 0) {
+    lines.forEach((l: any) => {
+      totalDebit += l.debit;
+      totalCredit += l.credit;
+    });
   }
+
+  return {
+    id: e.id,
+    entry_number: e.entry_number,
+    reference_type: e.reference_type,
+    reference_id: e.reference_id,
+    entry_type: e.entry_type || 'STANDARD',
+    narration: e.narration || e.description || '',
+    entry_date: e.entry_date,
+    is_reversed: Boolean(e.is_reversed),
+    reversal_entry_id: e.reversal_entry_id,
+    reversed_by_id: e.reversed_by_id,
+    reversal_reason: e.reversal_reason,
+    total_debit: totalDebit,
+    total_credit: totalCredit,
+    lines,
+    created_at: e.created_at,
+  };
 }
 
 export const accountingService = {
@@ -221,50 +258,7 @@ export const accountingService = {
 
       const rawList = res && Array.isArray(res.items) ? res.items : Array.isArray(res) ? res : [];
       if (rawList.length > 0) {
-        const normalized: JournalEntryItem[] = rawList.map((e: any) => {
-          const lines = (e.lines || []).map((l: any, i: number) => ({
-            id: l.id || `jel-${e.id}-${i + 1}`,
-            account_id: l.account_id || l.account?.id,
-            account: l.account
-              ? {
-                  id: l.account.id,
-                  account_name: l.account.account_name,
-                  account_code: l.account.account_code,
-                  account_type: l.account.account_type,
-                }
-              : null,
-            debit: Number(l.debit_amount ?? l.debit ?? 0),
-            credit: Number(l.credit_amount ?? l.credit ?? 0),
-            narration: l.narration || l.line_description || '',
-          }));
-
-          let totalDebit = Number(e.total_debit ?? 0);
-          let totalCredit = Number(e.total_credit ?? 0);
-          if (totalDebit === 0 && totalCredit === 0 && lines.length > 0) {
-            lines.forEach((l: any) => {
-              totalDebit += l.debit;
-              totalCredit += l.credit;
-            });
-          }
-
-          return {
-            id: e.id,
-            entry_number: e.entry_number,
-            reference_type: e.reference_type,
-            reference_id: e.reference_id,
-            entry_type: e.entry_type || 'STANDARD',
-            narration: e.narration || e.description || '',
-            entry_date: e.entry_date,
-            is_reversed: Boolean(e.is_reversed),
-            reversal_entry_id: e.reversal_entry_id,
-            reversed_by_id: e.reversed_by_id,
-            reversal_reason: e.reversal_reason,
-            total_debit: totalDebit,
-            total_credit: totalCredit,
-            lines,
-            created_at: e.created_at,
-          };
-        });
+        const normalized: JournalEntryItem[] = rawList.map(normalizeJournalEntry);
 
         return { items: normalized, total: res.total || normalized.length };
       }
@@ -306,84 +300,12 @@ export const accountingService = {
   },
 
   async createEntry(payload: CreateJournalPayload): Promise<JournalEntryItem> {
-    const all = getStoredJournals();
-    const accounts = getStoredAccounts();
-    const seq = all.length + 1;
-    const entryNumber = `JV-2026-${String(seq).padStart(4, '0')}`;
-    const newId = `je-local-${Date.now()}`;
-    const nowIso = new Date().toISOString();
-
-    let totalDebit = 0;
-    let totalCredit = 0;
-
-    const lines = payload.lines.map((l, i) => {
-      const acc = accounts.find((a) => a.id === l.account_id);
-      totalDebit += Number(l.debit) || 0;
-      totalCredit += Number(l.credit) || 0;
-      return {
-        id: `jel-${newId}-${i + 1}`,
-        account_id: l.account_id,
-        account: acc
-          ? {
-              id: acc.id,
-              account_name: acc.account_name,
-              account_code: acc.account_code,
-              account_type: acc.account_type,
-            }
-          : null,
-        debit: Number(l.debit) || 0,
-        credit: Number(l.credit) || 0,
-        narration: l.narration,
-      };
-    });
-
-    const newEntry: JournalEntryItem = {
-      id: newId,
-      entry_number: entryNumber,
-      entry_date: payload.entry_date,
-      entry_type: 'STANDARD',
-      narration: payload.narration,
-      is_reversed: false,
-      total_debit: totalDebit,
-      total_credit: totalCredit,
-      lines,
-      created_at: nowIso,
-    };
-
-    all.unshift(newEntry);
-    saveStoredJournals(all);
-
-    // Also append corresponding transactions to ledger
-    const ledger = getStoredLedger();
-    lines.forEach((line) => {
-      if (line.account) {
-        const isDebit = (line.debit || 0) > 0;
-        const currentBal = ledger.length > 0 ? ledger[0].running_balance : 500000;
-        const newBal = isDebit ? currentBal + (line.debit || 0) : currentBal - (line.credit || 0);
-
-        ledger.unshift({
-          id: `ltx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          entry_id: newId,
-          entry_number: entryNumber,
-          entry_date: payload.entry_date,
-          entry_type: 'STANDARD',
-          account_id: line.account.id,
-          account_name: line.account.account_name,
-          account_code: line.account.account_code,
-          account_type: line.account.account_type || 'ASSET',
-          reference_type: 'JOURNAL_VOUCHER',
-          reference_id: newId,
-          narration: line.narration || payload.narration,
-          debit: line.debit || 0,
-          credit: line.credit || 0,
-          running_balance: newBal,
-          category_tag: 'RECEIPT',
-        });
-      }
-    });
-    saveStoredLedger(ledger);
-
-    return newEntry;
+    const res = await apiClient.post<any>('/accounting/entries', payload);
+    const created = res?.data || res;
+    if (created && created.id) {
+      return normalizeJournalEntry(created);
+    }
+    throw new Error('Failed to create journal entry on server.');
   },
 
   async reverseEntry(id: string, reason: string): Promise<JournalEntryItem> {

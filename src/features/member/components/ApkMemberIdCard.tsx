@@ -83,9 +83,8 @@ export const ApkMemberIdCard: React.FC<ApkMemberIdCardProps> = ({
   return (
     <div
       onClick={handleClick}
-      className={`relative select-none transition-all duration-300 ${
-        interactive || allowFlip || onFlip ? 'cursor-pointer hover:shadow-2xl hover:scale-[1.01]' : ''
-      } ${className}`}
+      className={`relative select-none transition-all duration-300 ${interactive || allowFlip || onFlip ? 'cursor-pointer hover:shadow-2xl hover:scale-[1.01]' : ''
+        } ${className}`}
       style={{
         width: '100%',
         maxWidth: '430px',
@@ -139,7 +138,7 @@ export const ApkMemberIdCard: React.FC<ApkMemberIdCardProps> = ({
                   HRSJM
                 </div>
                 <div className="font-extrabold text-[#082046] text-[7px] sm:text-[8px] uppercase tracking-wider leading-tight mt-0.5 whitespace-nowrap">
-                  HUMAN RIGHTS &amp; SOCIAL JUSTICE MISSION
+                  Human Rights And Social Justice Mission
                 </div>
                 <div className="font-bold text-[#082046] text-[8px] sm:text-[9.5px] leading-tight mt-0.5 flex items-center gap-1">
                   <span>मानव अधिकार एवं सामाजिक न्याय मिशन</span>

@@ -103,8 +103,8 @@ export const DonationReceiptModal: React.FC<DonationReceiptModalProps> = ({
                   मानव अधिकार एवं सामाजिक न्याय मिशन | Protecting Constitutional Liberties
                 </div>
                 <div className="text-[10px] text-slate-600 font-medium mt-1 leading-snug">
-                  Regd. Under Indian Trust Act &amp; Societies Reg. Act XXI 1860 • Regd. No: <strong>HR/0092/2019</strong><br />
-                  PAN: <strong>AABTH4589K</strong> • 12A URN: <strong>AAATH1234KE20212</strong> • NITI Aayog: <strong>DL/2021/0284719</strong><br />
+                  Regd. Under Indian Trust Act &amp; Societies Reg. Act XXI 1860 • Regd. No: <strong>HR018201200116</strong><br />
+                  PAN: <strong>AAAAH9154M</strong> • 12A URN: <strong>AAATH1234KE20212</strong><br />
                   National Secretariat: Central Janpath, New Delhi - 110001 • Web: www.hrsjm.org
                 </div>
               </div>
@@ -138,7 +138,7 @@ export const DonationReceiptModal: React.FC<DonationReceiptModalProps> = ({
               </div>
               <div>
                 <span className="text-[10px] text-slate-500 font-bold uppercase block">80G URN:</span>
-                <span className="font-mono font-bold text-[#011F39]">AABTH4589KF20214</span>
+                <span className="font-mono font-bold text-[#011F39]">AAAAH9154MF20214</span>
               </div>
               <div>
                 <span className="text-[10px] text-slate-500 font-bold uppercase block">Financial Year:</span>
@@ -238,7 +238,7 @@ export const DonationReceiptModal: React.FC<DonationReceiptModalProps> = ({
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-[11px] text-amber-900 leading-relaxed mb-4">
               <span className="font-bold">🏛️ Tax Exemption Certificate under Section 80G:</span>
               <p className="mt-0.5 text-[10.5px] text-amber-800">
-                Donations to Human Rights &  Social Justice Mission are eligible for tax deduction under Section 80G(5)(vi) of the Income Tax Act, 1961 vide Unique Registration Number (URN) <strong>AABTH4589KF20214</strong> dated 12/04/2021. No commercial return, goods, or services were provided in consideration of this contribution.
+                Donations to Human Rights &  Social Justice Mission are eligible for tax deduction under Section 80G(5)(vi) of the Income Tax Act, 1961 vide Unique Registration Number (URN) <strong>AAAAH9154MF20214</strong> dated 12/04/2021. No commercial return, goods, or services were provided in consideration of this contribution.
               </p>
             </div>
 

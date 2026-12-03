@@ -130,7 +130,7 @@ export const transactionsService = {
     doc.text('National Secretariat: 12/4, Institutional Area, Lodhi Road, New Delhi - 110003', W / 2, 39, {
       align: 'center',
     });
-    doc.text('PAN: AABTH4589K  •  80G Order: CIT(E)/DELHI/80G/2021-22/A/10492  •  Validity: Perpetual', W / 2, 43, {
+    doc.text('PAN: AAAAH9154M  •  80G Order: CIT(E)/DELHI/80G/2021-22/A/10492  •  Validity: Perpetual', W / 2, 43, {
       align: 'center',
     });
 
@@ -269,7 +269,7 @@ export const transactionsService = {
         228
       );
       doc.text(
-        'Central Unique Reference (URN): AABTH4589KF20214 • Date of Effect: 01-04-2021 to Indefinite',
+        'Central Unique Reference (URN): AAAAH9154MF20214 • Date of Effect: 01-04-2021 to Indefinite',
         25,
         233
       );

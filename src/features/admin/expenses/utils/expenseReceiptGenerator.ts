@@ -395,11 +395,11 @@ export function generateOfficialExpenseVoucherHtml(voucher: ExpenseEntryItem): s
         <img src="${HRSJM_LOGO_DATA_URI}" alt="HRSJM Official Logo" />
       </div>
       <div class="org-details">
-        <h1 class="org-title">HUMAN RIGHTS &amp; SOCIAL JUSTICE MISSION</h1>
+        <h1 class="org-title">Human Rights And Social Justice Mission</h1>
         <div class="org-hindi">मानव अधिकार एवं सामाजिक न्याय मिशन</div>
         <div class="org-tagline">National Organization for Human Rights Advocacy, Social Justice, Legal Aid &amp; Public Welfare</div>
         <div class="org-reg-line">
-          Registered under Societies Registration Act XXI of 1860 | NITI Aayog NGO-Darpan Regd: UP/2021/0285655<br/>
+          Registered under Societies Registration Act XXI of 1860<br/>
           Central Secretariat: New Delhi / Lucknow (U.P.), India | Email: contact@hrsjm.org | Web: www.hrsjm.org
         </div>
       </div>
@@ -529,7 +529,7 @@ export function generateOfficialExpenseVoucherHtml(voucher: ExpenseEntryItem): s
 
     <!-- Official Statutory Footer -->
     <div class="footer-note">
-      This is an official computer-generated payment disbursement voucher of <strong>Human Rights &amp; Social Justice Mission</strong>.<br/>
+      This is an official computer-generated payment disbursement voucher of <strong>Human Rights And Social Justice Mission</strong>.<br/>
       Certified for statutory society audit under the Societies Registration Act XXI of 1860. Retain for tax &amp; financial records.
     </div>
   </div>
@@ -638,7 +638,7 @@ export function generateExpenseVoucherJsPdf(voucher: ExpenseEntryItem): jsPDF {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.2);
   doc.setTextColor(71, 85, 105);
-  doc.text('Registered under Societies Registration Act XXI of 1860 • NITI Aayog NGO-Darpan Regd: UP/2021/0285655', 40, 30.5);
+  doc.text('Registered under Societies Registration Act XXI of 1860', 40, 30.5);
   doc.text('Section 12A & 80G Certified • Central Secretariat: New Delhi / Lucknow, India • Web: www.hrsjm.org', 40, 34.5);
 
   // Divider Line

@@ -173,7 +173,7 @@ export function generateAddressProofSvg(name: string, appId: string, address?: s
       RESIDENTIAL ADDRESS &amp; DOMICILE VERIFICATION CERTIFICATE
     </text>
     <text x="400" y="68" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#E2E8F0" text-anchor="middle">
-      HUMAN RIGHTS &amp; SOCIAL JUSTICE MISSION — STATUTORY CREDENTIAL VAULT
+      Human Rights And Social Justice Mission — STATUTORY CREDENTIAL VAULT
     </text>
 
     <!-- Certificate Body -->
@@ -221,7 +221,7 @@ export function generateAddressProofSvg(name: string, appId: string, address?: s
     <!-- Footer Bar -->
     <rect x="15" y="505" width="770" height="30" rx="8" fill="#06294D" />
     <text x="400" y="525" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#FAD465" text-anchor="middle">
-      Human Rights &amp; Social Justice Mission • National Secretariat, New Delhi • KYC Verified Proof
+      Human Rights And Social Justice Mission • National Secretariat, New Delhi • KYC Verified Proof
     </text>
   </svg>`;
 
@@ -255,7 +255,7 @@ export function generateQualificationSvg(name: string, appId: string, degree?: s
         EDUCATIONAL QUALIFICATION &amp; CREDENTIAL CERTIFICATE
       </text>
       <text x="0" y="74" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#64748B" text-anchor="middle">
-        HUMAN RIGHTS &amp; SOCIAL JUSTICE MISSION REGISTRY
+        Human Rights And Social Justice Mission REGISTRY
       </text>
     </g>
 
@@ -294,7 +294,7 @@ export function generateQualificationSvg(name: string, appId: string, degree?: s
 
     <rect x="15" y="505" width="770" height="30" rx="8" fill="#06294D" />
     <text x="400" y="525" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#FAD465" text-anchor="middle">
-      HRSJM National Cadre Credentials • Section 12A / 80G Statutory Registry
+      HRSJM Credentials • Section 12A / 80G Statutory Registry
     </text>
   </svg>`;
 

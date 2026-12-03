@@ -61,10 +61,10 @@ export const AdminDashboardPage: React.FC = () => {
 
   useEffect(() => {
     fetchAdminDashboard();
-    applicationsStore.fetchApplications().catch(() => {});
-    eventsStore.fetchEvents().catch(() => {});
-    membersStore.fetchMembers().catch(() => {});
-    supportStore.fetchTickets().catch(() => {});
+    applicationsStore.fetchApplications().catch(() => { });
+    eventsStore.fetchEvents().catch(() => { });
+    membersStore.fetchMembers().catch(() => { });
+    supportStore.fetchTickets().catch(() => { });
   }, []);
 
   const liveMembers = membersSnapshot.members;
@@ -169,7 +169,7 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="min-w-0 flex-1">
           <h1 style={styles.headingTitle}>Welcome, Administrator</h1>
           <p style={styles.headingSubtitle}>
-            Human Rights &amp; Social Justice Mission — National Digital Governance &amp; Membership Overview
+            Human Rights And Social Justice Mission — National Digital Governance &amp; Membership Overview
           </p>
         </div>
         <div style={styles.dateBadge} className="shrink-0">

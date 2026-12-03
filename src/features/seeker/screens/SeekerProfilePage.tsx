@@ -50,6 +50,7 @@ export const SeekerProfilePage: React.FC = () => {
 
   // Profile save feedback
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   const seekerId = user?.id
@@ -59,11 +60,16 @@ export const SeekerProfilePage: React.FC = () => {
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
+    setSaveError(null);
+    setSaveSuccess(false);
+
+    const cleanPhone = phone.replace(/\D/g, '').slice(-10);
 
     try {
       await authService.updateMe({
-        full_name: fullName,
-        email,
+        full_name: fullName.trim(),
+        email: email.trim(),
+        ...(cleanPhone.length === 10 ? { mobile_number: cleanPhone } : {}),
         address: addressLine,
         city,
         state: stateName,
@@ -71,8 +77,9 @@ export const SeekerProfilePage: React.FC = () => {
       });
 
       updateUserState({
-        full_name: fullName,
-        email,
+        full_name: fullName.trim(),
+        email: email.trim(),
+        ...(cleanPhone.length === 10 ? { mobile_number: cleanPhone } : {}),
         address: addressLine,
         city,
         state: stateName,
@@ -81,10 +88,8 @@ export const SeekerProfilePage: React.FC = () => {
 
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
-    } catch {
-      // Local fallback success
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch (err: any) {
+      setSaveError(err?.message || 'Failed to save profile changes to server. Please try again.');
     } finally {
       setIsSaving(false);
     }
@@ -280,6 +285,11 @@ export const SeekerProfilePage: React.FC = () => {
         <div className="p-3.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold flex items-center gap-2 animate-in fade-in duration-200">
           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           <span>Profile details updated successfully! All active sessions synchronized.</span>
+        </div>
+      )}
+      {saveError && (
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold animate-in fade-in duration-200">
+          {saveError}
         </div>
       )}
 

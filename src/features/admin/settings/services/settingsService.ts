@@ -114,6 +114,7 @@ export class SettingsService {
       await apiClient.put(ENDPOINTS.settings.updateByKey('organization'), updated.organization);
     } catch (err) {
       console.warn('[SettingsService] Failed to persist organization to backend:', err);
+      throw err;
     }
 
     return updated;
@@ -134,6 +135,7 @@ export class SettingsService {
       await apiClient.put(ENDPOINTS.settings.updateByKey('notifications'), updated.notifications);
     } catch (err) {
       console.warn('[SettingsService] Failed to persist notifications to backend:', err);
+      throw err;
     }
 
     return updated;
@@ -154,6 +156,7 @@ export class SettingsService {
       await apiClient.put(ENDPOINTS.settings.updateByKey('security'), updated.security);
     } catch (err) {
       console.warn('[SettingsService] Failed to persist security to backend:', err);
+      throw err;
     }
 
     return updated;
@@ -174,6 +177,7 @@ export class SettingsService {
       await apiClient.put(ENDPOINTS.settings.updateByKey('system'), updated.system);
     } catch (err) {
       console.warn('[SettingsService] Failed to persist system to backend:', err);
+      throw err;
     }
 
     return updated;

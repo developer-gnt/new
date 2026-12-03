@@ -259,8 +259,16 @@ export const userHomeService = {
       try {
         const res = await apiClient.get<any>('/auth/me/impact');
         const data = res?.data || res;
-        if (data && (data.complaintsSubmitted !== undefined || data.eventsAttended !== undefined)) {
-          return DEFAULT_IMPACT_STATS;
+        if (data && typeof data === 'object') {
+          return {
+            members: Number(data.members ?? data.totalMembers ?? data.activeMembers ?? DEFAULT_IMPACT_STATS.members),
+            complaintsHandled: Number(
+              data.complaintsHandled ?? data.complaintsSubmitted ?? data.totalComplaints ?? DEFAULT_IMPACT_STATS.complaintsHandled,
+            ),
+            casesResolved: Number(
+              data.casesResolved ?? data.resolvedComplaints ?? DEFAULT_IMPACT_STATS.casesResolved,
+            ),
+          };
         }
       } catch {
         // Fallback to platform impact defaults

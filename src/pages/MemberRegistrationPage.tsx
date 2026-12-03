@@ -713,7 +713,7 @@ export const MemberRegistrationPage: React.FC = () => {
                 HRSJM
               </div>
               <div className="text-[10px] font-bold text-[#E9B82E] tracking-wider uppercase mt-0.5">
-                Human Rights &amp; Social Justice Mission
+                Human Rights And Social Justice Mission
               </div>
             </div>
           </div>

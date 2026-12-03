@@ -285,21 +285,12 @@ class UsersStore {
         this.sortUsersInternal();
         this.notify();
       } else if (items && items.length === 0) {
-        if (this.users.length === 0) {
-          this.users = [...INITIAL_DEV_USERS].filter(u => !this.deletedUserIds.has(u.id));
-          this.sortUsersInternal();
-        } else {
-          const localOnlyUsers = this.users.filter(u => !this.deletedUserIds.has(u.id));
-          this.users = localOnlyUsers;
-        }
+        const localOnlyUsers = this.users.filter(u => !this.deletedUserIds.has(u.id));
+        this.users = localOnlyUsers;
         this.notify();
       }
-    } catch {
-      // Gracefully maintain offline/fixtures state and notify subscribers
-      if (this.users.length === 0) {
-        this.users = [...INITIAL_DEV_USERS].filter(u => !this.deletedUserIds.has(u.id));
-        this.sortUsersInternal();
-      }
+    } catch (err) {
+      console.warn('[UsersStore] Failed to fetch users from backend:', err);
       this.notify();
     }
     return this.getAllUsers();

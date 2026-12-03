@@ -57,18 +57,14 @@ export const memberService = {
    */
   async updateOwnProfile(payload: UpdateProfilePayload) {
     if (!getAuthToken()) return null;
-    try {
-      const apiPayload: Record<string, any> = {};
-      if (payload.full_name !== undefined) apiPayload.full_name = payload.full_name;
-      if (payload.email !== undefined) apiPayload.email = payload.email;
-      if (payload.mobile_number !== undefined) apiPayload.mobile_number = payload.mobile_number;
-      else if (payload.phone !== undefined) apiPayload.phone = payload.phone;
-      if (payload.avatar !== undefined) apiPayload.avatar = payload.avatar;
-      if (payload.dob !== undefined) apiPayload.dob = payload.dob;
-      return await apiClient.patch<any>(ENDPOINTS.auth.me, apiPayload);
-    } catch {
-      return null;
-    }
+    const apiPayload: Record<string, any> = {};
+    if (payload.full_name !== undefined) apiPayload.full_name = payload.full_name;
+    if (payload.email !== undefined) apiPayload.email = payload.email;
+    if (payload.mobile_number !== undefined) apiPayload.mobile_number = payload.mobile_number;
+    else if (payload.phone !== undefined) apiPayload.mobile_number = payload.phone;
+    if (payload.avatar !== undefined) apiPayload.avatar = payload.avatar;
+    if (payload.dob !== undefined) apiPayload.dob = payload.dob;
+    return await apiClient.patch<any>(ENDPOINTS.auth.me, apiPayload);
   },
 
   /**

@@ -35,24 +35,21 @@ export const UserSidebar: React.FC<UserSidebarProps> = ({
 
       {/* Sidebar Container: Fully Fixed on Viewport */}
       <aside
-        className={`fixed top-0 left-0 h-screen h-[100dvh] bg-[#06294D] text-white flex flex-col border-r border-[#123F68] select-none transition-all duration-300 ease-in-out shrink-0 ${
-          mobileOpen
+        className={`fixed top-0 left-0 h-screen h-[100dvh] bg-[#06294D] text-white flex flex-col border-r border-[#123F68] select-none transition-all duration-300 ease-in-out shrink-0 ${mobileOpen
             ? 'sidebar-mobile-open z-50 translate-x-0 w-[270px]'
             : '-translate-x-full min-[1025px]:translate-x-0 z-30'
-        } ${collapsed && !mobileOpen ? 'min-[1025px]:w-[74px]' : 'min-[1025px]:w-[268px]'}`}
+          } ${collapsed && !mobileOpen ? 'min-[1025px]:w-[74px]' : 'min-[1025px]:w-[268px]'}`}
         aria-label="User navigation sidebar"
       >
         {/* Top Header / Brand Logo Section */}
-        <div className={`h-16 flex items-center shrink-0 border-b border-[#123F68] ${
-          collapsed && !mobileOpen ? 'justify-center px-1' : 'justify-between px-4'
-        }`}>
-          <div className={`flex items-center ${
-            collapsed && !mobileOpen ? 'justify-center w-full overflow-visible' : 'min-w-0 flex-1 overflow-hidden pr-2'
+        <div className={`h-16 flex items-center shrink-0 border-b border-[#123F68] ${collapsed && !mobileOpen ? 'justify-center px-1' : 'justify-between px-4'
           }`}>
+          <div className={`flex items-center ${collapsed && !mobileOpen ? 'justify-center w-full overflow-visible' : 'min-w-0 flex-1 overflow-hidden pr-2'
+            }`}>
             {(!collapsed || mobileOpen) ? (
               <div className="flex flex-col min-w-0">
                 <span className="text-[13px] font-extrabold text-white leading-snug tracking-tight font-serif">
-                  Human Rights &amp; Social Justice Mission
+                  Human Rights And Social Justice Mission
                 </span>
                 <span className="text-[9px] font-bold text-[#FAD465] uppercase tracking-wider leading-tight mt-0.5">
                   User Portal
@@ -106,14 +103,12 @@ export const UserSidebar: React.FC<UserSidebarProps> = ({
                         if (mobileOpen) onCloseMobile();
                       }}
                       className={({ isActive }) =>
-                        `relative flex items-center gap-3 rounded-xl transition-all duration-150 cursor-pointer ${
-                          collapsed && !mobileOpen
-                            ? 'justify-center p-2.5'
-                            : 'px-3 py-2.5'
-                        } ${
-                          isActive
-                            ? 'bg-[#FAD465]/15 text-white font-bold'
-                            : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                        `relative flex items-center gap-3 rounded-xl transition-all duration-150 cursor-pointer ${collapsed && !mobileOpen
+                          ? 'justify-center p-2.5'
+                          : 'px-3 py-2.5'
+                        } ${isActive
+                          ? 'bg-[#FAD465]/15 text-white font-bold'
+                          : 'text-slate-200 hover:bg-white/10 hover:text-white'
                         }`
                       }
                       title={collapsed && !mobileOpen ? item.title : undefined}
@@ -127,9 +122,8 @@ export const UserSidebar: React.FC<UserSidebarProps> = ({
 
                           <Icon
                             size={18}
-                            className={`shrink-0 ${
-                              isActive ? 'text-[#FAD465]' : 'text-slate-300'
-                            }`}
+                            className={`shrink-0 ${isActive ? 'text-[#FAD465]' : 'text-slate-300'
+                              }`}
                             strokeWidth={isActive ? 2.3 : 1.8}
                           />
 
@@ -141,11 +135,10 @@ export const UserSidebar: React.FC<UserSidebarProps> = ({
 
                           {(!collapsed || mobileOpen) && effectiveBadge && (
                             <span
-                              className={`px-1.5 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
-                                isActive
+                              className={`px-1.5 py-0.5 rounded-full text-[10px] font-black shrink-0 ${isActive
                                   ? 'bg-[#FAD465] text-[#06294D]'
                                   : 'bg-red-500 text-white'
-                              }`}
+                                }`}
                             >
                               {effectiveBadge}
                             </span>
@@ -176,9 +169,8 @@ export const UserSidebar: React.FC<UserSidebarProps> = ({
                 window.location.href = '/login?logout=success';
               }
             }}
-            className={`w-full flex items-center gap-3 rounded-xl text-rose-300 hover:bg-rose-500/15 hover:text-rose-200 transition-colors cursor-pointer ${
-              collapsed && !mobileOpen ? 'justify-center p-2.5' : 'px-3 py-2 text-xs font-semibold'
-            }`}
+            className={`w-full flex items-center gap-3 rounded-xl text-rose-300 hover:bg-rose-500/15 hover:text-rose-200 transition-colors cursor-pointer ${collapsed && !mobileOpen ? 'justify-center p-2.5' : 'px-3 py-2 text-xs font-semibold'
+              }`}
             title="Sign Out"
           >
             <LogOut size={17} className="shrink-0 text-rose-400" />
@@ -189,9 +181,8 @@ export const UserSidebar: React.FC<UserSidebarProps> = ({
           <button
             type="button"
             onClick={onToggleCollapse}
-            className={`hidden min-[1025px]:flex w-full items-center gap-2.5 rounded-xl text-[#FAD465] hover:bg-white/10 transition-colors cursor-pointer ${
-              collapsed ? 'justify-center p-2' : 'px-3 py-2 text-xs font-bold'
-            }`}
+            className={`hidden min-[1025px]:flex w-full items-center gap-2.5 rounded-xl text-[#FAD465] hover:bg-white/10 transition-colors cursor-pointer ${collapsed ? 'justify-center p-2' : 'px-3 py-2 text-xs font-bold'
+              }`}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >

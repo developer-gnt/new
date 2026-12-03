@@ -136,7 +136,7 @@ export const ApplicationDocumentsTab: React.FC<ApplicationDocumentsTabProps> = (
               setIsLiveServer(true);
             }
           }
-        } catch {}
+        } catch { }
       }
 
       if (fetched.length === 0) {
@@ -162,7 +162,7 @@ export const ApplicationDocumentsTab: React.FC<ApplicationDocumentsTabProps> = (
               setIsLiveServer(true);
             }
           }
-        } catch {}
+        } catch { }
       }
 
       if (fetched.length > 0) {
@@ -477,7 +477,7 @@ export const ApplicationDocumentsTab: React.FC<ApplicationDocumentsTabProps> = (
       >
         <ShieldCheck size={20} color="#059669" style={{ flexShrink: 0 }} />
         <div>
-          <strong>Statutory Compliance:</strong> All submitted verification credentials are stored in accordance with the Human Rights &amp; Social Justice Mission KYC Scrutiny Mandate and IT Act 2000 digital storage protocols.
+          <strong>Statutory Compliance:</strong> All submitted verification credentials are stored in accordance with the Human Rights And Social Justice Mission KYC Scrutiny Mandate and IT Act 2000 digital storage protocols.
         </div>
       </div>
 

@@ -653,7 +653,7 @@ export const PassbookExportModal: React.FC<PassbookExportModalProps> = ({
                                 textTransform: 'uppercase',
                               }}
                             >
-                              Human Rights &amp; Social Justice Mission
+                              Human Rights And Social Justice Mission
                             </h1>
                             <h2
                               style={{
@@ -666,7 +666,7 @@ export const PassbookExportModal: React.FC<PassbookExportModalProps> = ({
                               मानव अधिकार एवं सामाजिक न्याय मिशन
                             </h2>
                             <p style={{ fontSize: '9.5px', color: '#64748B', margin: '3px 0 0' }}>
-                              Reg. No: HR/0092/2019 • PAN: AABTH4589K • NITI Aayog: DL/2021/0284562 • 12A &amp; 80G Certified
+                              Reg. No: HR018201200116 • PAN: AAAAH9154M • 12A &amp; 80G Certified
                             </p>
                           </div>
                         </div>

@@ -422,10 +422,10 @@ export function generateOfficialDonationReceiptHtml(receipt: DonationReceiptMode
       <div class="org-details">
         <h1 class="org-title">Human Rights &  Social Justice Mission</h1>
         <div class="org-hindi">मानव अधिकार एवं सामाजिक न्याय मिशन</div>
-        <div class="org-tagline">National Non-Governmental Human Rights &amp; Social Justice Mission</div>
+        <div class="org-tagline">National Non-Governmental Human Rights And Social Justice Mission</div>
         <div class="org-reg-line">
-          Registered Under Indian Trusts Act 1882 &amp; Societies Reg. Act XXI 1860 • Regd. No: <strong>HR/0092/2019</strong><br/>
-          Permanent Account Number (PAN): <strong>AABTH4589K</strong> • 12A URN: <strong>AAATH1234KE20212</strong> • NITI Aayog NGO Darpan: <strong>DL/2021/0284719</strong><br/>
+          Registered Under Indian Trusts Act 1882 &amp; Societies Reg. Act XXI 1860 • Regd. No: <strong>HR018201200116</strong><br/>
+          Permanent Account Number (PAN): <strong>AAAAH9154M</strong> • 12A URN: <strong>AAATH1234KE20212</strong><br/>
           National Secretariat: Central Janpath, New Delhi - 110001 • Tel: +91 11 2345 6789 • Web: www.hrsjm.org
         </div>
       </div>
@@ -447,7 +447,7 @@ export function generateOfficialDonationReceiptHtml(receipt: DonationReceiptMode
       </tr>
       <tr>
         <td class="meta-label">Income Tax 80G URN</td>
-        <td class="meta-val">AABTH4589KF20214</td>
+        <td class="meta-val">AAAAH9154MF20214</td>
         <td class="meta-label">Order / Reg. Approval</td>
         <td class="meta-val">ITBA/EXM/S/80G/2021-22</td>
       </tr>
@@ -525,7 +525,7 @@ export function generateOfficialDonationReceiptHtml(receipt: DonationReceiptMode
     <!-- Statutory 80G Legal Declaration -->
     <div class="statutory-legal-box">
       <strong>🏛️ Statutory Endorsement under Section 80G(5)(vi) of the Income Tax Act, 1961:</strong><br/>
-      Certified that the donation received will be utilized solely for charitable purposes conforming to the aims and objectives of Human Rights &  Social Justice Mission. This statutory certificate entitles the donor to claim a 50% deduction from taxable income under Section 80G of the Income Tax Act, 1961 vide Unique Registration Number (URN) <strong>AABTH4589KF20214</strong> dated 12/04/2021. No commercial benefit, goods, or services were provided in exchange for this voluntary contribution.
+      Certified that the donation received will be utilized solely for charitable purposes conforming to the aims and objectives of Human Rights &  Social Justice Mission. This statutory certificate entitles the donor to claim a 50% deduction from taxable income under Section 80G of the Income Tax Act, 1961 vide Unique Registration Number (URN) <strong>AAAAH9154MF20214</strong> dated 12/04/2021. No commercial benefit, goods, or services were provided in exchange for this voluntary contribution.
     </div>
 
     <!-- Dual Seals & Signatures -->
@@ -653,7 +653,7 @@ export function generateDonationReceiptJsPdf(receipt: DonationReceiptModel): jsP
   doc.setFontSize(7.2);
   doc.setTextColor(71, 85, 105);
   doc.text('Protecting Constitutional Liberties • Registered under Indian Trust Act & Societies Act XXI 1860', 39, 31);
-  doc.text('Regd. No: HR/0092/2019 • PAN: AABTH4589K • 12A URN: AAATH1234KE20212 • NITI Aayog: DL/2021/0284719', 39, 35);
+  doc.text('Regd. No: HR018201200116 • PAN: AAAAH9154M • 12A URN: AAATH1234KE20212', 39, 35);
   doc.text('National Secretariat: Central Janpath, New Delhi - 110001 • Web: www.hrsjm.org', 39, 39);
 
   // Divider Line
@@ -734,7 +734,7 @@ export function generateDonationReceiptJsPdf(receipt: DonationReceiptModel): jsP
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8);
   doc.setTextColor(1, 31, 57);
-  doc.text('AABTH4589KF20214', 140, metaY + 11);
+  doc.text('AAAAH9154MF20214', 140, metaY + 11);
 
   const receiptYear = new Date(receipt.receiptDate).getFullYear();
   const receiptMonth = new Date(receipt.receiptDate).getMonth();
@@ -891,7 +891,7 @@ export function generateDonationReceiptJsPdf(receipt: DonationReceiptModel): jsP
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
   doc.setTextColor(113, 63, 18);
-  const legalText = `This certifies that the contribution of INR ${receipt.amount.toLocaleString('en-IN')}/- received by Human Rights &  Social Justice Mission is eligible for 50% income tax deduction under Section 80G(5)(vi) of the Income Tax Act, 1961. Unique Reference Number (URN): AABTH4589KF20214. Perpetual approval granted by the Commissioner of Income Tax (Exemption), New Delhi. Form 10BD electronic return reference has been furnished to the Income Tax Department for pre-filling in the donor's Annual Information Statement (AIS) and Form 26AS.`;
+  const legalText = `This certifies that the contribution of INR ${receipt.amount.toLocaleString('en-IN')}/- received by Human Rights &  Social Justice Mission is eligible for 50% income tax deduction under Section 80G(5)(vi) of the Income Tax Act, 1961. Unique Reference Number (URN): AAAAH9154MF20214. Perpetual approval granted by the Commissioner of Income Tax (Exemption), New Delhi. Form 10BD electronic return reference has been furnished to the Income Tax Department for pre-filling in the donor's Annual Information Statement (AIS) and Form 26AS.`;
   doc.text(doc.splitTextToSize(legalText, W - 40), 20, statY + 10);
 
   // 10. Official Signatures & Digital Seal

@@ -7,6 +7,7 @@ import type { AdminDetailsInput, AdminProfile, ChangePasswordInput, PersonalInfo
 import { INITIAL_ADMIN_PROFILE } from '../data/profileFixtures';
 import { apiClient } from '@/api/client';
 import { ENDPOINTS } from '@/api/endpoints';
+import { authService } from '@/features/auth/services/authService';
 
 const PROFILE_STORAGE_KEY = 'hrsjm_admin_profile_data_v1';
 
@@ -37,6 +38,8 @@ export class ProfileService {
         }
         if (u.email) profile.email = u.email;
         if (u.mobile_number) profile.phone = u.mobile_number;
+        if (u.avatar || u.avatar_url) profile.avatar = u.avatar || u.avatar_url;
+        if (u.date_of_birth || u.dob) profile.dateOfBirth = u.date_of_birth || u.dob;
         if (u.membership_number) profile.memberId = u.membership_number;
         if (u.blood_group) profile.bloodGroup = u.blood_group;
         if (u.state) profile.state = u.state;
@@ -88,6 +91,22 @@ export class ProfileService {
     };
     this.saveProfile(updated);
     return updated;
+  }
+
+  public async updatePersonalInfoAsync(input: PersonalInfoInput): Promise<AdminProfile> {
+    const cleanPhone = input.phone.replace(/\D/g, '').slice(-10);
+    await authService.updateMe({
+      full_name: input.fullName.trim(),
+      email: input.email.trim(),
+      ...(cleanPhone.length === 10 ? { mobile_number: cleanPhone } : {}),
+      ...(input.dateOfBirth ? { dob: input.dateOfBirth } : {}),
+    });
+    return this.updatePersonalInfo(input);
+  }
+
+  public async updateAvatarAsync(avatar: string | null): Promise<AdminProfile> {
+    await authService.updateMe({ avatar: avatar || '' });
+    return this.updateAvatar(avatar);
   }
 
   public updateAvatar(avatar: string | null): AdminProfile {
@@ -376,7 +395,7 @@ export class ProfileService {
               </button>
             </div>
             <div class="print-title">Human Rights &  Social Justice Mission (HRSJM)</div>
-            <div class="print-desc">Official Identity Credential Document · Registered Central Trust (Regd: HR/0092/2019)</div>
+            <div class="print-desc">Official Identity Credential Document · Registered Central Trust (Regd: HR018201200116)</div>
 
             <div class="cards-wrapper">
               <!-- FRONT CARD -->

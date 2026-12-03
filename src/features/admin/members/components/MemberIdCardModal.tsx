@@ -454,7 +454,7 @@ export const MemberIdCardModal: React.FC<MemberIdCardModalProps> = ({
                     lineHeight: 1.2,
                   }}
                 >
-                  <b>NOTICE:</b> This card remains the property of Human Rights &amp; Social Justice Mission. Central Registry: hrsjm.org/verify
+                  <b>NOTICE:</b> This card remains the property of Human Rights And Social Justice Mission. Central Registry: hrsjm.org/verify
                 </div>
               </div>
             )}

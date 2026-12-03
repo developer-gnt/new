@@ -8,15 +8,6 @@ import type {
   TrialBalanceReportResponse,
   TrialBalanceSummaryResponse,
 } from '../types/reports.types';
-import {
-  MOCK_BALANCE_SHEET,
-  MOCK_BALANCE_SHEET_SUMMARY,
-  MOCK_PROFIT_LOSS,
-  MOCK_PROFIT_LOSS_SUMMARY,
-  MOCK_REPORTS_ANALYTICS,
-  MOCK_TRIAL_BALANCE,
-  MOCK_TRIAL_BALANCE_SUMMARY,
-} from '../data/reportsFixtures';
 
 // Helper to trigger browser CSV download
 function triggerCsvDownload(csvContent: string, fileName: string): void {
@@ -57,10 +48,11 @@ export const reportsService = {
       if (res && res.kpis) {
         return res;
       }
+      throw new Error('Invalid analytics response received from server.');
     } catch (e) {
-      console.warn('Backend /reports/analytics unavailable, using realistic platform data:', e);
+      console.warn('Backend /reports/analytics unavailable:', e);
+      throw e;
     }
-    return MOCK_REPORTS_ANALYTICS;
   },
 
   // 1. Trial Balance
@@ -81,31 +73,11 @@ export const reportsService = {
       if (res && Array.isArray(res.accounts)) {
         return res;
       }
+      throw new Error('Invalid trial balance response received from server.');
     } catch (e) {
-      console.warn('Backend /reports/trial-balance unavailable, using fixture data:', e);
+      console.warn('Backend /reports/trial-balance unavailable:', e);
+      throw e;
     }
-
-    // Filter mock data according to params
-    let filtered = [...MOCK_TRIAL_BALANCE.accounts];
-    if (params.account_type && params.account_type !== 'ALL') {
-      filtered = filtered.filter(a => a.account.account_type === params.account_type);
-    }
-    if (!params.include_zero_balances) {
-      filtered = filtered.filter(a => a.debit_balance > 0 || a.credit_balance > 0);
-    }
-
-    const totalDebit = filtered.reduce((s, a) => s + a.debit_balance, 0);
-    const totalCredit = filtered.reduce((s, a) => s + a.credit_balance, 0);
-
-    return {
-      ...MOCK_TRIAL_BALANCE,
-      as_of_date: params.as_of_date,
-      accounts: filtered,
-      total_debit: totalDebit,
-      total_credit: totalCredit,
-      difference: Math.abs(totalDebit - totalCredit),
-      is_balanced: totalDebit === totalCredit,
-    };
   },
 
   async getTrialBalanceSummary(params: { as_of_date: string }): Promise<TrialBalanceSummaryResponse> {
@@ -114,13 +86,11 @@ export const reportsService = {
         `/reports/trial-balance/summary?as_of_date=${encodeURIComponent(params.as_of_date)}&_t=${Date.now()}`
       );
       if (res && res.by_account_type) return res;
+      throw new Error('Invalid trial balance summary response received from server.');
     } catch (e) {
-      console.warn('Backend /reports/trial-balance/summary unavailable, using fixture data:', e);
+      console.warn('Backend /reports/trial-balance/summary unavailable:', e);
+      throw e;
     }
-    return {
-      ...MOCK_TRIAL_BALANCE_SUMMARY,
-      as_of_date: params.as_of_date,
-    };
   },
 
   // 2. Profit & Loss / Income & Expenditure
@@ -137,15 +107,11 @@ export const reportsService = {
       query.set('_t', String(Date.now()));
       const res = await apiClient.get<ProfitLossReportResponse>(`/reports/profit-loss?${query.toString()}`);
       if (res && res.income && res.expenses) return res;
+      throw new Error('Invalid profit & loss response received from server.');
     } catch (e) {
-      console.warn('Backend /reports/profit-loss unavailable, using fixture data:', e);
+      console.warn('Backend /reports/profit-loss unavailable:', e);
+      throw e;
     }
-
-    return {
-      ...MOCK_PROFIT_LOSS,
-      from_date: params.from_date || MOCK_PROFIT_LOSS.from_date,
-      to_date: params.to_date || MOCK_PROFIT_LOSS.to_date,
-    };
   },
 
   async getProfitLossSummary(params: { from_date?: string; to_date?: string }): Promise<ProfitLossSummaryResponse> {
@@ -156,15 +122,11 @@ export const reportsService = {
       query.set('_t', String(Date.now()));
       const res = await apiClient.get<ProfitLossSummaryResponse>(`/reports/profit-loss/summary?${query.toString()}`);
       if (res && res.total_income !== undefined) return res;
+      throw new Error('Invalid profit & loss summary response received from server.');
     } catch (e) {
-      console.warn('Backend /reports/profit-loss/summary unavailable, using fixture data:', e);
+      console.warn('Backend /reports/profit-loss/summary unavailable:', e);
+      throw e;
     }
-
-    return {
-      ...MOCK_PROFIT_LOSS_SUMMARY,
-      from_date: params.from_date || MOCK_PROFIT_LOSS_SUMMARY.from_date,
-      to_date: params.to_date || MOCK_PROFIT_LOSS_SUMMARY.to_date,
-    };
   },
 
   // 3. Balance Sheet
@@ -174,14 +136,11 @@ export const reportsService = {
         `/reports/balance-sheet?as_of_date=${encodeURIComponent(params.as_of_date)}&_t=${Date.now()}`
       );
       if (res && res.assets && res.liabilities && res.equity) return res;
+      throw new Error('Invalid balance sheet response received from server.');
     } catch (e) {
-      console.warn('Backend /reports/balance-sheet unavailable, using fixture data:', e);
+      console.warn('Backend /reports/balance-sheet unavailable:', e);
+      throw e;
     }
-
-    return {
-      ...MOCK_BALANCE_SHEET,
-      as_of_date: params.as_of_date,
-    };
   },
 
   async getBalanceSheetSummary(params: { as_of_date: string }): Promise<BalanceSheetSummaryResponse> {
@@ -190,14 +149,11 @@ export const reportsService = {
         `/reports/balance-sheet/summary?as_of_date=${encodeURIComponent(params.as_of_date)}&_t=${Date.now()}`
       );
       if (res && res.total_assets !== undefined) return res;
+      throw new Error('Invalid balance sheet summary response received from server.');
     } catch (e) {
-      console.warn('Backend /reports/balance-sheet/summary unavailable, using fixture data:', e);
+      console.warn('Backend /reports/balance-sheet/summary unavailable:', e);
+      throw e;
     }
-
-    return {
-      ...MOCK_BALANCE_SHEET_SUMMARY,
-      as_of_date: params.as_of_date,
-    };
   },
 
   // ==========================================
@@ -379,7 +335,7 @@ export const reportsService = {
       <body>
         <div class="header">
           <div class="org-title">Human Rights &  Social Justice Mission</div>
-          <div class="org-sub">Registered National Human Rights NGO • Regd No: HR/0092/2019 • 80G & 12A Certified</div>
+          <div class="org-sub">Registered National Human Rights NGO • Regd No: HR018201200116 • 80G & 12A Certified</div>
           <div class="report-title">${title}</div>
           <div class="report-meta">Generated on ${new Date().toLocaleString('en-IN')} | Strict Audit & General Ledger Copy</div>
         </div>

@@ -178,13 +178,13 @@ export const ExpenseDetailsPage: React.FC = () => {
             <img src={hrsjmLogo} alt="HRSJM Logo" style={styles.logoImg} />
           </div>
           <div style={styles.orgInfo}>
-            <h1 style={styles.orgTitle}>HUMAN RIGHTS &amp; SOCIAL JUSTICE MISSION</h1>
+            <h1 style={styles.orgTitle}>Human Rights And Social Justice Mission</h1>
             <div style={styles.orgHindi}>मानव अधिकार एवं सामाजिक न्याय मिशन</div>
             <div style={styles.orgTagline}>
               National Organization for Human Rights Advocacy, Social Justice, Legal Aid &amp; Public Welfare
             </div>
             <div style={styles.orgRegLine}>
-              Registered under Societies Registration Act XXI of 1860 • NITI Aayog NGO-Darpan Regd: UP/2021/0285655 • Section 12A &amp; 80G Certified
+              Registered under Societies Registration Act XXI of 1860 • Section 12A &amp; 80G Certified
               <br />
               Central Secretariat: New Delhi / Lucknow, Uttar Pradesh, India • contact@hrsjm.org • www.hrsjm.org
             </div>
@@ -220,10 +220,10 @@ export const ExpenseDetailsPage: React.FC = () => {
                 {voucher.payment_method === 'UPI'
                   ? 'UPI'
                   : voucher.payment_method === 'CASH'
-                  ? 'Cash'
-                  : voucher.payment_method === 'BANK_TRANSFER'
-                  ? 'Bank Transfer'
-                  : voucher.payment_method}
+                    ? 'Cash'
+                    : voucher.payment_method === 'BANK_TRANSFER'
+                      ? 'Bank Transfer'
+                      : voucher.payment_method}
               </td>
             </tr>
             <tr>
@@ -232,8 +232,8 @@ export const ExpenseDetailsPage: React.FC = () => {
                 {voucher.payment_method === 'UPI'
                   ? 'UPI (Bank Account)'
                   : voucher.payment_method === 'CASH'
-                  ? (voucher.paid_from_account?.account_name || 'Cash Account')
-                  : (voucher.paid_from_account?.account_name || 'Bank Account')}
+                    ? (voucher.paid_from_account?.account_name || 'Cash Account')
+                    : (voucher.paid_from_account?.account_name || 'Bank Account')}
               </td>
               <td style={styles.metaLabel}>External Ref / Bill #</td>
               <td style={{ ...styles.metaVal, fontFamily: 'monospace' }}>{voucher.reference_number || '—'}</td>
@@ -414,7 +414,7 @@ export const ExpenseDetailsPage: React.FC = () => {
 
         {/* Official Statutory Footer */}
         <div style={styles.footerNote}>
-          This is an official computer-generated payment disbursement voucher of <strong>Human Rights &amp; Social Justice Mission</strong>.
+          This is an official computer-generated payment disbursement voucher of <strong>Human Rights And Social Justice Mission</strong>.
           <br />
           Certified for statutory society audit under the Societies Registration Act XXI of 1860. Retain for official accounting records.
         </div>

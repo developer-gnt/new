@@ -69,9 +69,8 @@ export const IdCardSvgPreview: React.FC<IdCardSvgPreviewProps> = ({
       <div
         onClick={() => interactive && setIsFlipped((prev) => !prev)}
         title={interactive ? 'Click to flip card' : undefined}
-        className={`relative select-none transition-all duration-300 ${
-          interactive ? 'cursor-pointer hover:scale-[1.01]' : ''
-        }`}
+        className={`relative select-none transition-all duration-300 ${interactive ? 'cursor-pointer hover:scale-[1.01]' : ''
+          }`}
         style={{
           width: '100%',
           maxWidth: '440px',
@@ -123,7 +122,7 @@ export const IdCardSvgPreview: React.FC<IdCardSvgPreviewProps> = ({
                     HRSJM
                   </div>
                   <div className="font-extrabold text-[#082046] text-[6.5px] sm:text-[8px] uppercase tracking-wider leading-tight mt-0.5 whitespace-nowrap">
-                    HUMAN RIGHTS &amp; SOCIAL JUSTICE MISSION
+                    Human Rights And Social Justice Mission
                   </div>
                   <div className="font-bold text-[#082046] text-[8px] sm:text-[9.5px] leading-tight mt-0.5 flex items-center gap-1">
                     <span>मानव अधिकार एवं सामाजिक न्याय मिशन</span>
@@ -135,9 +134,8 @@ export const IdCardSvgPreview: React.FC<IdCardSvgPreviewProps> = ({
             {/* 2. Status Pill (Top Right over Navy Area) */}
             <div className="absolute top-3.5 right-3.5 z-10">
               <span
-                className={`inline-flex items-center justify-center px-3.5 py-0.5 rounded-full text-white text-[9.5px] sm:text-[10.5px] font-bold tracking-wide shadow-xs ${
-                  isActive ? 'bg-[#1E6539]' : 'bg-amber-600'
-                }`}
+                className={`inline-flex items-center justify-center px-3.5 py-0.5 rounded-full text-white text-[9.5px] sm:text-[10.5px] font-bold tracking-wide shadow-xs ${isActive ? 'bg-[#1E6539]' : 'bg-amber-600'
+                  }`}
               >
                 {statusLabel}
               </span>
@@ -245,7 +243,7 @@ export const IdCardSvgPreview: React.FC<IdCardSvgPreviewProps> = ({
                 Central Registry &amp; Verification
               </div>
               <div className="text-[8px] text-slate-300">
-                Human Rights &amp; Social Justice Mission • Regd No. HR/0092/2019
+                Human Rights And Social Justice Mission • Regd No. HR018201200116
               </div>
             </div>
 

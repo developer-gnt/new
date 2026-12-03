@@ -40,13 +40,20 @@ class ProfileStore {
     return this.state.profile;
   }
 
-  public updatePersonalInfo = (input: PersonalInfoInput): void => {
-    const updated = profileService.updatePersonalInfo(input);
-    this.state = {
-      ...this.state,
-      profile: updated,
-      stagedMessage: 'Personal information updated successfully.',
-    };
+  public updatePersonalInfo = async (input: PersonalInfoInput): Promise<void> => {
+    try {
+      const updated = await profileService.updatePersonalInfoAsync(input);
+      this.state = {
+        ...this.state,
+        profile: updated,
+        stagedMessage: 'Personal information saved successfully.',
+      };
+    } catch (err: any) {
+      this.state = {
+        ...this.state,
+        stagedMessage: err?.message || 'Failed to save personal information to server.',
+      };
+    }
     this.notify();
   };
 
@@ -55,18 +62,25 @@ class ProfileStore {
     this.state = {
       ...this.state,
       profile: updated,
-      stagedMessage: 'Administrative details updated successfully.',
+      stagedMessage: 'Administrative details updated locally.',
     };
     this.notify();
   };
 
-  public updateAvatar = (avatar: string | null): void => {
-    const updated = profileService.updateAvatar(avatar);
-    this.state = {
-      ...this.state,
-      profile: updated,
-      stagedMessage: 'Profile avatar updated successfully.',
-    };
+  public updateAvatar = async (avatar: string | null): Promise<void> => {
+    try {
+      const updated = await profileService.updateAvatarAsync(avatar);
+      this.state = {
+        ...this.state,
+        profile: updated,
+        stagedMessage: 'Profile avatar saved successfully.',
+      };
+    } catch (err: any) {
+      this.state = {
+        ...this.state,
+        stagedMessage: err?.message || 'Failed to save profile avatar to server.',
+      };
+    }
     this.notify();
   };
 

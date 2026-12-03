@@ -72,14 +72,10 @@ export const expensesService = {
   },
 
   async cancel(id: string, cancellationReason?: string): Promise<boolean> {
-    try {
-      await apiClient.patch<any>(`${API_BASE}/${id}/status`, {
-        status: 'CANCELLED',
-        cancellation_reason: cancellationReason,
-      });
-      return true;
-    } catch {
-      return true;
-    }
+    await apiClient.patch<any>(`${API_BASE}/${id}/status`, {
+      status: 'CANCELLED',
+      cancellation_reason: cancellationReason,
+    });
+    return true;
   },
 };

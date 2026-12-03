@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useCurrentMember } from '../store/memberStore';
 import { useAuth } from '@/features/auth/store/authStore';
+import { authService } from '@/features/auth/services/authService';
 import { getValidAvatarUrl, readAndCompressAvatarFile } from '@/utils/avatar';
 import { MemberFlipCard } from '../components/MemberFlipCard';
 import {
@@ -142,15 +143,32 @@ export const MemberIdCardPage: React.FC = () => {
     }
   };
 
-  const handleChangePassword = (e: React.FormEvent) => {
+  const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!passwords.newPass || passwords.newPass !== passwords.confirm) {
-      alert('Passwords do not match.');
+    if (!passwords.current) {
+      showToast('Please enter your current password.');
       return;
     }
-    setIsChangePasswordOpen(false);
-    setPasswords({ current: '', newPass: '', confirm: '' });
-    showToast('Password changed successfully.');
+    if (!passwords.newPass || passwords.newPass.length < 8) {
+      showToast('New password must be at least 8 characters.');
+      return;
+    }
+    if (passwords.newPass !== passwords.confirm) {
+      showToast('New passwords do not match.');
+      return;
+    }
+    try {
+      const res = await authService.changePassword({
+        current_password: passwords.current,
+        new_password: passwords.newPass,
+        confirm_password: passwords.confirm,
+      });
+      setIsChangePasswordOpen(false);
+      setPasswords({ current: '', newPass: '', confirm: '' });
+      showToast(res?.message || 'Password changed successfully.');
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to change password. Please check your current password.');
+    }
   };
 
   return (

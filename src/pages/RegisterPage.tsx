@@ -305,7 +305,7 @@ export const RegisterPage: React.FC = () => {
                 HRSJM
               </div>
               <div className="text-[10px] font-bold text-[#E9B82E] tracking-wider uppercase mt-0.5">
-                Human Rights &amp; Social Justice Mission
+                Human Rights And Social Justice Mission
               </div>
             </div>
           </div>
@@ -673,19 +673,17 @@ export const RegisterPage: React.FC = () => {
                   Full Legal Name <span className="text-rose-500">*</span>
                 </label>
                 <div
-                  className={`flex items-center px-3.5 py-2.5 bg-slate-50 border rounded-xl transition ${
-                    fieldErrors.fullName
+                  className={`flex items-center px-3.5 py-2.5 bg-slate-50 border rounded-xl transition ${fieldErrors.fullName
                       ? 'border-rose-300 bg-rose-50/20'
                       : focusedField === 'fullName'
-                      ? 'border-[#06294D] bg-white ring-2 ring-[#06294D]/10'
-                      : 'border-slate-200 hover:border-slate-300'
-                  }`}
+                        ? 'border-[#06294D] bg-white ring-2 ring-[#06294D]/10'
+                        : 'border-slate-200 hover:border-slate-300'
+                    }`}
                 >
                   <User
                     size={18}
-                    className={`mr-2.5 shrink-0 ${
-                      fieldErrors.fullName ? 'text-rose-500' : 'text-slate-400'
-                    }`}
+                    className={`mr-2.5 shrink-0 ${fieldErrors.fullName ? 'text-rose-500' : 'text-slate-400'
+                      }`}
                   />
                   <input
                     type="text"
@@ -717,19 +715,17 @@ export const RegisterPage: React.FC = () => {
                   Mobile Number <span className="text-rose-500">*</span>
                 </label>
                 <div
-                  className={`flex items-center px-3.5 py-2.5 bg-slate-50 border rounded-xl transition ${
-                    fieldErrors.phone
+                  className={`flex items-center px-3.5 py-2.5 bg-slate-50 border rounded-xl transition ${fieldErrors.phone
                       ? 'border-rose-300 bg-rose-50/20'
                       : focusedField === 'phone'
-                      ? 'border-[#06294D] bg-white ring-2 ring-[#06294D]/10'
-                      : 'border-slate-200 hover:border-slate-300'
-                  }`}
+                        ? 'border-[#06294D] bg-white ring-2 ring-[#06294D]/10'
+                        : 'border-slate-200 hover:border-slate-300'
+                    }`}
                 >
                   <Phone
                     size={18}
-                    className={`mr-2 shrink-0 ${
-                      fieldErrors.phone ? 'text-rose-500' : 'text-slate-400'
-                    }`}
+                    className={`mr-2 shrink-0 ${fieldErrors.phone ? 'text-rose-500' : 'text-slate-400'
+                      }`}
                   />
                   <span className="text-xs font-bold text-slate-600 bg-slate-200/70 px-2 py-0.5 rounded-md mr-2.5 select-none">
                     {formData.countryCode}
@@ -775,19 +771,17 @@ export const RegisterPage: React.FC = () => {
                   Email Address <span className="text-rose-500">*</span>
                 </label>
                 <div
-                  className={`flex items-center px-3.5 py-2.5 bg-slate-50 border rounded-xl transition ${
-                    fieldErrors.email
+                  className={`flex items-center px-3.5 py-2.5 bg-slate-50 border rounded-xl transition ${fieldErrors.email
                       ? 'border-rose-300 bg-rose-50/20'
                       : focusedField === 'email'
-                      ? 'border-[#06294D] bg-white ring-2 ring-[#06294D]/10'
-                      : 'border-slate-200 hover:border-slate-300'
-                  }`}
+                        ? 'border-[#06294D] bg-white ring-2 ring-[#06294D]/10'
+                        : 'border-slate-200 hover:border-slate-300'
+                    }`}
                 >
                   <Mail
                     size={18}
-                    className={`mr-2.5 shrink-0 ${
-                      fieldErrors.email ? 'text-rose-500' : 'text-slate-400'
-                    }`}
+                    className={`mr-2.5 shrink-0 ${fieldErrors.email ? 'text-rose-500' : 'text-slate-400'
+                      }`}
                   />
                   <input
                     type="email"
@@ -863,11 +857,10 @@ export const RegisterPage: React.FC = () => {
                 Gender <span className="text-slate-400 font-normal">(Optional)</span>
               </label>
               <div
-                className={`flex items-center px-3.5 py-2.5 bg-slate-50 border rounded-xl transition ${
-                  focusedField === 'gender'
+                className={`flex items-center px-3.5 py-2.5 bg-slate-50 border rounded-xl transition ${focusedField === 'gender'
                     ? 'border-[#06294D] bg-white ring-2 ring-[#06294D]/10'
                     : 'border-slate-200 hover:border-slate-300'
-                }`}
+                  }`}
               >
                 <Users size={18} className="mr-2.5 text-slate-400 shrink-0" />
                 <select
@@ -894,19 +887,17 @@ export const RegisterPage: React.FC = () => {
                   Create Password <span className="text-rose-500">*</span>
                 </label>
                 <div
-                  className={`flex items-center px-3.5 py-2.5 bg-slate-50 border rounded-xl transition ${
-                    fieldErrors.password
+                  className={`flex items-center px-3.5 py-2.5 bg-slate-50 border rounded-xl transition ${fieldErrors.password
                       ? 'border-rose-300 bg-rose-50/20'
                       : focusedField === 'password'
-                      ? 'border-[#06294D] bg-white ring-2 ring-[#06294D]/10'
-                      : 'border-slate-200 hover:border-slate-300'
-                  }`}
+                        ? 'border-[#06294D] bg-white ring-2 ring-[#06294D]/10'
+                        : 'border-slate-200 hover:border-slate-300'
+                    }`}
                 >
                   <Lock
                     size={18}
-                    className={`mr-2.5 shrink-0 ${
-                      fieldErrors.password ? 'text-rose-500' : 'text-slate-400'
-                    }`}
+                    className={`mr-2.5 shrink-0 ${fieldErrors.password ? 'text-rose-500' : 'text-slate-400'
+                      }`}
                   />
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -946,19 +937,17 @@ export const RegisterPage: React.FC = () => {
                   Confirm Password <span className="text-rose-500">*</span>
                 </label>
                 <div
-                  className={`flex items-center px-3.5 py-2.5 bg-slate-50 border rounded-xl transition ${
-                    fieldErrors.confirmPassword
+                  className={`flex items-center px-3.5 py-2.5 bg-slate-50 border rounded-xl transition ${fieldErrors.confirmPassword
                       ? 'border-rose-300 bg-rose-50/20'
                       : focusedField === 'confirmPassword'
-                      ? 'border-[#06294D] bg-white ring-2 ring-[#06294D]/10'
-                      : 'border-slate-200 hover:border-slate-300'
-                  }`}
+                        ? 'border-[#06294D] bg-white ring-2 ring-[#06294D]/10'
+                        : 'border-slate-200 hover:border-slate-300'
+                    }`}
                 >
                   <Lock
                     size={18}
-                    className={`mr-2.5 shrink-0 ${
-                      fieldErrors.confirmPassword ? 'text-rose-500' : 'text-slate-400'
-                    }`}
+                    className={`mr-2.5 shrink-0 ${fieldErrors.confirmPassword ? 'text-rose-500' : 'text-slate-400'
+                      }`}
                   />
                   <input
                     type={showConfirmPassword ? 'text' : 'password'}

@@ -307,8 +307,8 @@ export const UserTransactionsPage: React.FC = () => {
                   setLoading(true);
                 }}
                 className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold border-b-2 transition-all cursor-pointer ${isActive
-                    ? 'border-[#011F39] text-[#011F39]'
-                    : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+                  ? 'border-[#011F39] text-[#011F39]'
+                  : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
                   }`}
               >
                 {tab.label}
@@ -664,7 +664,7 @@ export const UserTransactionsPage: React.FC = () => {
                   <div>
                     <p className="font-bold">50% Income Tax Deduction Under Section 80G</p>
                     <p className="text-[11px] text-emerald-800 mt-0.5 leading-relaxed">
-                      Donation Amount: <strong>₹{selectedTxn.amount.toLocaleString('en-IN')}</strong> • Allowable 50% IT Deduction: <strong>₹{Math.round(selectedTxn.amount * 0.5).toLocaleString('en-IN')}</strong>. Validated under Section 80G(5)(vi) (URN: AABTH4589KF20214).
+                      Donation Amount: <strong>₹{selectedTxn.amount.toLocaleString('en-IN')}</strong> • Allowable 50% IT Deduction: <strong>₹{Math.round(selectedTxn.amount * 0.5).toLocaleString('en-IN')}</strong>. Validated under Section 80G(5)(vi) (URN: AAAAH9154MF20214).
                     </p>
                   </div>
                 </div>
@@ -766,7 +766,7 @@ export const UserTransactionsPage: React.FC = () => {
                     मानव अधिकार एवं सामाजिक न्याय मिशन
                   </p>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    National HQ: New Delhi, India • Regd. No: HR/0092/2019 • PAN: AABTH4589K
+                    National HQ: New Delhi, India • Regd. No: HR018201200116 • PAN: AAAAH9154M
                   </p>
                   <p className="text-[11px] text-slate-500">
                     Section 12A & 80G Certified Non-Profit Organization
@@ -843,7 +843,7 @@ export const UserTransactionsPage: React.FC = () => {
                     </div>
                     <div className="text-[10.5px] text-amber-800 mt-1">
                       Donations made to Human Rights &  Social Justice Mission are eligible for deduction under
-                      Section 80G(5)(vi) of the Income Tax Act 1961 (URN: AABTH4589KF20214).
+                      Section 80G(5)(vi) of the Income Tax Act 1961 (URN: AAAAH9154MF20214).
                     </div>
                   </div>
                 ) : (

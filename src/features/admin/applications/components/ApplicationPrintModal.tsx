@@ -273,7 +273,7 @@ export const ApplicationPrintModal: React.FC<ApplicationPrintModalProps> = ({
                       textTransform: 'uppercase',
                     }}
                   >
-                    Human Rights &amp; Social Justice Mission
+                    Human Rights And Social Justice Mission
                   </h1>
                   <h2
                     style={{
@@ -286,7 +286,7 @@ export const ApplicationPrintModal: React.FC<ApplicationPrintModalProps> = ({
                     मानव अधिकार एवं सामाजिक न्याय मिशन
                   </h2>
                   <p style={{ fontSize: '10px', color: '#64748B', margin: '3px 0 0' }}>
-                    Reg. No: HR/0092/2019 • PAN: AABTH4589K • NITI Aayog: DL/2021/0284562 • 12A &amp; 80G Certified
+                    Reg. No: HR018201200116 • PAN: AAAAH9154M • 12A &amp; 80G Certified
                   </p>
                 </div>
               </div>
@@ -631,7 +631,7 @@ export const ApplicationPrintModal: React.FC<ApplicationPrintModalProps> = ({
             >
               <strong style={{ color: '#06294D' }}>Solemn Declaration &amp; Mission Pledge:</strong>
               <p style={{ margin: '4px 0 0' }}>
-                I hereby solemnly affirm and declare that the particulars furnished above are true, complete, and authentic to the best of my knowledge. I promise to abide by the Constitution, bylaws, and ethical charter of the Human Rights &amp; Social Justice Mission. I shall relentlessly protect the constitutional and humanitarian rights of all citizens without distinction of caste, religion, gender, or status.
+                I hereby solemnly affirm and declare that the particulars furnished above are true, complete, and authentic to the best of my knowledge. I promise to abide by the Constitution, bylaws, and ethical charter of the Human Rights And Social Justice Mission. I shall relentlessly protect the constitutional and humanitarian rights of all citizens without distinction of caste, religion, gender, or status.
               </p>
             </div>
 

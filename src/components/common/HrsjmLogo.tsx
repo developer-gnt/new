@@ -66,9 +66,8 @@ export const HrsjmLogo: React.FC<HrsjmLogoProps> = ({
   return (
     <div
       style={style}
-      className={`flex ${
-        isVertical ? 'flex-col text-center' : 'flex-row text-left'
-      } items-center gap-2.5 ${className}`}
+      className={`flex ${isVertical ? 'flex-col text-center' : 'flex-row text-left'
+        } items-center gap-2.5 ${className}`}
     >
       {showIcon && (
         allImagesFailed ? (
@@ -112,23 +111,20 @@ export const HrsjmLogo: React.FC<HrsjmLogoProps> = ({
 
       {showWordmark && (
         <div
-          className={`flex flex-col ${
-            isVertical ? 'items-center mt-2' : ''
-          } leading-tight select-none`}
+          className={`flex flex-col ${isVertical ? 'items-center mt-2' : ''
+            } leading-tight select-none`}
         >
           <span
-            className={`font-serif font-black tracking-wider ${
-              isLight ? 'text-white' : 'text-[#011F39]'
-            }`}
+            className={`font-serif font-black tracking-wider ${isLight ? 'text-white' : 'text-[#011F39]'
+              }`}
             style={{ fontSize: `${Math.max(13, dim * 0.42)}px` }}
           >
             {title}
           </span>
           {subtitle ? (
             <span
-              className={`font-semibold tracking-wider mt-0.5 ${
-                isLight ? 'text-[#FAD465]' : 'text-[#174A78]'
-              }`}
+              className={`font-semibold tracking-wider mt-0.5 ${isLight ? 'text-[#FAD465]' : 'text-[#174A78]'
+                }`}
               style={{ fontSize: `${Math.max(10, dim * 0.22)}px` }}
             >
               {subtitle}
@@ -137,17 +133,15 @@ export const HrsjmLogo: React.FC<HrsjmLogoProps> = ({
             showSubtitle && (
               <>
                 <span
-                  className={`font-bold uppercase tracking-widest mt-0.5 ${
-                    isLight ? 'text-[#FAD465]' : 'text-[#06294D]'
-                  }`}
+                  className={`font-bold uppercase tracking-widest mt-0.5 ${isLight ? 'text-[#FAD465]' : 'text-[#06294D]'
+                    }`}
                   style={{ fontSize: `${Math.max(8.5, dim * 0.2)}px` }}
                 >
-                  HUMAN RIGHTS &amp; SOCIAL JUSTICE MISSION
+                  Human Rights And Social Justice Mission
                 </span>
                 <span
-                  className={`tracking-wide font-medium mt-0.5 ${
-                    isLight ? 'text-slate-300' : 'text-slate-500'
-                  }`}
+                  className={`tracking-wide font-medium mt-0.5 ${isLight ? 'text-slate-300' : 'text-slate-500'
+                    }`}
                   style={{ fontSize: `${Math.max(8, dim * 0.18)}px` }}
                 >
                   मानव अधिकार एवं सामाजिक न्याय मिशन

@@ -316,55 +316,55 @@ export const ApplicationDocumentViewerModal: React.FC<ApplicationDocumentViewerM
                 />
               </div>
             ) : (
-            imageError ? (
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '36px 24px', backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', maxWidth: '520px', width: '100%', boxShadow: '0 8px 24px rgba(6, 41, 77, 0.08)' }}>
-                <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#FEF2F2', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-                  <AlertCircle size={26} color="#DC2626" />
+              imageError ? (
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '36px 24px', backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', maxWidth: '520px', width: '100%', boxShadow: '0 8px 24px rgba(6, 41, 77, 0.08)' }}>
+                  <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#FEF2F2', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
+                    <AlertCircle size={26} color="#DC2626" />
+                  </div>
+                  <div style={{ fontSize: '16px', fontWeight: 700, color: '#1E293B' }}>
+                    Document Scan Not Available on Server
+                  </div>
+                  <p style={{ fontSize: '13px', color: '#64748B', marginTop: '8px', lineHeight: '1.5' }}>
+                    The file <code style={{ backgroundColor: '#F1F5F9', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>{document.fileName}</code> is registered with this ticket, but its physical scan was not found in server disk storage.
+                  </p>
+                  <div style={{ marginTop: '20px', display: 'flex', gap: '10px' }}>
+                    <button
+                      type="button"
+                      onClick={() => setImageError(false)}
+                      style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', fontSize: '12px', fontWeight: 600, color: '#334155', cursor: 'pointer' }}
+                    >
+                      Retry Loading
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveView('certificate')}
+                      style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', backgroundColor: '#06294D', color: '#FFFFFF', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                    >
+                      View Statutory Record
+                    </button>
+                  </div>
                 </div>
-                <div style={{ fontSize: '16px', fontWeight: 700, color: '#1E293B' }}>
-                  Document Scan Not Available on Server
+              ) : (
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', height: '100%' }}>
+                  <img
+                    src={resolvedUri}
+                    alt={document.title}
+                    onError={() => {
+                      setImageError(true);
+                    }}
+                    style={{
+                      maxWidth: '100%',
+                      maxHeight: '500px',
+                      transform: `scale(${zoom})`,
+                      transition: 'transform 0.2s ease',
+                      objectFit: 'contain',
+                      borderRadius: '12px',
+                      boxShadow: '0 8px 24px rgba(6, 41, 77, 0.15)',
+                      border: '2px solid #FFFFFF',
+                    }}
+                  />
                 </div>
-                <p style={{ fontSize: '13px', color: '#64748B', marginTop: '8px', lineHeight: '1.5' }}>
-                  The file <code style={{ backgroundColor: '#F1F5F9', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>{document.fileName}</code> is registered with this ticket, but its physical scan was not found in server disk storage.
-                </p>
-                <div style={{ marginTop: '20px', display: 'flex', gap: '10px' }}>
-                  <button
-                    type="button"
-                    onClick={() => setImageError(false)}
-                    style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', fontSize: '12px', fontWeight: 600, color: '#334155', cursor: 'pointer' }}
-                  >
-                    Retry Loading
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveView('certificate')}
-                    style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', backgroundColor: '#06294D', color: '#FFFFFF', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
-                  >
-                    View Statutory Record
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', height: '100%' }}>
-                <img
-                  src={resolvedUri}
-                  alt={document.title}
-                  onError={() => {
-                    setImageError(true);
-                  }}
-                  style={{
-                    maxWidth: '100%',
-                    maxHeight: '500px',
-                    transform: `scale(${zoom})`,
-                    transition: 'transform 0.2s ease',
-                    objectFit: 'contain',
-                    borderRadius: '12px',
-                    boxShadow: '0 8px 24px rgba(6, 41, 77, 0.15)',
-                    border: '2px solid #FFFFFF',
-                  }}
-                />
-              </div>
-            )
+              )
             )
           ) : (
             /* Digital Certificate / Official Credential Sheet */
@@ -415,7 +415,7 @@ export const ApplicationDocumentViewerModal: React.FC<ApplicationDocumentViewerM
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '6px' }}>
                   <Award size={24} color="#06294D" />
                   <span style={{ fontSize: '13px', fontWeight: 800, color: '#06294D', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-                    Human Rights &amp; Social Justice Mission
+                    Human Rights And Social Justice Mission
                   </span>
                 </div>
                 <div style={{ fontSize: '10px', color: '#64748B', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
