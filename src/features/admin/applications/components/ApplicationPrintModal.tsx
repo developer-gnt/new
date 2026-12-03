@@ -218,10 +218,12 @@ export const ApplicationPrintModal: React.FC<ApplicationPrintModalProps> = ({
         <div
           style={{
             flex: 1,
+            minHeight: 0,
             overflowY: 'auto',
             padding: '24px',
             backgroundColor: '#F1F5F9',
             display: 'flex',
+            alignItems: 'flex-start',
             justifyContent: 'center',
           }}
         >
@@ -232,6 +234,7 @@ export const ApplicationPrintModal: React.FC<ApplicationPrintModalProps> = ({
             style={{
               width: '100%',
               maxWidth: '780px',
+              height: 'fit-content',
               backgroundColor: '#FFFFFF',
               border: '2px solid #06294D',
               borderRadius: '8px',

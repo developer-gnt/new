@@ -108,15 +108,8 @@ export class SettingsService {
         ...org,
       },
     };
+    await apiClient.put(ENDPOINTS.settings.updateByKey('organization'), updated.organization);
     this.saveSettings(updated);
-
-    try {
-      await apiClient.put(ENDPOINTS.settings.updateByKey('organization'), updated.organization);
-    } catch (err) {
-      console.warn('[SettingsService] Failed to persist organization to backend:', err);
-      throw err;
-    }
-
     return updated;
   }
 
@@ -129,15 +122,8 @@ export class SettingsService {
         ...notifs,
       },
     };
+    await apiClient.put(ENDPOINTS.settings.updateByKey('notifications'), updated.notifications);
     this.saveSettings(updated);
-
-    try {
-      await apiClient.put(ENDPOINTS.settings.updateByKey('notifications'), updated.notifications);
-    } catch (err) {
-      console.warn('[SettingsService] Failed to persist notifications to backend:', err);
-      throw err;
-    }
-
     return updated;
   }
 
@@ -150,15 +136,8 @@ export class SettingsService {
         ...sec,
       },
     };
+    await apiClient.put(ENDPOINTS.settings.updateByKey('security'), updated.security);
     this.saveSettings(updated);
-
-    try {
-      await apiClient.put(ENDPOINTS.settings.updateByKey('security'), updated.security);
-    } catch (err) {
-      console.warn('[SettingsService] Failed to persist security to backend:', err);
-      throw err;
-    }
-
     return updated;
   }
 
@@ -171,32 +150,19 @@ export class SettingsService {
         ...sys,
       },
     };
+    await apiClient.put(ENDPOINTS.settings.updateByKey('system'), updated.system);
     this.saveSettings(updated);
-
-    try {
-      await apiClient.put(ENDPOINTS.settings.updateByKey('system'), updated.system);
-    } catch (err) {
-      console.warn('[SettingsService] Failed to persist system to backend:', err);
-      throw err;
-    }
-
     return updated;
   }
 
   public async resetToDefaults(): Promise<AdminSettingsState> {
+    await Promise.all([
+      apiClient.put(ENDPOINTS.settings.updateByKey('organization'), INITIAL_SETTINGS.organization),
+      apiClient.put(ENDPOINTS.settings.updateByKey('notifications'), INITIAL_SETTINGS.notifications),
+      apiClient.put(ENDPOINTS.settings.updateByKey('security'), INITIAL_SETTINGS.security),
+      apiClient.put(ENDPOINTS.settings.updateByKey('system'), INITIAL_SETTINGS.system),
+    ]);
     this.saveSettings(INITIAL_SETTINGS);
-
-    try {
-      await Promise.allSettled([
-        apiClient.put(ENDPOINTS.settings.updateByKey('organization'), INITIAL_SETTINGS.organization),
-        apiClient.put(ENDPOINTS.settings.updateByKey('notifications'), INITIAL_SETTINGS.notifications),
-        apiClient.put(ENDPOINTS.settings.updateByKey('security'), INITIAL_SETTINGS.security),
-        apiClient.put(ENDPOINTS.settings.updateByKey('system'), INITIAL_SETTINGS.system),
-      ]);
-    } catch (err) {
-      console.warn('[SettingsService] Failed to persist defaults to backend:', err);
-    }
-
     return INITIAL_SETTINGS;
   }
 

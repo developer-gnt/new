@@ -6,7 +6,7 @@ interface AvatarPickerModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentAvatar?: string | null;
-  onSelectAvatar: (url: string | null) => void;
+  onSelectAvatar: (url: string | null) => Promise<void> | void;
 }
 
 export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
@@ -17,6 +17,8 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
 }) => {
   const [selectedUrl, setSelectedUrl] = useState<string | null>(currentAvatar || null);
   const [customUrl, setCustomUrl] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -41,9 +43,18 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
     }
   };
 
-  const handleSave = () => {
-    onSelectAvatar(selectedUrl);
-    onClose();
+  const handleSave = async () => {
+    if (saving) return;
+    setSaving(true);
+    setSubmitError(null);
+    try {
+      await onSelectAvatar(selectedUrl);
+      onClose();
+    } catch (err: unknown) {
+      setSubmitError(err instanceof Error ? err.message : 'Failed to update profile photo.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -60,6 +71,11 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
         </div>
 
         <div style={styles.body}>
+          {submitError && (
+            <div style={{ padding: '10px 12px', borderRadius: 8, backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: 13 }}>
+              {submitError}
+            </div>
+          )}
           {/* Active Preview */}
           <div style={styles.previewSection}>
             <div style={styles.previewCircle}>

@@ -9,7 +9,6 @@ import type {
 } from '../types/user.types';
 import { usersService } from '../services/usersService';
 import { getValidAvatarUrl } from '@/utils/avatar';
-import { INITIAL_DEV_USERS } from '../data/userFixtures';
 import { getAuthToken, setAuthToken, buildUrl } from '@/api';
 
 const STORAGE_KEY = 'hrsjm_registered_users';
@@ -92,7 +91,7 @@ class UsersStore {
     } catch {
       // Ignore localStorage errors
     }
-    return [...INITIAL_DEV_USERS];
+    return [];
   }
 
   private persistUsers(): void {
@@ -289,8 +288,7 @@ class UsersStore {
         this.users = localOnlyUsers;
         this.notify();
       }
-    } catch (err) {
-      console.warn('[UsersStore] Failed to fetch users from backend:', err);
+    } catch {
       this.notify();
     }
     return this.getAllUsers();

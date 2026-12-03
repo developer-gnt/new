@@ -49,8 +49,8 @@ export const MemberSettingsPage: React.FC = () => {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
 
-  // Security Toggles (local device UI preference)
-  const [biometricLock, setBiometricLock] = useState<boolean>(() => {
+  // Security Toggles
+  const [biometricLock, setBiometricLock] = useState(() => {
     try {
       return localStorage.getItem('hrsjm_member_biometric_lock') === 'true';
     } catch {
@@ -82,11 +82,14 @@ export const MemberSettingsPage: React.FC = () => {
 
     setIsSavingProfile(true);
     try {
-      await updateProfile({
+      const ok = await updateProfile({
         full_name: fullName.trim(),
         email: email.trim(),
-        phone: phone.trim(),
+        mobile_number: phone.trim(),
       });
+      if (!ok) {
+        throw new Error('Failed to update personal information. Please try again.');
+      }
       setProfileSuccess('Personal information updated successfully.');
       setTimeout(() => setProfileSuccess(null), 4000);
     } catch (err: any) {

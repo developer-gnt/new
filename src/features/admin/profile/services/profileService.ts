@@ -38,13 +38,13 @@ export class ProfileService {
         }
         if (u.email) profile.email = u.email;
         if (u.mobile_number) profile.phone = u.mobile_number;
-        if (u.avatar || u.avatar_url) profile.avatar = u.avatar || u.avatar_url;
-        if (u.date_of_birth || u.dob) profile.dateOfBirth = u.date_of_birth || u.dob;
         if (u.membership_number) profile.memberId = u.membership_number;
         if (u.blood_group) profile.bloodGroup = u.blood_group;
         if (u.state) profile.state = u.state;
         if (u.city) profile.city = u.city;
         if (u.address) profile.address = u.address;
+        if (u.avatar !== undefined) profile.avatar = u.avatar;
+        if (u.dob) profile.dateOfBirth = u.dob;
       }
       return profile;
     } catch {
@@ -61,7 +61,13 @@ export class ProfileService {
     }
   }
 
-  public updatePersonalInfo(input: PersonalInfoInput): AdminProfile {
+  public async updatePersonalInfo(input: PersonalInfoInput): Promise<AdminProfile> {
+    await authService.updateMe({
+      full_name: input.fullName.trim(),
+      email: input.email.trim(),
+      mobile_number: input.phone.trim(),
+      dob: input.dateOfBirth || null,
+    });
     const current = this.getProfile();
     const updated: AdminProfile = {
       ...current,
@@ -93,23 +99,10 @@ export class ProfileService {
     return updated;
   }
 
-  public async updatePersonalInfoAsync(input: PersonalInfoInput): Promise<AdminProfile> {
-    const cleanPhone = input.phone.replace(/\D/g, '').slice(-10);
+  public async updateAvatar(avatar: string | null): Promise<AdminProfile> {
     await authService.updateMe({
-      full_name: input.fullName.trim(),
-      email: input.email.trim(),
-      ...(cleanPhone.length === 10 ? { mobile_number: cleanPhone } : {}),
-      ...(input.dateOfBirth ? { dob: input.dateOfBirth } : {}),
+      avatar: (avatar ?? null) as unknown as string,
     });
-    return this.updatePersonalInfo(input);
-  }
-
-  public async updateAvatarAsync(avatar: string | null): Promise<AdminProfile> {
-    await authService.updateMe({ avatar: avatar || '' });
-    return this.updateAvatar(avatar);
-  }
-
-  public updateAvatar(avatar: string | null): AdminProfile {
     const current = this.getProfile();
     const updated: AdminProfile = {
       ...current,
@@ -395,7 +388,7 @@ export class ProfileService {
               </button>
             </div>
             <div class="print-title">Human Rights &  Social Justice Mission (HRSJM)</div>
-            <div class="print-desc">Official Identity Credential Document · Registered Central Trust (Regd: HR018201200116)</div>
+            <div class="print-desc">Official Identity Credential Document · Registered Central Trust (Regd: HR/0092/2019)</div>
 
             <div class="cards-wrapper">
               <!-- FRONT CARD -->

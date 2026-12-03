@@ -7,7 +7,7 @@ interface EditPersonalInfoModalProps {
   isOpen: boolean;
   onClose: () => void;
   profile: AdminProfile;
-  onSave: (data: PersonalInfoInput) => void;
+  onSave: (data: PersonalInfoInput) => Promise<void> | void;
 }
 
 export const EditPersonalInfoModal: React.FC<EditPersonalInfoModalProps> = ({
@@ -29,6 +29,8 @@ export const EditPersonalInfoModal: React.FC<EditPersonalInfoModalProps> = ({
   });
 
   const [errors, setErrors] = useState<ValidationErrors>({});
+  const [saving, setSaving] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -52,11 +54,19 @@ export const EditPersonalInfoModal: React.FC<EditPersonalInfoModalProps> = ({
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
-    onSave(formData);
-    onClose();
+    if (!validate() || saving) return;
+    setSaving(true);
+    setSubmitError(null);
+    try {
+      await onSave(formData);
+      onClose();
+    } catch (err: unknown) {
+      setSubmitError(err instanceof Error ? err.message : 'Failed to update profile.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -74,6 +84,11 @@ export const EditPersonalInfoModal: React.FC<EditPersonalInfoModalProps> = ({
 
         <form onSubmit={handleSubmit} style={styles.form}>
           <div style={styles.body}>
+            {submitError && (
+              <div style={{ padding: '10px 12px', borderRadius: 8, backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: 13 }}>
+                {submitError}
+              </div>
+            )}
             {/* Full Name */}
             <div style={styles.formGroup}>
               <label style={styles.label}>Full Legal Name *</label>

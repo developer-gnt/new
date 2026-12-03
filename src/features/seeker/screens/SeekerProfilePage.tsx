@@ -88,8 +88,10 @@ export const SeekerProfilePage: React.FC = () => {
 
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
-    } catch (err: any) {
-      setSaveError(err?.message || 'Failed to save profile changes to server. Please try again.');
+    } catch (err: unknown) {
+      setSaveError(
+        err instanceof Error ? err.message : 'Failed to update profile. Please try again.'
+      );
     } finally {
       setIsSaving(false);
     }
@@ -288,8 +290,8 @@ export const SeekerProfilePage: React.FC = () => {
         </div>
       )}
       {saveError && (
-        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold animate-in fade-in duration-200">
-          {saveError}
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-center gap-2 animate-in fade-in duration-200">
+          <span>{saveError}</span>
         </div>
       )}
 

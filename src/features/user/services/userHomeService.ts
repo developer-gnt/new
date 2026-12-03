@@ -263,10 +263,17 @@ export const userHomeService = {
           return {
             members: Number(data.members ?? data.totalMembers ?? data.activeMembers ?? DEFAULT_IMPACT_STATS.members),
             complaintsHandled: Number(
-              data.complaintsHandled ?? data.complaintsSubmitted ?? data.totalComplaints ?? DEFAULT_IMPACT_STATS.complaintsHandled,
+              data.complaintsHandled ??
+                data.complaintsSubmitted ??
+                data.totalComplaints ??
+                DEFAULT_IMPACT_STATS.complaintsHandled,
             ),
             casesResolved: Number(
-              data.casesResolved ?? data.resolvedComplaints ?? DEFAULT_IMPACT_STATS.casesResolved,
+              data.casesResolved ??
+                data.resolvedCases ??
+                data.resolvedComplaints ??
+                data.complaintsResolved ??
+                DEFAULT_IMPACT_STATS.casesResolved,
             ),
           };
         }

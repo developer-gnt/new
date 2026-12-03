@@ -18,6 +18,7 @@ export interface UploadedDoc {
   size: number;
   type: string;
   dataUrl?: string;
+  file?: File;
 }
 
 export interface ComplaintStep1Props {
@@ -82,6 +83,7 @@ export const ComplaintStep1Details: React.FC<ComplaintStep1Props> = ({
         name: file.name,
         size: file.size,
         type: file.type || 'application/octet-stream',
+        file,
       });
     });
 

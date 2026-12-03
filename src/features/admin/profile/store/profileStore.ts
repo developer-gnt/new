@@ -41,19 +41,12 @@ class ProfileStore {
   }
 
   public updatePersonalInfo = async (input: PersonalInfoInput): Promise<void> => {
-    try {
-      const updated = await profileService.updatePersonalInfoAsync(input);
-      this.state = {
-        ...this.state,
-        profile: updated,
-        stagedMessage: 'Personal information saved successfully.',
-      };
-    } catch (err: any) {
-      this.state = {
-        ...this.state,
-        stagedMessage: err?.message || 'Failed to save personal information to server.',
-      };
-    }
+    const updated = await profileService.updatePersonalInfo(input);
+    this.state = {
+      ...this.state,
+      profile: updated,
+      stagedMessage: 'Personal information updated successfully.',
+    };
     this.notify();
   };
 
@@ -62,25 +55,18 @@ class ProfileStore {
     this.state = {
       ...this.state,
       profile: updated,
-      stagedMessage: 'Administrative details updated locally.',
+      stagedMessage: 'Administrative details updated successfully.',
     };
     this.notify();
   };
 
   public updateAvatar = async (avatar: string | null): Promise<void> => {
-    try {
-      const updated = await profileService.updateAvatarAsync(avatar);
-      this.state = {
-        ...this.state,
-        profile: updated,
-        stagedMessage: 'Profile avatar saved successfully.',
-      };
-    } catch (err: any) {
-      this.state = {
-        ...this.state,
-        stagedMessage: err?.message || 'Failed to save profile avatar to server.',
-      };
-    }
+    const updated = await profileService.updateAvatar(avatar);
+    this.state = {
+      ...this.state,
+      profile: updated,
+      stagedMessage: 'Profile avatar updated successfully.',
+    };
     this.notify();
   };
 
@@ -122,9 +108,9 @@ export const profileStore = new ProfileStore();
 export function useProfile(): {
   profile: AdminProfile;
   stagedMessage: string | null;
-  updatePersonalInfo: (input: PersonalInfoInput) => void;
+  updatePersonalInfo: (input: PersonalInfoInput) => Promise<void>;
   updateAdminDetails: (input: AdminDetailsInput) => void;
-  updateAvatar: (avatar: string | null) => void;
+  updateAvatar: (avatar: string | null) => Promise<void>;
   changePassword: (input: ChangePasswordInput) => Promise<{ success: boolean; message: string }>;
   consumeStagedMessage: () => string | null;
   stageMessage: (msg: string) => void;
