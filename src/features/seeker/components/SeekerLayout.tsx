@@ -151,11 +151,10 @@ export const SeekerLayout: React.FC = () => {
 
       {/* LEFT SIDEBAR (Desktop Fixed/Collapsible + Mobile Slide-Out Drawer) */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 bg-[#06294D] text-white flex flex-col border-r border-[#123F68] shadow-xl transition-all duration-200 ease-in-out ${
-          mobileDrawerOpen
+        className={`fixed top-0 bottom-0 left-0 z-50 bg-[#06294D] text-white flex flex-col border-r border-[#123F68] shadow-xl transition-all duration-200 ease-in-out ${mobileDrawerOpen
             ? 'sidebar-mobile-open translate-x-0 w-72'
             : '-translate-x-full lg:translate-x-0 w-64'
-        } ${desktopCollapsed ? 'lg:w-20' : 'lg:w-64'}`}
+          } ${desktopCollapsed ? 'lg:w-20' : 'lg:w-64'}`}
         aria-label="Donation Seeker Sidebar Navigation"
       >
         {/* Sidebar Brand Header */}
@@ -236,15 +235,13 @@ export const SeekerLayout: React.FC = () => {
                   if (mobileDrawerOpen) setMobileDrawerOpen(false);
                 }}
                 title={desktopCollapsed && !mobileDrawerOpen ? item.label : undefined}
-                className={`relative flex items-center rounded-xl text-xs font-semibold cursor-pointer transition select-none ${
-                  desktopCollapsed && !mobileDrawerOpen
+                className={`relative flex items-center rounded-xl text-xs font-semibold cursor-pointer transition select-none ${desktopCollapsed && !mobileDrawerOpen
                     ? 'justify-center p-3'
                     : 'justify-between px-3.5 py-2.5'
-                } ${
-                  active
+                  } ${active
                     ? 'bg-[#123F68] text-[#FAD465] font-bold shadow-xs'
                     : 'text-[#DBE5EE] hover:text-white hover:bg-white/10'
-                }`}
+                  }`}
               >
                 {/* Active Indicator Left Strip */}
                 {active && (
@@ -254,15 +251,13 @@ export const SeekerLayout: React.FC = () => {
                 <div className="flex items-center gap-3 min-w-0">
                   <Icon
                     size={18}
-                    className={`shrink-0 ${
-                      active ? 'text-[#FAD465]' : 'text-[#DBE5EE]'
-                    }`}
+                    className={`shrink-0 ${active ? 'text-[#FAD465]' : 'text-[#DBE5EE]'
+                      }`}
                   />
                   {(!desktopCollapsed || mobileDrawerOpen) && (
                     <span
-                      className={`truncate ${
-                        active ? 'text-[#FAD465] font-bold' : 'text-[#DBE5EE]'
-                      }`}
+                      className={`truncate ${active ? 'text-[#FAD465] font-bold' : 'text-[#DBE5EE]'
+                        }`}
                     >
                       {item.label}
                     </span>
@@ -312,11 +307,10 @@ export const SeekerLayout: React.FC = () => {
             type="button"
             onClick={handleSignOut}
             title={desktopCollapsed && !mobileDrawerOpen ? 'Sign Out' : undefined}
-            className={`w-full flex items-center rounded-xl text-rose-300 hover:text-white hover:bg-rose-900/40 text-xs font-bold transition cursor-pointer ${
-              desktopCollapsed && !mobileDrawerOpen
+            className={`w-full flex items-center rounded-xl text-rose-300 hover:text-white hover:bg-rose-900/40 text-xs font-bold transition cursor-pointer ${desktopCollapsed && !mobileDrawerOpen
                 ? 'justify-center p-3'
                 : 'justify-center gap-2 py-2 px-3'
-            }`}
+              }`}
           >
             <LogOut size={16} />
             {(!desktopCollapsed || mobileDrawerOpen) && <span>Sign Out</span>}
@@ -326,9 +320,8 @@ export const SeekerLayout: React.FC = () => {
 
       {/* RIGHT MAIN CONTENT WRAPPER */}
       <div
-        className={`flex-1 flex flex-col min-w-0 transition-all duration-200 ease-in-out ${
-          desktopCollapsed ? 'lg:ml-20' : 'lg:ml-64'
-        }`}
+        className={`flex-1 flex flex-col min-w-0 transition-all duration-200 ease-in-out ${desktopCollapsed ? 'lg:ml-20' : 'lg:ml-64'
+          }`}
       >
         {/* TOP HEADER (Exact APK AdminHeader Replication: White bar, 56px, Brand in center, Bell & Avatar right) */}
         <header className="bg-white border-b border-[#DCE4EC] sticky top-0 z-30 shadow-xs min-h-[56px] flex items-center">
@@ -510,7 +503,7 @@ export const SeekerLayout: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="flex items-center gap-3">
               <div>
-                <div className="text-white font-bold text-sm">Human Rights & Social Justice Mission</div>
+                <div className="text-white font-bold text-sm">Human Rights And Social Justice Mission</div>
                 <div className="text-[11px] text-gray-400">
                   Registered Social Welfare NGO • Dedicated to Constitutional Liberties & Humanitarian Aid
                 </div>

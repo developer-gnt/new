@@ -763,7 +763,7 @@ export const UserTransactionsPage: React.FC = () => {
                     Human Rights &  Social Justice Mission
                   </h2>
                   <p className="text-xs font-semibold text-slate-700 mt-0.5">
-                    मानव अधिकार एवं सामाजिक न्याय संरक्षण ट्रस्ट
+                    मानव अधिकार एवं सामाजिक न्याय मिशन
                   </p>
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     National HQ: New Delhi, India • Regd. No: HR/0092/2019 • PAN: AABTH4589K

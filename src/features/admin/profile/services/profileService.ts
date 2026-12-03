@@ -383,7 +383,7 @@ export class ProfileService {
               <div class="card">
                 <div class="card-header">
                   <div class="org-name">Human Rights &  Social Justice Mission</div>
-                  <div class="hindi-sub">मानव अधिकार एवं सामाजिक न्याय</div>
+                  <div class="hindi-sub">मानव अधिकार एवं सामाजिक न्याय मिशन</div>
                 </div>
                 <div class="card-body">
                   <div class="avatar-frame">

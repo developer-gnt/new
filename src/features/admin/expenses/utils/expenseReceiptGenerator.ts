@@ -23,21 +23,21 @@ export function generateOfficialExpenseVoucherHtml(voucher: ExpenseEntryItem): s
   const amountInWords = numberToIndianWords(voucher.amount);
   const accountName = voucher.expense_account?.account_name || 'General Operations & Administration';
   const accountCode = voucher.expense_account?.account_code || '5002';
-  
+
   const paymentMethodDisplay =
     voucher.payment_method === 'UPI'
       ? 'UPI (Digital Transfer)'
       : voucher.payment_method === 'CASH'
-      ? 'Cash-in-Hand'
-      : voucher.payment_method === 'BANK_TRANSFER'
-      ? 'Bank Transfer (NEFT/RTGS/IMPS)'
-      : voucher.payment_method;
+        ? 'Cash-in-Hand'
+        : voucher.payment_method === 'BANK_TRANSFER'
+          ? 'Bank Transfer (NEFT/RTGS/IMPS)'
+          : voucher.payment_method;
 
   const disbursingAccount =
     voucher.payment_method === 'UPI'
       ? 'UPI — Bank Account'
       : voucher.paid_from_account?.account_name ||
-        (voucher.payment_method === 'CASH' ? 'Cash Account (Petty Cash)' : 'Bank Account');
+      (voucher.payment_method === 'CASH' ? 'Cash Account (Petty Cash)' : 'Bank Account');
 
   const isCancelled = voucher.status === 'CANCELLED';
   const isWebApp = Boolean(
@@ -628,7 +628,7 @@ export function generateExpenseVoucherJsPdf(voucher: ExpenseEntryItem): jsPDF {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(14);
   doc.setTextColor(1, 31, 57);
-  doc.text('HUMAN RIGHTS & SOCIAL JUSTICE MISSION', 40, 21);
+  doc.text('Human Rights And Social Justice Mission', 40, 21);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
@@ -678,16 +678,16 @@ export function generateExpenseVoucherJsPdf(voucher: ExpenseEntryItem): jsPDF {
     voucher.payment_method === 'UPI'
       ? 'UPI (Digital Transfer)'
       : voucher.payment_method === 'CASH'
-      ? 'Cash-in-Hand'
-      : voucher.payment_method === 'BANK_TRANSFER'
-      ? 'Bank Transfer'
-      : voucher.payment_method;
+        ? 'Cash-in-Hand'
+        : voucher.payment_method === 'BANK_TRANSFER'
+          ? 'Bank Transfer'
+          : voucher.payment_method;
 
   const disbursingAccount =
     voucher.payment_method === 'UPI'
       ? 'UPI — Bank Account'
       : voucher.paid_from_account?.account_name ||
-        (voucher.payment_method === 'CASH' ? 'Cash Account' : 'Bank Account');
+      (voucher.payment_method === 'CASH' ? 'Cash Account' : 'Bank Account');
 
   // Row 1
   doc.setFont('helvetica', 'bold');
@@ -941,7 +941,7 @@ export function generateExpenseVoucherJsPdf(voucher: ExpenseEntryItem): jsPDF {
   doc.setFontSize(6.8);
   doc.setTextColor(148, 163, 184);
   doc.text(
-    'This is an official computer-generated payment disbursement voucher of Human Rights & Social Justice Mission.',
+    'This is an official computer-generated payment disbursement voucher of Human Rights And Social Justice Mission.',
     W / 2,
     H - 18,
     { align: 'center' }

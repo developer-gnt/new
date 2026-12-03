@@ -291,7 +291,7 @@ export const SeekerRegistrationPage: React.FC = () => {
           ? selectedDocType === 'other'
             ? otherDocName.trim() || 'Other Document'
             : SEEKER_DOCUMENT_OPTIONS.find((d) => d.id === selectedDocType)?.title ||
-              'Identity Proof'
+            'Identity Proof'
           : `Supporting Document - ${f.name}`;
 
       newDocs.push({
@@ -389,7 +389,7 @@ export const SeekerRegistrationPage: React.FC = () => {
         selectedDocType === 'other'
           ? otherDocName.trim() || 'Other Document'
           : SEEKER_DOCUMENT_OPTIONS.find((d) => d.id === selectedDocType)?.title ||
-            'Identity Proof';
+          'Identity Proof';
 
       const result = await seekerService.submitApplication({
         personal,
@@ -421,14 +421,14 @@ export const SeekerRegistrationPage: React.FC = () => {
           if (result.applicationNumber) {
             localStorage.setItem(`hrsjm_app_docs_${result.applicationNumber}`, JSON.stringify(mappedDocs));
           }
-        } catch {}
+        } catch { }
       }
 
       // Ensure application ID is stored for tracking retrieval across the portal
       if (typeof window !== 'undefined' && result?.applicationNumber) {
         try {
           localStorage.setItem('hrsjm_seeker_app_id', result.applicationNumber);
-        } catch {}
+        } catch { }
       }
 
       // Ensure valid authenticated session so applicant can use User Dashboard
@@ -513,7 +513,7 @@ export const SeekerRegistrationPage: React.FC = () => {
                 HRSJM
               </span>
               <span className="text-[10px] tracking-widest text-[#FAD465] uppercase font-semibold block">
-                Human Rights & Social Justice Mission
+                Human Rights And Social Justice Mission
               </span>
             </div>
           </Link>
@@ -572,24 +572,22 @@ export const SeekerRegistrationPage: React.FC = () => {
                     }}
                   >
                     <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs transition-all shadow-sm ${
-                        isPassed
+                      className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs transition-all shadow-sm ${isPassed
                           ? 'bg-emerald-600 text-white ring-4 ring-emerald-100'
                           : isCurrent
-                          ? 'bg-[#011F39] text-[#FAD465] ring-4 ring-[#FAD465]/30'
-                          : 'bg-white border-2 border-slate-300 text-slate-400'
-                      }`}
+                            ? 'bg-[#011F39] text-[#FAD465] ring-4 ring-[#FAD465]/30'
+                            : 'bg-white border-2 border-slate-300 text-slate-400'
+                        }`}
                     >
                       {isPassed ? <Check size={18} strokeWidth={3} /> : item.step}
                     </div>
                     <span
-                      className={`mt-2 text-xs font-semibold whitespace-nowrap ${
-                        isCurrent
+                      className={`mt-2 text-xs font-semibold whitespace-nowrap ${isCurrent
                           ? 'text-[#011F39]'
                           : isPassed
-                          ? 'text-emerald-700'
-                          : 'text-slate-400'
-                      }`}
+                            ? 'text-emerald-700'
+                            : 'text-slate-400'
+                        }`}
                     >
                       {item.label}
                     </span>
@@ -689,11 +687,10 @@ export const SeekerRegistrationPage: React.FC = () => {
                     placeholder="Enter applicant's legal full name (as in Aadhaar/Govt ID)"
                     value={personal.fullName}
                     onChange={(e) => handlePersonalChange('fullName', e.target.value)}
-                    className={`w-full pl-10 pr-4 py-3 rounded-xl border text-sm font-medium transition focus:outline-none focus:ring-2 ${
-                      errors.fullName
+                    className={`w-full pl-10 pr-4 py-3 rounded-xl border text-sm font-medium transition focus:outline-none focus:ring-2 ${errors.fullName
                         ? 'border-red-400 ring-red-100 bg-red-50/30'
                         : 'border-slate-200 focus:border-[#011F39] focus:ring-[#011F39]/10'
-                    }`}
+                      }`}
                   />
                 </div>
                 {errors.fullName && (
@@ -720,13 +717,12 @@ export const SeekerRegistrationPage: React.FC = () => {
                       placeholder="10-digit mobile"
                       value={personal.phone}
                       onChange={(e) => handlePersonalChange('phone', e.target.value)}
-                      className={`w-full px-3 py-3 rounded-r-xl border text-sm font-medium transition focus:outline-none focus:ring-2 ${
-                        errors.phone
+                      className={`w-full px-3 py-3 rounded-r-xl border text-sm font-medium transition focus:outline-none focus:ring-2 ${errors.phone
                           ? 'border-red-400 ring-red-100 bg-red-50/30'
                           : verifiedPhone
-                          ? 'border-emerald-400 ring-emerald-100'
-                          : 'border-slate-200 focus:border-[#011F39] focus:ring-[#011F39]/10'
-                      }`}
+                            ? 'border-emerald-400 ring-emerald-100'
+                            : 'border-slate-200 focus:border-[#011F39] focus:ring-[#011F39]/10'
+                        }`}
                     />
                     <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                       {checkingPhone ? (
@@ -762,11 +758,10 @@ export const SeekerRegistrationPage: React.FC = () => {
                       placeholder="e.g. applicant@email.com"
                       value={personal.email}
                       onChange={(e) => handlePersonalChange('email', e.target.value)}
-                      className={`w-full pl-10 pr-10 py-3 rounded-xl border text-sm font-medium transition focus:outline-none focus:ring-2 ${
-                        errors.email
+                      className={`w-full pl-10 pr-10 py-3 rounded-xl border text-sm font-medium transition focus:outline-none focus:ring-2 ${errors.email
                           ? 'border-red-400 ring-red-100 bg-red-50/30'
                           : 'border-slate-200 focus:border-[#011F39] focus:ring-[#011F39]/10'
-                      }`}
+                        }`}
                     />
                     <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                       {checkingEmail ? (
@@ -807,11 +802,10 @@ export const SeekerRegistrationPage: React.FC = () => {
                         key={g}
                         type="button"
                         onClick={() => handlePersonalChange('gender', g)}
-                        className={`py-3 px-3 rounded-xl text-xs font-bold border transition cursor-pointer text-center ${
-                          personal.gender === g
+                        className={`py-3 px-3 rounded-xl text-xs font-bold border transition cursor-pointer text-center ${personal.gender === g
                             ? 'bg-[#011F39] text-[#FAD465] border-[#011F39] shadow-sm'
                             : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                        }`}
+                          }`}
                       >
                         {g}
                       </button>
@@ -841,11 +835,10 @@ export const SeekerRegistrationPage: React.FC = () => {
                       placeholder="Min. 6 characters"
                       value={personal.password}
                       onChange={(e) => handlePersonalChange('password', e.target.value)}
-                      className={`w-full pl-10 pr-10 py-3 rounded-xl border text-sm font-medium transition focus:outline-none focus:ring-2 ${
-                        errors.password
+                      className={`w-full pl-10 pr-10 py-3 rounded-xl border text-sm font-medium transition focus:outline-none focus:ring-2 ${errors.password
                           ? 'border-red-400 ring-red-100 bg-red-50/30'
                           : 'border-slate-200 focus:border-[#011F39] focus:ring-[#011F39]/10'
-                      }`}
+                        }`}
                     />
                     <button
                       type="button"
@@ -876,11 +869,10 @@ export const SeekerRegistrationPage: React.FC = () => {
                       placeholder="Re-enter password"
                       value={personal.confirmPassword}
                       onChange={(e) => handlePersonalChange('confirmPassword', e.target.value)}
-                      className={`w-full pl-10 pr-10 py-3 rounded-xl border text-sm font-medium transition focus:outline-none focus:ring-2 ${
-                        errors.confirmPassword
+                      className={`w-full pl-10 pr-10 py-3 rounded-xl border text-sm font-medium transition focus:outline-none focus:ring-2 ${errors.confirmPassword
                           ? 'border-red-400 ring-red-100 bg-red-50/30'
                           : 'border-slate-200 focus:border-[#011F39] focus:ring-[#011F39]/10'
-                      }`}
+                        }`}
                     />
                     <button
                       type="button"
@@ -953,11 +945,10 @@ export const SeekerRegistrationPage: React.FC = () => {
                       <div
                         key={doc.id}
                         onClick={() => setSelectedDocType(doc.id)}
-                        className={`p-4 rounded-2xl border text-left cursor-pointer transition flex flex-col justify-between ${
-                          isSelected
+                        className={`p-4 rounded-2xl border text-left cursor-pointer transition flex flex-col justify-between ${isSelected
                             ? 'border-[#011F39] bg-[#011F39]/5 ring-2 ring-[#011F39]/20'
                             : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
-                        }`}
+                          }`}
                       >
                         <div>
                           <div className="flex items-center justify-between mb-2">
@@ -977,11 +968,10 @@ export const SeekerRegistrationPage: React.FC = () => {
                             {doc.acceptedFormats}
                           </span>
                           <div
-                            className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                              isSelected
+                            className={`w-4 h-4 rounded-full border flex items-center justify-center ${isSelected
                                 ? 'bg-[#011F39] border-[#011F39] text-[#FAD465]'
                                 : 'border-slate-300 bg-white'
-                            }`}
+                              }`}
                           >
                             {isSelected && <Check size={11} strokeWidth={3} />}
                           </div>
@@ -1007,11 +997,10 @@ export const SeekerRegistrationPage: React.FC = () => {
                       setOtherDocName(e.target.value);
                       setErrors((prev) => ({ ...prev, otherDocName: undefined }));
                     }}
-                    className={`w-full px-4 py-2.5 rounded-xl border text-sm font-medium bg-white focus:outline-none focus:ring-2 ${
-                      errors.otherDocName
+                    className={`w-full px-4 py-2.5 rounded-xl border text-sm font-medium bg-white focus:outline-none focus:ring-2 ${errors.otherDocName
                         ? 'border-red-400 ring-red-100'
                         : 'border-amber-300 focus:border-[#011F39] focus:ring-[#011F39]/10'
-                    }`}
+                      }`}
                   />
                   {errors.otherDocName && (
                     <p className="mt-1 text-xs text-red-600 font-medium">
@@ -1171,11 +1160,10 @@ export const SeekerRegistrationPage: React.FC = () => {
                           setNeed((prev) => ({ ...prev, cause: c.key }));
                           setErrors((prev) => ({ ...prev, cause: undefined }));
                         }}
-                        className={`p-3.5 rounded-2xl border text-left cursor-pointer transition ${
-                          isSelected
+                        className={`p-3.5 rounded-2xl border text-left cursor-pointer transition ${isSelected
                             ? 'border-[#011F39] bg-[#011F39]/5 ring-2 ring-[#011F39]/20'
                             : 'border-slate-200 bg-white hover:border-slate-300'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center justify-between mb-1">
                           <h4 className="text-xs font-bold text-[#011F39]">
@@ -1241,11 +1229,10 @@ export const SeekerRegistrationPage: React.FC = () => {
                             requestedAmount: undefined,
                           }));
                         }}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                          isSelected
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${isSelected
                             ? 'bg-[#011F39] text-[#FAD465] border-[#011F39]'
                             : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                        }`}
+                          }`}
                       >
                         ₹{amt.toLocaleString('en-IN')}
                       </button>
@@ -1274,11 +1261,10 @@ export const SeekerRegistrationPage: React.FC = () => {
                         requestedAmount: undefined,
                       }));
                     }}
-                    className={`w-full pl-8 pr-4 py-2.5 rounded-xl border text-sm font-bold transition focus:outline-none focus:ring-2 ${
-                      errors.requestedAmount
+                    className={`w-full pl-8 pr-4 py-2.5 rounded-xl border text-sm font-bold transition focus:outline-none focus:ring-2 ${errors.requestedAmount
                         ? 'border-red-400 ring-red-100'
                         : 'border-slate-200 focus:border-[#011F39] focus:ring-[#011F39]/10'
-                    }`}
+                      }`}
                   />
                 </div>
                 {errors.requestedAmount && (
@@ -1300,11 +1286,10 @@ export const SeekerRegistrationPage: React.FC = () => {
                       <div
                         key={u.key}
                         onClick={() => setNeed((prev) => ({ ...prev, urgency: u.key }))}
-                        className={`p-3 rounded-2xl border text-left cursor-pointer transition ${
-                          isSelected
+                        className={`p-3 rounded-2xl border text-left cursor-pointer transition ${isSelected
                             ? `border-2 ${u.borderActive} ${u.badgeBg}`
                             : 'border-slate-200 bg-white hover:bg-slate-50'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center justify-between mb-1">
                           <span className={`text-xs font-bold ${u.badgeText}`}>
@@ -1335,11 +1320,10 @@ export const SeekerRegistrationPage: React.FC = () => {
                     setNeed((prev) => ({ ...prev, description: e.target.value }));
                     setErrors((prev) => ({ ...prev, description: undefined }));
                   }}
-                  className={`w-full p-3.5 rounded-2xl border text-sm font-medium transition focus:outline-none focus:ring-2 ${
-                    errors.description
+                  className={`w-full p-3.5 rounded-2xl border text-sm font-medium transition focus:outline-none focus:ring-2 ${errors.description
                       ? 'border-red-400 ring-red-100 bg-red-50/30'
                       : 'border-slate-200 focus:border-[#011F39] focus:ring-[#011F39]/10'
-                  }`}
+                    }`}
                 />
                 {errors.description && (
                   <p className="mt-1 text-xs text-red-600 font-medium">
@@ -1804,19 +1788,18 @@ export const SeekerRegistrationPage: React.FC = () => {
                     </div>
 
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
-                        trackedRecord.status === 'approved'
+                      className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${trackedRecord.status === 'approved'
                           ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                           : trackedRecord.status === 'rejected'
-                          ? 'bg-red-100 text-red-800 border border-red-200'
-                          : 'bg-amber-100 text-amber-800 border border-amber-200'
-                      }`}
+                            ? 'bg-red-100 text-red-800 border border-red-200'
+                            : 'bg-amber-100 text-amber-800 border border-amber-200'
+                        }`}
                     >
                       {trackedRecord.status === 'approved'
                         ? 'Approved'
                         : trackedRecord.status === 'rejected'
-                        ? 'Rejected'
-                        : 'Under Review'}
+                          ? 'Rejected'
+                          : 'Under Review'}
                     </span>
                   </div>
 
@@ -1871,11 +1854,10 @@ export const SeekerRegistrationPage: React.FC = () => {
                     {trackedRecord.timeline.map((step, idx) => (
                       <div key={idx} className="flex items-start gap-2.5 text-xs">
                         <div
-                          className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-[9px] font-bold ${
-                            step.completed
+                          className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-[9px] font-bold ${step.completed
                               ? 'bg-emerald-600 text-white'
                               : 'bg-slate-300 text-slate-600'
-                          }`}
+                            }`}
                         >
                           {step.completed ? '✓' : idx + 1}
                         </div>

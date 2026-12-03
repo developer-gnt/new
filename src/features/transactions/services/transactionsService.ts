@@ -123,7 +123,7 @@ export const transactionsService = {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     doc.setTextColor(100, 116, 139);
-    doc.text('मानव अधिकार एवं सामाजिक न्याय संरक्षण ट्रस्ट', W / 2, 31, { align: 'center' });
+    doc.text('मानव अधिकार एवं सामाजिक न्याय मिशन', W / 2, 31, { align: 'center' });
     doc.text('Registered under Indian Trust Act 1882 • Section 12A & 80G Certified Non-Profit Entity', W / 2, 35, {
       align: 'center',
     });

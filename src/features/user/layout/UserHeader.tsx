@@ -100,7 +100,7 @@ export const UserHeader: React.FC<UserHeaderProps> = ({
                 HUMAN RIGHTS AND SOCIAL JUSTICE MISSION
               </span>
               <span className="text-[8.5px] sm:text-[9.5px] font-semibold text-[#06294D] leading-tight truncate hidden min-[480px]:block">
-                मानव अधिकार • सामाजिक न्याय
+                मानव अधिकार एवं सामाजिक न्याय मिशन
               </span>
             </div>
           </Link>

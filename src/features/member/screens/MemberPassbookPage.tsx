@@ -172,44 +172,40 @@ export const MemberPassbookPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setTypeFilter('ALL')}
-            className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-              typeFilter === 'ALL'
+            className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${typeFilter === 'ALL'
                 ? 'bg-[#06294D] text-white'
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-            }`}
+              }`}
           >
             All ({passbook.length})
           </button>
           <button
             type="button"
             onClick={() => setTypeFilter('DONATION')}
-            className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-              typeFilter === 'DONATION'
+            className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${typeFilter === 'DONATION'
                 ? 'bg-[#06294D] text-white'
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-            }`}
+              }`}
           >
             Donations
           </button>
           <button
             type="button"
             onClick={() => setTypeFilter('MEMBERSHIP_RENEWAL')}
-            className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-              typeFilter === 'MEMBERSHIP_RENEWAL'
+            className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${typeFilter === 'MEMBERSHIP_RENEWAL'
                 ? 'bg-[#06294D] text-white'
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-            }`}
+              }`}
           >
             Renewals
           </button>
           <button
             type="button"
             onClick={() => setTypeFilter('MEMBERSHIP_FEE')}
-            className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-              typeFilter === 'MEMBERSHIP_FEE'
+            className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${typeFilter === 'MEMBERSHIP_FEE'
                 ? 'bg-[#06294D] text-white'
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-            }`}
+              }`}
           >
             Induction Fees
           </button>
@@ -306,104 +302,104 @@ export const MemberPassbookPage: React.FC = () => {
             {/* Desktop Ledger Table */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
-                  <th className="py-3 px-4">Date & Time</th>
-                  <th className="py-3 px-4">Receipt Number</th>
-                  <th className="py-3 px-4">Particulars</th>
-                  <th className="py-3 px-4">Mode / UTR</th>
-                  <th className="py-3 px-4 text-right">Amount</th>
-                  <th className="py-3 px-4 text-center">80G Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredEntries.map((entry) => (
-                  <tr key={entry.id} className="hover:bg-slate-50/80 transition-colors">
-                    {/* Date */}
-                    <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
-                      <div className="font-medium text-slate-800">
-                        {new Date(entry.date).toLocaleDateString('en-IN', {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </div>
-                      <div className="text-[11px] text-slate-400">
-                        {new Date(entry.date).toLocaleTimeString('en-IN', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </div>
-                    </td>
-
-                    {/* Receipt No */}
-                    <td className="py-3 px-4 font-mono font-bold text-[#06294D] whitespace-nowrap">
-                      {entry.receiptNumber}
-                    </td>
-
-                    {/* Particulars & Badge */}
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-2 mb-0.5">
-                        <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${getBadgeColor(
-                            entry.type
-                          )}`}
-                        >
-                          {entry.type.replace('_', ' ')}
-                        </span>
-                      </div>
-                      <div className="font-semibold text-slate-800 text-xs">{entry.title}</div>
-                      <div className="text-[11px] text-slate-400 truncate max-w-xs">{entry.description}</div>
-                    </td>
-
-                    {/* Payment Mode */}
-                    <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
-                      <div className="font-medium text-slate-700">{entry.paymentMethod}</div>
-                      <div className="text-[11px] font-mono text-slate-400">{entry.transactionId}</div>
-                    </td>
-
-                    {/* Amount */}
-                    <td className="py-3 px-4 text-right font-black text-sm text-emerald-700 whitespace-nowrap">
-                      ₹{entry.amount.toLocaleString('en-IN')}
-                    </td>
-
-                    {/* 80G Status */}
-                    <td className="py-3 px-4 text-center whitespace-nowrap">
-                      {entry.has80GReceipt ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          <CheckCircle2 className="w-3 h-3" /> Eligible
-                        </span>
-                      ) : (
-                        <span className="text-[11px] text-slate-400">Standard</span>
-                      )}
-                    </td>
-
-                    {/* Actions */}
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedReceipt(entry)}
-                          className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-[11px] transition-colors cursor-pointer"
-                        >
-                          View
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDownloadPdf(entry)}
-                          className="px-2.5 py-1 rounded-lg bg-[#06294D] hover:bg-[#083a6b] text-white font-bold text-[11px] flex items-center gap-1 transition-colors cursor-pointer shadow-sm"
-                          title="Download 80G Tax Receipt (PDF)"
-                        >
-                          <Download className="w-3 h-3 text-[#FAD465]" />
-                          PDF
-                        </button>
-                      </div>
-                    </td>
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
+                    <th className="py-3 px-4">Date & Time</th>
+                    <th className="py-3 px-4">Receipt Number</th>
+                    <th className="py-3 px-4">Particulars</th>
+                    <th className="py-3 px-4">Mode / UTR</th>
+                    <th className="py-3 px-4 text-right">Amount</th>
+                    <th className="py-3 px-4 text-center">80G Status</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredEntries.map((entry) => (
+                    <tr key={entry.id} className="hover:bg-slate-50/80 transition-colors">
+                      {/* Date */}
+                      <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
+                        <div className="font-medium text-slate-800">
+                          {new Date(entry.date).toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          {new Date(entry.date).toLocaleTimeString('en-IN', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </div>
+                      </td>
+
+                      {/* Receipt No */}
+                      <td className="py-3 px-4 font-mono font-bold text-[#06294D] whitespace-nowrap">
+                        {entry.receiptNumber}
+                      </td>
+
+                      {/* Particulars & Badge */}
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2 mb-0.5">
+                          <span
+                            className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${getBadgeColor(
+                              entry.type
+                            )}`}
+                          >
+                            {entry.type.replace('_', ' ')}
+                          </span>
+                        </div>
+                        <div className="font-semibold text-slate-800 text-xs">{entry.title}</div>
+                        <div className="text-[11px] text-slate-400 truncate max-w-xs">{entry.description}</div>
+                      </td>
+
+                      {/* Payment Mode */}
+                      <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
+                        <div className="font-medium text-slate-700">{entry.paymentMethod}</div>
+                        <div className="text-[11px] font-mono text-slate-400">{entry.transactionId}</div>
+                      </td>
+
+                      {/* Amount */}
+                      <td className="py-3 px-4 text-right font-black text-sm text-emerald-700 whitespace-nowrap">
+                        ₹{entry.amount.toLocaleString('en-IN')}
+                      </td>
+
+                      {/* 80G Status */}
+                      <td className="py-3 px-4 text-center whitespace-nowrap">
+                        {entry.has80GReceipt ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <CheckCircle2 className="w-3 h-3" /> Eligible
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-slate-400">Standard</span>
+                        )}
+                      </td>
+
+                      {/* Actions */}
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedReceipt(entry)}
+                            className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-[11px] transition-colors cursor-pointer"
+                          >
+                            View
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadPdf(entry)}
+                            className="px-2.5 py-1 rounded-lg bg-[#06294D] hover:bg-[#083a6b] text-white font-bold text-[11px] flex items-center gap-1 transition-colors cursor-pointer shadow-sm"
+                            title="Download 80G Tax Receipt (PDF)"
+                          >
+                            <Download className="w-3 h-3 text-[#FAD465]" />
+                            PDF
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </>
         )}
@@ -428,7 +424,7 @@ export const MemberPassbookPage: React.FC = () => {
                 Official Computerized Voucher
               </span>
               <h2 className="text-xl font-black text-[#06294D]">
-                Human Rights & Social Justice Mission
+                Human Rights And Social Justice Mission
               </h2>
               <p className="text-xs text-slate-500">
                 80G Order: CIT(E)/DELHI/80G/2021-22/A/10492 • PAN: AAATH1234F

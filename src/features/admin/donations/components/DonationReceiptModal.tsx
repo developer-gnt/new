@@ -97,10 +97,10 @@ export const DonationReceiptModal: React.FC<DonationReceiptModalProps> = ({
                   Human Rights &  Social Justice Mission
                 </h2>
                 <div className="text-xs font-bold text-amber-700 mt-0.5">
-                  मानव अधिकार एवं सामाजिक न्याय संरक्षण ट्रस्ट
+                  मानव अधिकार एवं सामाजिक न्याय मिशन
                 </div>
                 <div className="text-[11px] text-slate-500 italic">
-                  मानव अधिकार · सामाजिक न्याय | Protecting Constitutional Liberties
+                  मानव अधिकार एवं सामाजिक न्याय मिशन | Protecting Constitutional Liberties
                 </div>
                 <div className="text-[10px] text-slate-600 font-medium mt-1 leading-snug">
                   Regd. Under Indian Trust Act &amp; Societies Reg. Act XXI 1860 • Regd. No: <strong>HR/0092/2019</strong><br />

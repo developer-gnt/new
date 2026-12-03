@@ -99,8 +99,8 @@ export const cashfreeService = {
       order_note: params.eventId
         ? `Event Donation: ${params.cause}`
         : params.panNumber
-        ? `Donation for ${params.cause} (80G PAN: ${params.panNumber})`
-        : `Donation for ${params.cause}`,
+          ? `Donation for ${params.cause} (80G PAN: ${params.panNumber})`
+          : `Donation for ${params.cause}`,
       return_url: returnUrl,
     };
 
@@ -128,8 +128,8 @@ export const cashfreeService = {
       params.applicationId && UUID_REGEX.test(params.applicationId.trim())
         ? params.applicationId.trim()
         : params.membershipPaymentId && UUID_REGEX.test(params.membershipPaymentId.trim())
-        ? params.membershipPaymentId.trim()
-        : undefined;
+          ? params.membershipPaymentId.trim()
+          : undefined;
 
     const payload = {
       purpose: 'membership' as const,
@@ -342,7 +342,7 @@ export const cashfreeService = {
 <body>
   <div class="receipt-box">
     <div class="header">
-      <h1 class="title">HUMAN RIGHTS & SOCIAL JUSTICE MISSION</h1>
+      <h1 class="title">Human Rights And Social Justice Mission</h1>
       <div class="sub">National Accreditation Directorate • Membership Registration Registry</div>
       <div class="badge">OFFICIAL MEMBERSHIP ENROLLMENT & PAYMENT SLIP</div>
     </div>

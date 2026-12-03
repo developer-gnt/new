@@ -89,18 +89,18 @@ export const SeekerDetailsModal: React.FC<SeekerDetailsModalProps> = ({
 
   const formattedCreatedDate = request.created_at
     ? new Date(request.created_at).toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      })
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })
     : '—';
 
   const formattedReviewedDate = request.reviewed_at
     ? new Date(request.reviewed_at).toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      })
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })
     : null;
 
   return (
@@ -776,7 +776,7 @@ export const SeekerDetailsModal: React.FC<SeekerDetailsModalProps> = ({
           }}
         >
           <div style={{ fontSize: '12.5px', color: '#6B7280' }}>
-            Registered under Human Rights & Social Justice Mission Relief Fund
+            Registered under Human Rights And Social Justice Mission Relief Fund
           </div>
 
           <button

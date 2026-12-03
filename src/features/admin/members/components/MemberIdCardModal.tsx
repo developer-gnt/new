@@ -31,10 +31,10 @@ export const MemberIdCardModal: React.FC<MemberIdCardModalProps> = ({
 
   const formattedJoinedDate = member.joinedDate
     ? new Date(member.joinedDate).toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      })
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })
     : '01 Jan 2026';
 
   const computedValidTillDate = (() => {
@@ -223,7 +223,7 @@ export const MemberIdCardModal: React.FC<MemberIdCardModalProps> = ({
                           lineHeight: 1.1,
                         }}
                       >
-                        HUMAN RIGHTS & SOCIAL JUSTICE MISSION
+                        Human Rights And Social Justice Mission
                       </div>
                       <div style={{ fontSize: '8px', color: '#FAD465', fontWeight: 600 }}>
                         Regd. Under Indian Trust Act · Govt of India

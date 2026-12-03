@@ -78,7 +78,7 @@ export const SeekerIdCardPage: React.FC = () => {
         </head>
         <body>
           <div class="header-info">
-            <h1>Human Rights & Social Justice Mission</h1>
+            <h1>Human Rights And Social Justice Mission</h1>
             <p>Official Digital Identification Pass • Registered Act XXI of 1860</p>
           </div>
 
@@ -91,8 +91,8 @@ export const SeekerIdCardPage: React.FC = () => {
                 </div>
                 <div>
                   <div class="org-title">HRSJM</div>
-                  <div class="org-sub">HUMAN RIGHTS & SOCIAL JUSTICE MISSION</div>
-                  <div class="org-hi">मानव अधिकार • सामाजिक न्याय</div>
+                  <div class="org-sub">Human Rights And Social Justice Mission</div>
+                  <div class="org-hi">मानव अधिकार एवं सामाजिक न्याय मिशन</div>
                 </div>
               </div>
 

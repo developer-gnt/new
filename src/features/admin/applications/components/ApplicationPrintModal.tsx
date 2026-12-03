@@ -283,7 +283,7 @@ export const ApplicationPrintModal: React.FC<ApplicationPrintModalProps> = ({
                       margin: '2px 0 0',
                     }}
                   >
-                    मानव अधिकार एवं सामाजिक न्याय संरक्षण ट्रस्ट
+                    मानव अधिकार एवं सामाजिक न्याय मिशन
                   </h2>
                   <p style={{ fontSize: '10px', color: '#64748B', margin: '3px 0 0' }}>
                     Reg. No: HR/0092/2019 • PAN: AABTH4589K • NITI Aayog: DL/2021/0284562 • 12A &amp; 80G Certified
@@ -335,7 +335,7 @@ export const ApplicationPrintModal: React.FC<ApplicationPrintModalProps> = ({
               <div style={{ fontSize: '14px', fontWeight: 900, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
                 {isSeeker
                   ? 'Humanitarian Aid & Donation Seeker Application Form'
-                  : 'National Cadre Membership Enrolment Form'}
+                  : 'Membership Enrolment Form'}
               </div>
               <div style={{ fontSize: '11px', color: '#FAD465', fontWeight: 600 }}>
                 {isSeeker

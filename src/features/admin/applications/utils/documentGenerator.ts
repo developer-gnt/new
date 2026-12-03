@@ -50,7 +50,7 @@ export function generateAadhaarSvg(name: string, appId: string, dob?: string, st
         भारत सरकार / GOVERNMENT OF INDIA
       </text>
       <text x="70" y="44" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#64748B">
-        मानव अधिकार एवं सामाजिक न्याय संरक्षण ट्रस्ट — Official Verification Record
+        मानव अधिकार एवं सामाजिक न्याय मिशन — Official Verification Record
       </text>
     </g>
 

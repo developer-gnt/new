@@ -213,7 +213,7 @@ export const ResetPasswordPage: React.FC = () => {
                 Human Rights &  Social Justice Mission
               </div>
               <div className="text-[10.5px] text-[#FAD465] font-medium tracking-wider">
-                मानव अधिकार एवं सामाजिक न्याय संरक्षण ट्रस्ट • National Portal
+                मानव अधिकार एवं सामाजिक न्याय मिशन • National Portal
               </div>
             </div>
           </Link>

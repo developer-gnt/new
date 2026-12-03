@@ -142,9 +142,7 @@ export const ApkMemberIdCard: React.FC<ApkMemberIdCardProps> = ({
                   HUMAN RIGHTS &amp; SOCIAL JUSTICE MISSION
                 </div>
                 <div className="font-bold text-[#082046] text-[8px] sm:text-[9.5px] leading-tight mt-0.5 flex items-center gap-1">
-                  <span>मानव अधिकार</span>
-                  <span className="text-[#CAA048] font-black">•</span>
-                  <span>सामाजिक न्याय</span>
+                  <span>मानव अधिकार एवं सामाजिक न्याय मिशन</span>
                 </div>
               </div>
             </div>

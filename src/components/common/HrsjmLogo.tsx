@@ -93,8 +93,8 @@ export const HrsjmLogo: React.FC<HrsjmLogoProps> = ({
             <text x="50" y="78" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="bold" fontFamily="serif">
               HRSJM
             </text>
-            <text x="50" y="88" textAnchor="middle" fill="#FAD465" fontSize="7" fontWeight="bold">
-              मानव अधिकार
+            <text x="50" y="88" textAnchor="middle" fill="#FAD465" fontSize="4.6" fontWeight="bold">
+              मानव अधिकार एवं सामाजिक न्याय मिशन
             </text>
           </svg>
         ) : (
@@ -150,7 +150,7 @@ export const HrsjmLogo: React.FC<HrsjmLogoProps> = ({
                   }`}
                   style={{ fontSize: `${Math.max(8, dim * 0.18)}px` }}
                 >
-                  मानव अधिकार • सामाजिक न्याय
+                  मानव अधिकार एवं सामाजिक न्याय मिशन
                 </span>
               </>
             )

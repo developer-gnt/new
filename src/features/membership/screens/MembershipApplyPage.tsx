@@ -552,7 +552,7 @@ export const MembershipApplyPage: React.FC = () => {
                   style={{ width: '18px', height: '18px', cursor: 'pointer', marginTop: '2px' }}
                 />
                 <label htmlFor="charterAgree" style={styles.charterLabel}>
-                  <strong>Declaration & Oath of Human Rights Service:</strong> I solemnly affirm that I have never been convicted by any criminal court, nor am I associated with banned unlawful activities. I pledge to uphold the Constitution of India and the aims, objectives, and ethical discipline of the Human Rights & Social Justice Mission.
+                  <strong>Declaration & Oath of Human Rights Service:</strong> I solemnly affirm that I have never been convicted by any criminal court, nor am I associated with banned unlawful activities. I pledge to uphold the Constitution of India and the aims, objectives, and ethical discipline of the Human Rights And Social Justice Mission.
                 </label>
               </div>
               {formErrors.agreedToCharter && (
@@ -664,33 +664,33 @@ export const MembershipApplyPage: React.FC = () => {
           </div>
         )}
         {/* Official Cashfree Accreditation Payment Modal */}
-      <GlobalPaymentModal
-        isOpen={isPaymentModalOpen}
-        onClose={() => setIsPaymentModalOpen(false)}
-        payload={{
-          purpose: 'membership',
-          amount: formData.selectedPost.feeAmount,
-          title: `Membership Application: ${formData.selectedPost.postName}`,
-          subtitle: `Tenure: ${formData.selectedPost.validity}`,
-          entityId: formData.selectedPost.id,
-          referenceId: previewAppId,
-          userId: user?.id,
-          donorName: formData.personal.fullName,
-          donorMobile: formData.personal.mobileNumber,
-          donorEmail: formData.personal.email,
-          panNumber: formData.documents.idProofType === 'pan' ? formData.documents.idProofNumber : '',
-        }}
-        onSuccess={async (receipt) => {
-          setIsPaymentModalOpen(false);
-          const res = await submitApplication(receipt);
-          if (res.success) {
-            navigate('/membership/submitted');
-          }
-        }}
-      />
+        <GlobalPaymentModal
+          isOpen={isPaymentModalOpen}
+          onClose={() => setIsPaymentModalOpen(false)}
+          payload={{
+            purpose: 'membership',
+            amount: formData.selectedPost.feeAmount,
+            title: `Membership Application: ${formData.selectedPost.postName}`,
+            subtitle: `Tenure: ${formData.selectedPost.validity}`,
+            entityId: formData.selectedPost.id,
+            referenceId: previewAppId,
+            userId: user?.id,
+            donorName: formData.personal.fullName,
+            donorMobile: formData.personal.mobileNumber,
+            donorEmail: formData.personal.email,
+            panNumber: formData.documents.idProofType === 'pan' ? formData.documents.idProofNumber : '',
+          }}
+          onSuccess={async (receipt) => {
+            setIsPaymentModalOpen(false);
+            const res = await submitApplication(receipt);
+            if (res.success) {
+              navigate('/membership/submitted');
+            }
+          }}
+        />
+      </div>
     </div>
-  </div>
-);
+  );
 };
 
 const styles: Record<string, React.CSSProperties> = {
