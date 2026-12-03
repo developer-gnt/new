@@ -41,9 +41,8 @@ export const reportsService = {
     const query = new URLSearchParams();
     if (params?.start_date) query.set('start_date', params.start_date);
     if (params?.end_date) query.set('end_date', params.end_date);
-    query.set('_t', String(Date.now()));
     const url = `/reports/analytics${query.toString() ? `?${query.toString()}` : ''}`;
-    const res = await apiClient.get<ReportsAnalyticsResponse>(url);
+    const res = await apiClient.get<ReportsAnalyticsResponse>(url, { cache: 'no-store' });
     if (!res || !res.kpis) {
       throw new Error('Invalid analytics response from server.');
     }
@@ -62,8 +61,7 @@ export const reportsService = {
     if (params.account_type && params.account_type !== 'ALL') {
       query.set('account_type', params.account_type);
     }
-    query.set('_t', String(Date.now()));
-    const res = await apiClient.get<TrialBalanceReportResponse>(`/reports/trial-balance?${query.toString()}`);
+    const res = await apiClient.get<TrialBalanceReportResponse>(`/reports/trial-balance?${query.toString()}`, { cache: 'no-store' });
     if (!res || !Array.isArray(res.accounts)) {
       throw new Error('Invalid trial balance response from server.');
     }
@@ -72,7 +70,8 @@ export const reportsService = {
 
   async getTrialBalanceSummary(params: { as_of_date: string }): Promise<TrialBalanceSummaryResponse> {
     const res = await apiClient.get<TrialBalanceSummaryResponse>(
-      `/reports/trial-balance/summary?as_of_date=${encodeURIComponent(params.as_of_date)}&_t=${Date.now()}`
+      `/reports/trial-balance/summary?as_of_date=${encodeURIComponent(params.as_of_date)}`,
+      { cache: 'no-store' }
     );
     if (!res || !res.by_account_type) {
       throw new Error('Invalid trial balance summary response from server.');
@@ -90,8 +89,7 @@ export const reportsService = {
     if (params.from_date) query.set('from_date', params.from_date);
     if (params.to_date) query.set('to_date', params.to_date);
     if (params.include_zero_balances) query.set('include_zero_balances', 'true');
-    query.set('_t', String(Date.now()));
-    const res = await apiClient.get<ProfitLossReportResponse>(`/reports/profit-loss?${query.toString()}`);
+    const res = await apiClient.get<ProfitLossReportResponse>(`/reports/profit-loss?${query.toString()}`, { cache: 'no-store' });
     if (!res || !res.income || !res.expenses) {
       throw new Error('Invalid profit & loss response from server.');
     }
@@ -102,8 +100,7 @@ export const reportsService = {
     const query = new URLSearchParams();
     if (params.from_date) query.set('from_date', params.from_date);
     if (params.to_date) query.set('to_date', params.to_date);
-    query.set('_t', String(Date.now()));
-    const res = await apiClient.get<ProfitLossSummaryResponse>(`/reports/profit-loss/summary?${query.toString()}`);
+    const res = await apiClient.get<ProfitLossSummaryResponse>(`/reports/profit-loss/summary?${query.toString()}`, { cache: 'no-store' });
     if (!res || res.total_income === undefined) {
       throw new Error('Invalid profit & loss summary response from server.');
     }
@@ -113,7 +110,8 @@ export const reportsService = {
   // 3. Balance Sheet
   async getBalanceSheet(params: { as_of_date: string }): Promise<BalanceSheetReportResponse> {
     const res = await apiClient.get<BalanceSheetReportResponse>(
-      `/reports/balance-sheet?as_of_date=${encodeURIComponent(params.as_of_date)}&_t=${Date.now()}`
+      `/reports/balance-sheet?as_of_date=${encodeURIComponent(params.as_of_date)}`,
+      { cache: 'no-store' }
     );
     if (!res || !res.assets || !res.liabilities || !res.equity) {
       throw new Error('Invalid balance sheet response from server.');
@@ -123,7 +121,8 @@ export const reportsService = {
 
   async getBalanceSheetSummary(params: { as_of_date: string }): Promise<BalanceSheetSummaryResponse> {
     const res = await apiClient.get<BalanceSheetSummaryResponse>(
-      `/reports/balance-sheet/summary?as_of_date=${encodeURIComponent(params.as_of_date)}&_t=${Date.now()}`
+      `/reports/balance-sheet/summary?as_of_date=${encodeURIComponent(params.as_of_date)}`,
+      { cache: 'no-store' }
     );
     if (!res || res.total_assets === undefined) {
       throw new Error('Invalid balance sheet summary response from server.');

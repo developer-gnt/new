@@ -223,14 +223,18 @@ export class NotificationsService {
 
     // Also push notification to backend API if available
     try {
-      apiClient.post('/notifications', {
+      const payload: Record<string, any> = {
         title: input.title.trim(),
         body: input.body.trim(),
         target_audience: input.target_audience,
-        category: input.category,
-        priority: input.priority,
-        scheduled_at: input.scheduled_at || undefined,
-      }).catch((err) => {
+      };
+      if (input.recipient_user_ids?.length) {
+        payload.recipient_user_ids = input.recipient_user_ids;
+      }
+      if (input.scheduled_at) {
+        payload.scheduled_at = input.scheduled_at;
+      }
+      apiClient.post('/notifications', payload).catch((err) => {
         console.warn('Backend push notification dispatch warning:', err);
       });
     } catch {

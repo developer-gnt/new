@@ -383,6 +383,7 @@ export const UserTransactionsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
+                    setLoading(true);
                     setSelectedCategory('ALL');
                     setSelectedStatus('ALL');
                     setSearchQuery('');
@@ -667,7 +668,11 @@ export const UserTransactionsPage: React.FC = () => {
               )}
 
               {/* Admin General Ledger Audit Link */}
-              {(user?.roles?.includes('SUPER_ADMIN') || user?.roles?.includes('ADMIN') || user?.roles?.includes('STAFF')) && (
+              {Array.isArray(user?.roles) &&
+                user.roles.some((r: any) => {
+                  const name = typeof r === 'string' ? r : r?.name;
+                  return ['SUPER_ADMIN', 'ADMIN', 'STAFF'].includes(String(name || '').toUpperCase());
+                }) && (
                 <div className="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                   <div className="flex items-center gap-2">
                     <Scale size={14} className="text-[#011F39]" />

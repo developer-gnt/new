@@ -97,7 +97,7 @@ export const MemberRenewalPage: React.FC = () => {
         customerMobile: cleanPhone,
         customerEmail: cleanEmail,
         membershipType: `Membership Renewal: ${selectedPackage.name}`,
-        userId: member.id,
+        userId: (member as any).userId || member.id,
       });
 
       // 2. Launch Cashfree native drop-in checkout overlay

@@ -359,7 +359,7 @@ export const UserDashboardPage: React.FC = () => {
         <UpcomingEventsCarousel
           events={upcomingEvents}
           onViewAll={() => navigate('/events')}
-          onEventClick={() => navigate('/events')}
+          onEventClick={(event: any) => navigate(event?.id ? `/events/${event.id}` : '/events')}
         />
       )}
 

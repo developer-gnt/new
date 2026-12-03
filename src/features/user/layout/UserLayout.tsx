@@ -3,11 +3,19 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { UserHeader } from './UserHeader';
 import { UserSidebar } from './UserSidebar';
 import { AppErrorBoundary } from '../../../components/common/AppErrorBoundary';
+import { useUserAuth, userAuthStore } from '../store/userAuthStore';
 
 export const UserLayout: React.FC = () => {
   const location = useLocation();
+  const { status } = useUserAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (status === 'authenticated') {
+      userAuthStore.refreshUnreadNotificationsCount().catch(() => {});
+    }
+  }, [status]);
 
   // Auto-collapse sidebar on smaller laptop/tablet screens
   useEffect(() => {

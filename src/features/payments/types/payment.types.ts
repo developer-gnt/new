@@ -73,6 +73,7 @@ export interface PaymentReceiptDetails {
   donorEmail?: string;
   panNumber?: string;
   userId?: string;
+  donationId?: string;
   applicationId?: string;
   membershipNumber?: string;
   paymentMethod?: string;

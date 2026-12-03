@@ -111,9 +111,11 @@ export const seekerService = {
       }
 
       // Store auth session if returned
-      if (responsePayload?.accessToken) {
+      const issuedToken = responsePayload?.access_token || responsePayload?.accessToken;
+      if (issuedToken) {
         try {
-          localStorage.setItem('hrsjm_auth_token', responsePayload.accessToken);
+          localStorage.setItem('hrsjm_auth_token', issuedToken);
+          localStorage.setItem('auth_token', issuedToken);
           localStorage.setItem(
             'hrsjm_current_user',
             JSON.stringify(responsePayload.user || {})
@@ -653,7 +655,7 @@ export const seekerService = {
 
   async addTicketMessage(ticketId: string, message: string): Promise<SupportTicketMessage> {
     try {
-      const res = await apiClient.post<any>(`/support-tickets/${ticketId}/messages`, { message });
+      const res = await apiClient.post<any>(`/support-tickets/${ticketId}/messages`, { body: message });
       const created = res?.data || res;
       if (created && created.id) {
         return created;

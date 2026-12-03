@@ -255,8 +255,6 @@ export const accountingService = {
   }): Promise<{ items: JournalEntryItem[]; total: number }> {
     try {
       const queryParams: Record<string, string | number> = {};
-      if (params?.status && params.status !== 'ALL') queryParams.status = params.status;
-      if (params?.search) queryParams.search = params.search;
       if (params?.page) queryParams.page = params.page;
       queryParams.limit = params?.limit ? Math.min(params.limit, 100) : 100;
 
@@ -266,9 +264,21 @@ export const accountingService = {
 
       const rawList = res && Array.isArray(res.items) ? res.items : Array.isArray(res) ? res : [];
       if (rawList.length > 0) {
-        const normalized: JournalEntryItem[] = rawList.map(normalizeJournalEntry);
-
-        return { items: normalized, total: res.total || normalized.length };
+        let normalized: JournalEntryItem[] = rawList.map(normalizeJournalEntry);
+        if (params?.status === 'POSTED') {
+          normalized = normalized.filter(j => !j.is_reversed);
+        } else if (params?.status === 'REVERSED') {
+          normalized = normalized.filter(j => j.is_reversed);
+        }
+        if (params?.search) {
+          const q = params.search.toLowerCase();
+          normalized = normalized.filter(
+            j =>
+              j.entry_number.toLowerCase().includes(q) ||
+              (j.narration || '').toLowerCase().includes(q)
+          );
+        }
+        return { items: normalized, total: normalized.length };
       }
     } catch {
       // Offline fallback

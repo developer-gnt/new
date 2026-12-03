@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useUserAuth } from '../store/userAuthStore';
 import { membershipService } from '@/features/membership/services/membershipService';
-import { apiClient, ENDPOINTS } from '@/api';
+import { apiClient } from '@/api';
 import { applicationsStore } from '@/features/admin/applications/store/applicationsStore';
 import { ApplicationPrintModal } from '@/features/admin/applications/components/ApplicationPrintModal';
 import type { MembershipApplicationItem } from '@/features/admin/applications/types/applications.types';
@@ -1142,12 +1142,18 @@ export const UserMembershipPage: React.FC = () => {
               const fileEntries = Object.entries(pendingDocuments.documents).filter(
                 ([key, val]) => val instanceof File && !key.endsWith('Name') && key !== 'urls'
               );
+              const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(targetDocAppId));
               await Promise.allSettled(
                 fileEntries.map(([key, file]) => {
                   const fd = new FormData();
                   fd.append('file', file as File);
-                  fd.append('doc_type', key);
-                  return apiClient.upload(ENDPOINTS.memberships.documents(targetDocAppId), fd);
+                  fd.append('document_name', (file as File).name || key);
+                  fd.append('document_type', key);
+                  if (isUuid) {
+                    fd.append('related_entity_type', 'MEMBERSHIP');
+                    fd.append('related_entity_id', String(targetDocAppId));
+                  }
+                  return apiClient.upload('/documents', fd);
                 })
               );
             }

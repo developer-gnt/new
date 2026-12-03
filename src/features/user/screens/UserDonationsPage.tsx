@@ -113,7 +113,7 @@ export const UserDonationsPage: React.FC<UserDonationsPageProps> = ({ isMember =
 
   const handlePaymentSuccess = (receipt: PaymentReceiptDetails) => {
     const donationRecord: Donation = {
-      id: (receipt as any).donationId || receipt.transactionId || `DON-${Date.now()}`,
+      id: receipt.donationId || receipt.transactionId || `DON-${Date.now()}`,
       donor_name: user?.full_name || '',
       donor_mobile: user?.mobile_number || '',
       donor_email: user?.email || '',

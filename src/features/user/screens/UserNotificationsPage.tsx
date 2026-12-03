@@ -104,6 +104,9 @@ export const UserNotificationsPage: React.FC = () => {
     }
   };
 
+  const isUuid = (val: string) =>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
+
   const handleToggleItemRead = async (e: React.MouseEvent, item: NotificationItem) => {
     e.stopPropagation();
     if (item.is_read) return;
@@ -115,6 +118,7 @@ export const UserNotificationsPage: React.FC = () => {
     );
     setNotifications(updated);
     setError(null);
+    if (!isUuid(item.recipient_id)) return;
     try {
       await notificationsService.markReadApi(item.recipient_id);
     } catch (err: unknown) {
@@ -152,7 +156,9 @@ export const UserNotificationsPage: React.FC = () => {
           : n
       );
       setNotifications(updated);
-      await notificationsService.markReadApi(item.recipient_id);
+      if (isUuid(item.recipient_id)) {
+        await notificationsService.markReadApi(item.recipient_id);
+      }
     }
     // Open details modal
     setSelectedNotification(item);
@@ -167,7 +173,9 @@ export const UserNotificationsPage: React.FC = () => {
           : n
       );
       setNotifications(updated);
-      notificationsService.markReadApi(item.recipient_id);
+      if (isUuid(item.recipient_id)) {
+        notificationsService.markReadApi(item.recipient_id).catch(() => {});
+      }
     }
     const targetUrl = resolveUserDeepLink(item.notification.deepLinkUrl, item.notification.category);
     if (targetUrl) {

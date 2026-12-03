@@ -17,14 +17,39 @@ export const DonationReceiptPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [receipt, setReceipt] = useState<DonationReceiptModel | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (id) {
-      donationsService.getReceiptByDonationId(id).then(r => {
-        if (r) setReceipt(r);
-      });
+    if (!id) {
+      setError('Invalid donation receipt ID.');
+      return;
     }
+    setError(null);
+    donationsService
+      .getReceiptByDonationId(id)
+      .then((r) => {
+        if (r) setReceipt(r);
+        else setError('Donation receipt not found.');
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : 'Unable to load donation receipt.');
+      });
   }, [id]);
+
+  if (error) {
+    return (
+      <div className="max-w-md mx-auto py-12 text-center space-y-3">
+        <p className="text-sm font-semibold text-red-600">{error}</p>
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
+        >
+          <ArrowLeft size={14} /> Go Back
+        </button>
+      </div>
+    );
+  }
 
   if (!receipt) {
     return (

@@ -69,8 +69,7 @@ export const usersService = {
    * Updates user account status via PATCH /users/:id/status
    */
   async updateUserStatus(id: string, status: UserStatus) {
-    const apiStatus =
-      status === 'blocked' ? 'BLOCKED' : status === 'pending' ? 'PENDING' : 'ACTIVE';
+    const apiStatus = status === 'blocked' ? 'INACTIVE' : 'ACTIVE';
     return apiClient.patch<any>(`/users/${id}/status`, { status: apiStatus });
   },
 
