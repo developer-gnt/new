@@ -143,27 +143,7 @@ export const NotificationsPage: React.FC = () => {
       {/* Push Notification Permission & Status Banner */}
       <div className="rounded-xl border shadow-xs overflow-hidden transition-all w-full min-w-0">
         {pushPermission === 'granted' ? (
-          <div className="bg-emerald-50/80 border-emerald-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-emerald-900 w-full min-w-0">
-            <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
-              <div className="p-2 bg-emerald-100 rounded-lg text-emerald-700 shrink-0 mt-0.5 sm:mt-0">
-                <CheckCircle2 size={18} />
-              </div>
-              <div className="min-w-0">
-                <span className="font-bold text-sm block truncate">Desktop Push Notifications Connected & Active</span>
-                <p className="text-xs text-emerald-700 break-words mt-0.5">
-                  You are receiving native desktop alerts for all verified donations, membership requests, and urgent grievances.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleTestNotification}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer self-start sm:self-auto shrink-0"
-            >
-              <Send size={13} />
-              <span>Send Test Alert</span>
-            </button>
-          </div>
+          <></>
         ) : pushPermission === 'denied' ? (
           <div className="bg-amber-50 border-amber-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-900 w-full min-w-0">
             <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
